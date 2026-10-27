@@ -2,6 +2,7 @@ import type { APIRoute } from 'astro';
 import fs from 'node:fs';
 import path from 'node:path';
 import { isAiCopilotEnabled } from '../../../lib/gemini';
+import { popHistorySnapshot, getHistoryCount } from '../../../lib/history';
 
 export const prerender = false;
 
@@ -19,30 +20,36 @@ export const POST: APIRoute = async ({ request }) => {
 
     const pagesDir = path.resolve(process.cwd(), 'src/content/pages');
     const pagePath = path.join(pagesDir, `${pageSlug}.json`);
-    const backupPath = path.join(pagesDir, `${pageSlug}.bak.json`);
 
-    if (!fs.existsSync(backupPath)) {
+    if (!fs.existsSync(pagePath)) {
       return new Response(
-        JSON.stringify({ error: 'No previous version available to undo.' }),
+        JSON.stringify({ error: `Page "${pageSlug}" not found.` }),
         { status: 404, headers: { 'Content-Type': 'application/json' } }
       );
     }
 
-    const backupContent = fs.readFileSync(backupPath, 'utf8');
+    // Pop the previous snapshot from the history stack
+    const snapshot = popHistorySnapshot(pageSlug);
 
-    // Restore page
-    fs.writeFileSync(pagePath, backupContent, 'utf8');
+    if (!snapshot) {
+      return new Response(
+        JSON.stringify({ error: 'No previous versions available to undo.' }),
+        { status: 404, headers: { 'Content-Type': 'application/json' } }
+      );
+    }
 
-    // Remove backup file after undoing
-    try {
-      fs.unlinkSync(backupPath);
-    } catch {}
+    // Restore page to previous snapshot
+    fs.writeFileSync(pagePath, JSON.stringify(snapshot.content, null, 2), 'utf8');
 
     return new Response(
       JSON.stringify({
         success: true,
         page: pageSlug,
-        message: 'Successfully restored previous version.',
+        remaining: snapshot.remaining,
+        revertedPrompt: snapshot.prompt,
+        message: `Restored previous version! (${snapshot.remaining} previous step${
+          snapshot.remaining === 1 ? '' : 's'
+        } remaining)`,
       }),
       { status: 200, headers: { 'Content-Type': 'application/json' } }
     );

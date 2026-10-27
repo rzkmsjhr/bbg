@@ -2,6 +2,7 @@ import type { APIRoute } from 'astro';
 import fs from 'node:fs';
 import path from 'node:path';
 import { modifyPageWithGemini, isGeminiConfigured, isAiCopilotEnabled } from '../../../lib/gemini';
+import { pushHistorySnapshot } from '../../../lib/history';
 
 export const prerender = false;
 
@@ -55,9 +56,8 @@ export const POST: APIRoute = async ({ request }) => {
       userPrompt,
     });
 
-    // Create a backup snapshot for instant Undo
-    const backupPath = path.join(pagesDir, `${pageSlug}.bak.json`);
-    fs.writeFileSync(backupPath, JSON.stringify(currentContent, null, 2), 'utf8');
+    // Save to multi-step history stack for unlimited Undo
+    const historyCount = pushHistorySnapshot(pageSlug, currentContent, userPrompt);
 
     // Write updated page
     fs.writeFileSync(pagePath, JSON.stringify(result.page, null, 2), 'utf8');
@@ -67,6 +67,7 @@ export const POST: APIRoute = async ({ request }) => {
         success: true,
         page: pageSlug,
         canUndo: true,
+        historyCount,
         summary: result.summary,
         sections: result.page.sections?.map((s: any) => s.discriminant),
       }),

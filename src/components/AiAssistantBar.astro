@@ -1,13 +1,10 @@
 ---
 import { isGeminiConfigured, getGeminiModel } from '../lib/gemini';
-import fs from 'node:fs';
-import path from 'node:path';
+import { getHistoryCount } from '../lib/history';
 
 const hasKey = isGeminiConfigured();
 const activeModel = getGeminiModel();
-const backupExists = fs.existsSync(
-  path.resolve(process.cwd(), 'src/content/pages/home.bak.json')
-);
+const undoCount = getHistoryCount('home');
 ---
 
 <div
@@ -29,12 +26,13 @@ const backupExists = fs.existsSync(
       <button
         type="button"
         id="ai-undo-btn"
-        class={`text-[10px] px-2 py-0.5 rounded bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 transition-colors items-center gap-1 ${
-          backupExists ? 'inline-flex' : 'hidden'
+        class={`text-[10px] px-2.5 py-0.5 rounded bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 transition-colors items-center gap-1 ${
+          undoCount > 0 ? 'inline-flex' : 'hidden'
         }`}
-        title="Undo the last Gemini modification"
+        title="Undo previous Gemini prompt changes"
       >
-        <span>&#x21B6;</span> Undo
+        <span>&#x21B6;</span>
+        <span id="undo-text">Undo{undoCount > 0 ? ` (${undoCount})` : ''}</span>
       </button>
 
       <a
@@ -119,6 +117,7 @@ const backupExists = fs.existsSync(
   const input = document.getElementById('ai-prompt-input') as HTMLTextAreaElement | null;
   const submitBtn = document.getElementById('ai-submit-btn') as HTMLButtonElement | null;
   const undoBtn = document.getElementById('ai-undo-btn') as HTMLButtonElement | null;
+  const undoText = document.getElementById('undo-text');
   const btnText = document.getElementById('btn-text');
   const btnSpinner = document.getElementById('btn-spinner');
   const statusMsg = document.getElementById('ai-status-message');
@@ -148,12 +147,12 @@ const backupExists = fs.existsSync(
     }
   });
 
-  // Undo button click handler
+  // Multi-step Undo click handler
   undoBtn?.addEventListener('click', async () => {
     if (undoBtn) undoBtn.disabled = true;
     if (statusMsg) {
       statusMsg.className = 'text-[11px] font-mono pt-1 text-slate-400 block';
-      statusMsg.textContent = 'Undoing last change & restoring previous layout...';
+      statusMsg.textContent = 'Undoing change & restoring previous layout...';
     }
 
     try {
@@ -170,12 +169,12 @@ const backupExists = fs.existsSync(
 
       if (statusMsg) {
         statusMsg.className = 'text-[11px] font-mono pt-1 text-emerald-400 block';
-        statusMsg.textContent = 'Restored previous version! Reloading...';
+        statusMsg.textContent = `${data.message || 'Restored previous version!'} Reloading in 1s...`;
       }
 
       setTimeout(() => {
         window.location.reload();
-      }, 800);
+      }, 1000);
     } catch (err: any) {
       if (statusMsg) {
         statusMsg.className = 'text-[11px] font-mono pt-1 text-rose-400 block';
@@ -216,10 +215,13 @@ const backupExists = fs.existsSync(
         throw new Error(data.error || 'Failed to modify page.');
       }
 
-      // Show undo button if canUndo is true
+      // Update undo button with new count
       if (undoBtn) {
         undoBtn.classList.remove('hidden');
         undoBtn.classList.add('inline-flex');
+        if (undoText && data.historyCount) {
+          undoText.textContent = `Undo (${data.historyCount})`;
+        }
       }
 
       if (statusMsg) {
