@@ -105,6 +105,13 @@
             "category": "Design System",
             "outcome": "Adopted by 12 portfolio companies in under 90 days with uniform brand parity",
             "link": "#"
+          },
+          {
+            "client": "Aether Health Systems",
+            "title": "Secure patient portal and provider communication engine",
+            "category": "Healthcare IT",
+            "outcome": "Accelerated load times by 65% while maintaining strict HIPAA compliance protocols",
+            "link": "#"
           }
         ]
       }

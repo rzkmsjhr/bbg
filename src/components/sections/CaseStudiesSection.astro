@@ -42,6 +42,13 @@ const {
     },
   ],
 } = Astro.props;
+
+const gridColsClass =
+  items.length >= 4
+    ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4'
+    : items.length === 2
+    ? 'grid-cols-1 md:grid-cols-2'
+    : 'grid-cols-1 md:grid-cols-3';
 ---
 
 <section id="work" class="py-20 bg-slate-50 border-b border-slate-200/80">
@@ -64,7 +71,7 @@ const {
       )}
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+    <div class={`grid ${gridColsClass} gap-8`}>
       {items.map((item) => (
         <div class="bg-white rounded-xl border border-slate-200 p-8 flex flex-col justify-between hover:shadow-md transition-shadow">
           <div>

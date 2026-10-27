@@ -1,17 +1,81 @@
 import { GoogleGenAI } from '@google/genai';
+import fs from 'node:fs';
+import path from 'node:path';
 
 export const PLACEHOLDER_KEY = 'YOUR_GEMINI_API_KEY_HERE';
 
+function readEnvFileValue(key: string): string | undefined {
+  try {
+    const envPath = path.resolve(process.cwd(), '.env');
+    if (fs.existsSync(envPath)) {
+      const content = fs.readFileSync(envPath, 'utf-8');
+      const lines = content.split(/\r?\n/);
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (!trimmed || trimmed.startsWith('#')) continue;
+        const eqIdx = trimmed.indexOf('=');
+        if (eqIdx !== -1) {
+          const k = trimmed.slice(0, eqIdx).trim();
+          if (k === key) {
+            let val = trimmed.slice(eqIdx + 1).trim();
+            if (
+              (val.startsWith('"') && val.endsWith('"')) ||
+              (val.startsWith("'") && val.endsWith("'"))
+            ) {
+              val = val.slice(1, -1);
+            }
+            return val;
+          }
+        }
+      }
+    }
+  } catch {
+    // ignore
+  }
+  return undefined;
+}
+
 export function getGeminiApiKey(): string | undefined {
-  const envKey =
-    typeof process !== 'undefined'
-      ? process.env?.GEMINI_API_KEY
-      : (import.meta as any).env?.GEMINI_API_KEY;
+  let envKey: string | undefined;
+
+  try {
+    envKey = (import.meta as any).env?.GEMINI_API_KEY;
+  } catch {
+    // ignore
+  }
+
+  if (!envKey && typeof process !== 'undefined') {
+    envKey = process.env?.GEMINI_API_KEY;
+  }
+
+  if (!envKey) {
+    envKey = readEnvFileValue('GEMINI_API_KEY');
+  }
 
   if (!envKey || envKey.trim() === '' || envKey.trim() === PLACEHOLDER_KEY) {
     return undefined;
   }
   return envKey.trim();
+}
+
+export function getGeminiModel(): string {
+  let model: string | undefined;
+
+  try {
+    model = (import.meta as any).env?.GEMINI_MODEL;
+  } catch {
+    // ignore
+  }
+
+  if (!model && typeof process !== 'undefined') {
+    model = process.env?.GEMINI_MODEL;
+  }
+
+  if (!model) {
+    model = readEnvFileValue('GEMINI_MODEL');
+  }
+
+  return (model && model.trim()) || 'gemini-2.5-flash';
 }
 
 export function isGeminiConfigured(): boolean {
@@ -30,7 +94,7 @@ export function getGeminiClient(): GoogleGenAI {
 
 export const SYSTEM_PAGE_BUILDER_PROMPT = `
 You are the AI Design Copilot for a high-end digital agency web platform built with Astro and Keystatic.
-Your role is to understand user requests to change content, rearrange section layout or position, tweak messaging, or add/remove sections.
+Your role is to understand user requests to change content, rearrange section layout or position, tweak messaging, or add/remove sections or cards.
 
 THE KEYSTATIC SCHEMA ARCHITECTURE:
 A page is a JSON object with:
@@ -161,13 +225,14 @@ QUALITY AND COPYWRITING RULES (ANTI-SLOP):
 export async function modifyPageWithGemini({
   currentContent,
   userPrompt,
-  model = process.env.GEMINI_MODEL || 'gemini-2.5-flash',
+  model,
 }: {
   currentContent: Record<string, any>;
   userPrompt: string;
   model?: string;
 }): Promise<{ page: Record<string, any>; summary: string }> {
   const client = getGeminiClient();
+  const selectedModel = model || getGeminiModel();
 
   const prompt = `
 CURRENT PAGE CONTENT (JSON):
@@ -177,15 +242,16 @@ USER CHANGE REQUEST:
 "${userPrompt}"
 
 INSTRUCTIONS:
-1. Apply the user's requested changes: update copy, change section layouts, reorder section positions, add or remove sections as specified.
-2. Maintain valid Keystatic schema for all sections.
-3. Respond with a JSON object containing:
+1. Apply the user's requested changes: update copy, change section layouts, reorder section positions, add or remove sections or items/cards as specified.
+2. If the user asks to add a card to a section (e.g. caseStudies, services, features, etc.), add the item with all required fields matching the schema so the count matches what the user wants.
+3. Maintain valid Keystatic schema for all sections.
+4. Respond with a JSON object containing:
    - "page": The updated full page JSON object (with "title", "description", "sections").
    - "summary": A concise 1-3 bullet explanation of what layout, position, or content changes were made.
 `;
 
   const response = await client.models.generateContent({
-    model,
+    model: selectedModel,
     contents: prompt,
     config: {
       systemInstruction: SYSTEM_PAGE_BUILDER_PROMPT,
@@ -210,7 +276,7 @@ export async function generateNewPageWithGemini({
   userPrompt,
   title,
   slug,
-  model = process.env.GEMINI_MODEL || 'gemini-2.5-flash',
+  model,
 }: {
   userPrompt: string;
   title: string;
@@ -218,6 +284,7 @@ export async function generateNewPageWithGemini({
   model?: string;
 }): Promise<Record<string, any>> {
   const client = getGeminiClient();
+  const selectedModel = model || getGeminiModel();
 
   const prompt = `
 Create a complete landing or marketing page for:
@@ -230,7 +297,7 @@ Ensure every section matches the Keystatic schema exactly.
 `;
 
   const response = await client.models.generateContent({
-    model,
+    model: selectedModel,
     contents: prompt,
     config: {
       systemInstruction: SYSTEM_PAGE_BUILDER_PROMPT,
