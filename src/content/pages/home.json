@@ -82,7 +82,7 @@
       "discriminant": "caseStudies",
       "value": {
         "tagline": "Proven Delivery",
-        "heading": "Recent client deployments",
+        "heading": "Selected client outcomes",
         "subtitle": "Tangible business results delivered through standardized web architecture.",
         "items": [
           {
@@ -120,7 +120,7 @@
       "discriminant": "testimonials",
       "value": {
         "tagline": "Client Trust",
-        "heading": "Direct feedback from technical founders",
+        "heading": "What engineering and product leaders say",
         "items": [
           {
             "quote": "Standard Agency delivered our entire marketing platform and Keystatic CMS in two sprints. Our content editors publish daily without touching Git or contacting an engineer.",
@@ -142,7 +142,7 @@
       "value": {
         "tagline": "Predictable Engagements",
         "heading": "Transparent scopes with zero surprise hourly fees",
-        "subtitle": "Choose between focused two-week sprints or full-scale platform engineering.",
+        "subtitle": "Choose between focused two-week sprints, full-scale platform engineering, or inline micro-scopes.",
         "items": [
           {
             "name": "Sprint Framework",
@@ -162,6 +162,16 @@
             "isPopular": true,
             "featuresList": "Dedicated lead engineer & designer\nComplete bespoke UI & layout system\nAdvanced Keystatic workflows\nCustom Gemini AI prompt workflows\n30-day post-launch warranty",
             "ctaLabel": "Start Platform Engagement",
+            "ctaLink": "#contact"
+          },
+          {
+            "name": "Enterprise Retainer",
+            "price": "$12,000",
+            "period": "/ month",
+            "description": "Ongoing dedicated engineering team for continuous architecture iteration, security, and scaling.",
+            "isPopular": false,
+            "featuresList": "Dedicated engineering squad\nPriority 4-hour SLA response\nContinuous performance audits\nAdvanced multi-region edge deployment\nCustom AI copilot training",
+            "ctaLabel": "Secure Retainer",
             "ctaLink": "#contact"
           }
         ]

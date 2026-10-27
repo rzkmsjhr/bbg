@@ -172,6 +172,16 @@ export default config({
                 tagline: fields.text({ label: 'Tagline' }),
                 heading: fields.text({ label: 'Heading' }),
                 subtitle: fields.text({ label: 'Subtitle', multiline: true }),
+                layout: fields.select({
+                  label: 'Layout Style',
+                  options: [
+                    { label: 'Auto (Adapts to items count)', value: 'auto' },
+                    { label: '3-Column Inline Row', value: 'grid-3' },
+                    { label: 'Compact Inline Row', value: 'inline-compact' },
+                    { label: '2-Column Wide Cards', value: 'grid-2' },
+                  ],
+                  defaultValue: 'auto',
+                }),
                 items: fields.array(
                   fields.object({
                     name: fields.text({ label: 'Package Name' }),

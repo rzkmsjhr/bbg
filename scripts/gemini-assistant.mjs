@@ -138,6 +138,7 @@ SECTION TYPES AND SCHEMAS:
      "tagline": string,
      "heading": string,
      "subtitle": string,
+     "layout": "auto" | "grid-3" | "inline-compact" | "grid-2",
      "items": [
        {
          "name": string,
