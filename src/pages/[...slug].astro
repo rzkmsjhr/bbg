@@ -1,0 +1,22 @@
+---
+import Layout from '../layouts/Layout.astro';
+import SectionRenderer from '../components/SectionRenderer.astro';
+import { getPage, getAllPages } from '../lib/keystatic';
+
+const { slug } = Astro.params;
+const targetSlug = slug || 'home';
+
+const page = await getPage(targetSlug);
+
+if (!page) {
+  return Astro.redirect('/404');
+}
+
+const sections = (page.sections as any[]) || [];
+---
+
+<Layout title={page.title} description={page.description || ''}>
+  {sections.map((section, idx) => (
+    <SectionRenderer section={section} index={idx} />
+  ))}
+</Layout>

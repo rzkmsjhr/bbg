@@ -1,0 +1,31 @@
+---
+import HeroSection from './sections/HeroSection.astro';
+import ServicesSection from './sections/ServicesSection.astro';
+import FeaturesSection from './sections/FeaturesSection.astro';
+import StatsSection from './sections/StatsSection.astro';
+import CaseStudiesSection from './sections/CaseStudiesSection.astro';
+import TestimonialsSection from './sections/TestimonialsSection.astro';
+import PricingSection from './sections/PricingSection.astro';
+import CtaSection from './sections/CtaSection.astro';
+import RichTextSection from './sections/RichTextSection.astro';
+
+interface Props {
+  section: {
+    discriminant: string;
+    value: any;
+  };
+  index?: number;
+}
+
+const { section, index } = Astro.props;
+---
+
+{section.discriminant === 'hero' && <HeroSection {...section.value} />}
+{section.discriminant === 'services' && <ServicesSection {...section.value} />}
+{section.discriminant === 'features' && <FeaturesSection {...section.value} />}
+{section.discriminant === 'stats' && <StatsSection {...section.value} />}
+{section.discriminant === 'caseStudies' && <CaseStudiesSection {...section.value} />}
+{section.discriminant === 'testimonials' && <TestimonialsSection {...section.value} />}
+{section.discriminant === 'pricing' && <PricingSection {...section.value} />}
+{section.discriminant === 'ctaBanner' && <CtaSection {...section.value} />}
+{section.discriminant === 'richText' && <RichTextSection {...section.value} />}

@@ -1,0 +1,19 @@
+---
+import Layout from '../layouts/Layout.astro';
+import SectionRenderer from '../components/SectionRenderer.astro';
+import { getPage } from '../lib/keystatic';
+
+const page = await getPage('home');
+
+if (!page) {
+  throw new Error('Home page data not found in Keystatic collections.');
+}
+
+const sections = (page.sections as any[]) || [];
+---
+
+<Layout title={page.title} description={page.description || ''}>
+  {sections.map((section, idx) => (
+    <SectionRenderer section={section} index={idx} />
+  ))}
+</Layout>

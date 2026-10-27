@@ -1,0 +1,95 @@
+---
+interface CaseStudyItem {
+  client: string;
+  title: string;
+  category?: string;
+  outcome: string;
+  link?: string;
+}
+
+interface Props {
+  tagline?: string;
+  heading?: string;
+  subtitle?: string;
+  items?: CaseStudyItem[];
+}
+
+const {
+  tagline = 'Featured Deployments',
+  heading = 'Work engineered for real business returns',
+  subtitle = 'Selected platforms and web architecture delivered by our standard agency team.',
+  items = [
+    {
+      client: 'Veloce Logistics',
+      title: 'Global fleet telemetry portal and client tracking interface',
+      category: 'Web Application',
+      outcome: 'Reduced dispatch latency by 44% with zero downtime',
+      link: '#',
+    },
+    {
+      client: 'Nordic FinTech',
+      title: 'Institutional compliance portal and multi-region marketing hub',
+      category: 'FinTech Platform',
+      outcome: 'Astro SSR migration increased organic search signups by 130%',
+      link: '#',
+    },
+    {
+      client: 'Kroma Capital',
+      title: 'Private equity investor portal with real-time portfolio reports',
+      category: 'Design System & App',
+      outcome: 'Adopted across 12 portfolio companies in 90 days',
+      link: '#',
+    },
+  ],
+} = Astro.props;
+---
+
+<section id="work" class="py-20 bg-slate-50 border-b border-slate-200/80">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="max-w-3xl mb-14">
+      {tagline && (
+        <p class="text-xs font-bold tracking-widest text-slate-500 uppercase mb-3">
+          {tagline}
+        </p>
+      )}
+      {heading && (
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mb-4">
+          {heading}
+        </h2>
+      )}
+      {subtitle && (
+        <p class="text-lg text-slate-600 leading-relaxed">
+          {subtitle}
+        </p>
+      )}
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+      {items.map((item) => (
+        <div class="bg-white rounded-xl border border-slate-200 p-8 flex flex-col justify-between hover:shadow-md transition-shadow">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">
+                {item.client}
+              </span>
+              {item.category && (
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700">
+                  {item.category}
+                </span>
+              )}
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 leading-snug mb-4">
+              {item.title}
+            </h3>
+          </div>
+          <div class="pt-6 border-t border-slate-100">
+            <span class="text-[11px] uppercase tracking-wider font-bold text-slate-400 block mb-1">
+              Key Outcome
+            </span>
+            <p class="text-sm font-semibold text-slate-800">{item.outcome}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

@@ -1,0 +1,134 @@
+---
+interface PricingItem {
+  name: string;
+  price: string;
+  period: string;
+  description: string;
+  isPopular?: boolean;
+  featuresList?: string;
+  ctaLabel?: string;
+  ctaLink?: string;
+}
+
+interface Props {
+  tagline?: string;
+  heading?: string;
+  subtitle?: string;
+  items?: PricingItem[];
+}
+
+const {
+  tagline = 'Clear Investment',
+  heading = 'Fixed scopes with predictable delivery',
+  subtitle = 'No opaque hourly billing. Transparent agency engagements engineered to launch on time.',
+  items = [
+    {
+      name: 'Sprint Framework',
+      price: '$6,500',
+      period: '/ two-week sprint',
+      description: 'Ideal for rapid marketing site launches, landing page systems, and Keystatic CMS integrations.',
+      isPopular: false,
+      featuresList: 'Full Astro 5 architecture\nCustom Keystatic block builder\nGemini copilot integration\nCore Web Vitals guarantee\n2-week turnaround',
+      ctaLabel: 'Book a Sprint',
+      ctaLink: '#contact',
+    },
+    {
+      name: 'Full Platform Build',
+      price: '$18,000',
+      period: '/ fixed engagement',
+      description: 'Comprehensive digital platform with custom design system, content modeling, and AI workflows.',
+      isPopular: true,
+      featuresList: 'Dedicated lead engineer & designer\nComplete bespoke UI & layout system\nAdvanced Keystatic workflows\nCustom Gemini AI prompt workflows\n30-day post-launch warranty',
+      ctaLabel: 'Start Platform Engagement',
+      ctaLink: '#contact',
+    },
+  ],
+} = Astro.props;
+---
+
+<section id="pricing" class="py-20 bg-slate-50 border-b border-slate-200/80">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="max-w-3xl mb-14">
+      {tagline && (
+        <p class="text-xs font-bold tracking-widest text-slate-500 uppercase mb-3">
+          {tagline}
+        </p>
+      )}
+      {heading && (
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mb-4">
+          {heading}
+        </h2>
+      )}
+      {subtitle && (
+        <p class="text-lg text-slate-600 leading-relaxed">
+          {subtitle}
+        </p>
+      )}
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl">
+      {items.map((item) => {
+        const features = item.featuresList
+          ? item.featuresList
+              .split('\n')
+              .map((f) => f.trim())
+              .filter(Boolean)
+          : [];
+
+        return (
+          <div
+            class={`rounded-2xl p-8 sm:p-10 flex flex-col justify-between transition-all ${
+              item.isPopular
+                ? 'bg-slate-900 text-white shadow-xl ring-2 ring-indigo-500'
+                : 'bg-white text-slate-900 border border-slate-200 shadow-xs'
+            }`}
+          >
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="text-xl font-bold tracking-tight">{item.name}</h3>
+                {item.isPopular && (
+                  <span class="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-indigo-500 text-white">
+                    Recommended
+                  </span>
+                )}
+              </div>
+              <p class={`text-sm mb-6 ${item.isPopular ? 'text-slate-300' : 'text-slate-600'}`}>
+                {item.description}
+              </p>
+              <div class="mb-8">
+                <span class="text-4xl sm:text-5xl font-black tracking-tight">{item.price}</span>
+                <span class={`text-sm font-medium ml-2 ${item.isPopular ? 'text-slate-400' : 'text-slate-500'}`}>
+                  {item.period}
+                </span>
+              </div>
+
+              {features.length > 0 && (
+                <ul class="space-y-3 mb-8 pt-6 border-t border-slate-200/20">
+                  {features.map((feature) => (
+                    <li class="flex items-center gap-3 text-sm">
+                      <span class={`font-bold ${item.isPopular ? 'text-indigo-400' : 'text-indigo-600'}`}>
+                        &check;
+                      </span>
+                      <span class={item.isPopular ? 'text-slate-200' : 'text-slate-700'}>{feature}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+
+            <a
+              href={item.ctaLink || '#contact'}
+              class={`w-full text-center py-3.5 px-6 rounded-lg text-sm font-semibold transition-colors block ${
+                item.isPopular
+                  ? 'bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm'
+                  : 'bg-slate-900 hover:bg-slate-800 text-white'
+              }`}
+            >
+              {item.ctaLabel || 'Get Started'}
+            </a>
+          </div>
+        );
+      })}
+    </div>
+  </div>
+</section>

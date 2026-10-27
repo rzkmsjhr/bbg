@@ -1,0 +1,182 @@
+---
+import { isGeminiConfigured } from '../lib/gemini';
+
+const hasKey = isGeminiConfigured();
+---
+
+<div
+  id="ai-assistant-bar"
+  class="fixed bottom-4 right-4 z-50 max-w-lg w-[calc(100vw-2rem)] bg-slate-900 text-white rounded-2xl shadow-2xl border border-slate-700/80 p-4 transition-all duration-300 font-sans"
+>
+  <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+    <div class="flex items-center gap-2.5">
+      <div class={`w-2.5 h-2.5 rounded-full ${hasKey ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'}`}></div>
+      <span class="text-xs font-bold uppercase tracking-wider text-slate-200">
+        Gemini AI Copilot
+      </span>
+      <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-400">
+        {hasKey ? 'gemini-2.5-flash' : 'Key Needed'}
+      </span>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <a
+        href="/keystatic"
+        class="text-[11px] font-mono text-slate-400 hover:text-white underline underline-offset-2"
+        target="_blank"
+      >
+        CMS &rarr;
+      </a>
+      <button
+        id="toggle-ai-bar"
+        class="text-slate-400 hover:text-white text-xs px-1.5 py-0.5 rounded hover:bg-slate-800"
+        title="Minimize / Expand"
+      >
+        &minus;
+      </button>
+    </div>
+  </div>
+
+  <div id="ai-bar-content" class="pt-3">
+    {!hasKey ? (
+      <div class="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20 text-xs text-amber-200 mb-2">
+        <p class="font-bold mb-1">Gemini API Key Placeholder Active</p>
+        <p class="text-amber-300/80 leading-relaxed">
+          Open <code class="px-1 py-0.5 bg-slate-800 rounded text-amber-100">.env</code> and replace <code class="px-1 py-0.5 bg-slate-800 rounded text-amber-100">YOUR_GEMINI_API_KEY_HERE</code> with your key from <a href="https://aistudio.google.com/app/apikey" target="_blank" class="underline font-bold text-amber-200">Google AI Studio</a>.
+        </p>
+      </div>
+    ) : null}
+
+    <form id="ai-prompt-form" class="space-y-2.5">
+      <div class="relative">
+        <textarea
+          id="ai-prompt-input"
+          rows="2"
+          placeholder="e.g. Move stats above services, change hero to centered, and make copy punchier..."
+          class="w-full text-xs text-slate-100 placeholder-slate-500 bg-slate-950 border border-slate-700 rounded-lg p-2.5 focus:outline-none focus:ring-1 focus:ring-indigo-500 resize-none font-sans"
+        ></textarea>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap gap-1.5">
+          <button
+            type="button"
+            class="preset-prompt text-[10px] px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors"
+            data-prompt="Change hero layout to centered with a punchy headline"
+          >
+            Centered Hero
+          </button>
+          <button
+            type="button"
+            class="preset-prompt text-[10px] px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors"
+            data-prompt="Move stats section right after hero and make stats dark"
+          >
+            Stats to Top
+          </button>
+          <button
+            type="button"
+            class="preset-prompt text-[10px] px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors"
+            data-prompt="Change services layout to stacked with detailed deliverables"
+          >
+            Stacked Services
+          </button>
+        </div>
+
+        <button
+          type="submit"
+          id="ai-submit-btn"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-500 transition-colors shadow-xs ml-auto disabled:opacity-50"
+        >
+          <span id="btn-text">Prompt Gemini</span>
+          <span id="btn-spinner" class="hidden animate-spin">&circlearrowright;</span>
+        </button>
+      </div>
+
+      <div id="ai-status-message" class="text-[11px] font-mono hidden pt-1"></div>
+    </form>
+  </div>
+</div>
+
+<script>
+  const form = document.getElementById('ai-prompt-form') as HTMLFormElement | null;
+  const input = document.getElementById('ai-prompt-input') as HTMLTextAreaElement | null;
+  const submitBtn = document.getElementById('ai-submit-btn') as HTMLButtonElement | null;
+  const btnText = document.getElementById('btn-text');
+  const btnSpinner = document.getElementById('btn-spinner');
+  const statusMsg = document.getElementById('ai-status-message');
+  const toggleBtn = document.getElementById('toggle-ai-bar');
+  const barContent = document.getElementById('ai-bar-content');
+
+  // Quick preset clicks
+  document.querySelectorAll('.preset-prompt').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      const target = e.currentTarget as HTMLButtonElement;
+      if (input && target.dataset.prompt) {
+        input.value = target.dataset.prompt;
+        input.focus();
+      }
+    });
+  });
+
+  // Minimize toggle
+  let isMinimized = false;
+  toggleBtn?.addEventListener('click', () => {
+    isMinimized = !isMinimized;
+    if (barContent) {
+      barContent.style.display = isMinimized ? 'none' : 'block';
+    }
+    if (toggleBtn) {
+      toggleBtn.innerHTML = isMinimized ? '&plus;' : '&minus;';
+    }
+  });
+
+  // Submit prompt
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const prompt = input?.value?.trim();
+    if (!prompt) return;
+
+    if (submitBtn) submitBtn.disabled = true;
+    if (btnText) btnText.textContent = 'Modifying with Gemini...';
+    if (btnSpinner) btnSpinner.classList.remove('hidden');
+    if (statusMsg) {
+      statusMsg.className = 'text-[11px] font-mono pt-1 text-slate-400 block';
+      statusMsg.textContent = 'Connecting to Gemini API & analyzing Keystatic schema...';
+    }
+
+    try {
+      const res = await fetch('/api/gemini/prompt', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          page: 'home',
+          prompt,
+        }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.error || 'Failed to modify page.');
+      }
+
+      if (statusMsg) {
+        statusMsg.className = 'text-[11px] font-mono pt-1 text-emerald-400 block';
+        statusMsg.textContent = `Success! ${data.summary || 'Content updated.'} Reloading in 1s...`;
+      }
+
+      setTimeout(() => {
+        window.location.reload();
+      }, 1200);
+    } catch (err: any) {
+      if (statusMsg) {
+        statusMsg.className = 'text-[11px] font-mono pt-1 text-rose-400 block';
+        statusMsg.textContent = `Error: ${err.message}`;
+      }
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+      if (btnText) btnText.textContent = 'Prompt Gemini';
+      if (btnSpinner) btnSpinner.classList.add('hidden');
+    }
+  });
+</script>

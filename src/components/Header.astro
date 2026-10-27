@@ -1,0 +1,65 @@
+---
+import { getNavigation, getSiteSettings } from '../lib/keystatic';
+
+const navigation = await getNavigation();
+const siteSettings = await getSiteSettings();
+
+const agencyName = siteSettings?.agencyName || 'Standard Agency';
+const navLinks = navigation?.links || [
+  { label: 'Services', href: '#services' },
+  { label: 'Work', href: '#work' },
+  { label: 'Pricing', href: '#pricing' },
+  { label: 'Contact', href: '#contact' },
+];
+
+const ctaButton = navigation?.ctaButton || {
+  label: 'Start Project',
+  href: '#contact',
+};
+---
+
+<header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center justify-between h-16 sm:h-20">
+      <div class="flex items-center gap-8">
+        <a href="/" class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-lg bg-slate-900 text-white font-black text-sm flex items-center justify-center">
+            S
+          </span>
+          <span class="font-extrabold text-slate-900 tracking-tight text-lg">
+            {agencyName}
+          </span>
+        </a>
+
+        <nav class="hidden md:flex items-center gap-6">
+          {navLinks.map((link) => (
+            <a
+              href={link.href}
+              class="text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors"
+            >
+              {link.label}
+            </a>
+          ))}
+        </nav>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <a
+          href="/keystatic"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-mono font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-300 transition-colors"
+          title="Open Keystatic Visual CMS"
+        >
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          Keystatic CMS
+        </a>
+
+        <a
+          href={ctaButton.href}
+          class="hidden sm:inline-flex items-center justify-center px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-lg transition-colors shadow-xs"
+        >
+          {ctaButton.label}
+        </a>
+      </div>
+    </div>
+  </div>
+</header>
