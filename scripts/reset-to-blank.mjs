@@ -1,0 +1,126 @@
+#!/usr/bin/env node
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const rootDir = path.resolve(__dirname, '..');
+
+console.log('\n\x1b[1m\x1b[34mAgency Starter: Reset to Blank Canvas\x1b[0m');
+console.log('This will reset demo agency sections to a clean, minimal foundation.\n');
+
+const backupDir = path.join(rootDir, '.backup-agency-demo');
+
+// 1. Backup current components & config
+if (!fs.existsSync(backupDir)) {
+  fs.mkdirSync(backupDir, { recursive: true });
+}
+
+function copyRecursive(src, dest) {
+  if (!fs.existsSync(src)) return;
+  const stat = fs.statSync(src);
+  if (stat.isDirectory()) {
+    if (!fs.existsSync(dest)) fs.mkdirSync(dest, { recursive: true });
+    for (const file of fs.readdirSync(src)) {
+      copyRecursive(path.join(src, file), path.join(dest, file));
+    }
+  } else {
+    fs.copyFileSync(src, dest);
+  }
+}
+
+copyRecursive(path.join(rootDir, 'keystatic.config.ts'), path.join(backupDir, 'keystatic.config.ts'));
+copyRecursive(path.join(rootDir, 'src', 'content'), path.join(backupDir, 'content'));
+console.log(`\x1b[32m[✓] Backed up agency demo to .backup-agency-demo/\x1b[0m`);
+
+// 2. Write minimal keystatic.config.ts
+const minimalKeystaticConfig = `import { config, fields, collection, singleton } from '@keystatic/core';
+
+export default config({
+  storage: {
+    kind: 'local',
+  },
+  collections: {
+    pages: collection({
+      label: 'Pages',
+      slugField: 'slug',
+      path: 'src/content/pages/*',
+      format: { data: 'json' },
+      schema: {
+        slug: fields.slug({ name: { label: 'Slug' } }),
+        title: fields.text({ label: 'Page Title', validation: { isRequired: true } }),
+        description: fields.text({ label: 'Meta Description', multiline: true }),
+        sections: fields.blocks(
+          {
+            hero: {
+              label: 'Hero',
+              schema: fields.object({
+                title: fields.text({ label: 'Headline', validation: { isRequired: true } }),
+                subtitle: fields.text({ label: 'Subtitle', multiline: true }),
+                ctaText: fields.text({ label: 'CTA Button Text' }),
+                ctaLink: fields.text({ label: 'CTA Link' }),
+              }),
+            },
+            content: {
+              label: 'Rich Content Block',
+              schema: fields.object({
+                title: fields.text({ label: 'Title' }),
+                body: fields.text({ label: 'Body', multiline: true }),
+              }),
+            },
+          },
+          {
+            label: 'Page Sections',
+          }
+        ),
+      },
+    }),
+  },
+  singletons: {
+    siteSettings: singleton({
+      label: 'Site Settings',
+      path: 'src/content/settings/site',
+      format: { data: 'json' },
+      schema: {
+        siteName: fields.text({ label: 'Website Name', defaultValue: 'New Project' }),
+        contactEmail: fields.text({ label: 'Contact Email' }),
+      },
+    }),
+  },
+});
+`;
+
+fs.writeFileSync(path.join(rootDir, 'keystatic.config.ts'), minimalKeystaticConfig, 'utf8');
+console.log('\x1b[32m[✓] Generated minimal keystatic.config.ts\x1b[0m');
+
+// 3. Write minimal home.json
+const minimalHomeJson = {
+  title: 'Welcome to Your New Project',
+  description: 'Built with Astro 5 and Keystatic CMS.',
+  sections: [
+    {
+      discriminant: 'hero',
+      value: {
+        title: 'New Client Project',
+        subtitle: 'Start building custom components or add collections in keystatic.config.ts.',
+        ctaText: 'Open Keystatic Admin',
+        ctaLink: '/keystatic',
+      },
+    },
+  ],
+};
+
+const pagesDir = path.join(rootDir, 'src', 'content', 'pages');
+if (!fs.existsSync(pagesDir)) fs.mkdirSync(pagesDir, { recursive: true });
+fs.writeFileSync(path.join(pagesDir, 'home.json'), JSON.stringify(minimalHomeJson, null, 2), 'utf8');
+console.log('\x1b[32m[✓] Reset src/content/pages/home.json to minimal baseline\x1b[0m');
+
+console.log(`
+\x1b[1m\x1b[32mSuccessfully reset to a clean blank canvas!\x1b[0m
+Next steps:
+1. Open \x1b[36mkeystatic.config.ts\x1b[0m to define your new client's schema.
+2. Build custom components in \x1b[36msrc/components/\x1b[0m.
+3. Visit \x1b[36mhttp://localhost:4321/keystatic\x1b[0m to manage content.
+(To restore agency demo anytime: check files in .backup-agency-demo/)
+`);

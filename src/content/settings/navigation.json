@@ -1,9 +1,21 @@
 {
   "links": [
-    { "label": "Services", "href": "#services" },
-    { "label": "Work", "href": "#work" },
-    { "label": "Pricing", "href": "#pricing" },
-    { "label": "Contact", "href": "#contact" }
+    {
+      "label": "Services",
+      "href": "#services"
+    },
+    {
+      "label": "Work",
+      "href": "#work"
+    },
+    {
+      "label": "Pricing",
+      "href": "#pricing"
+    },
+    {
+      "label": "Contact",
+      "href": "#contact"
+    }
   ],
   "ctaButton": {
     "label": "Start a Project",

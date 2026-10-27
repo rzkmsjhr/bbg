@@ -12,7 +12,8 @@
     "astro": "astro",
     "ai:prompt": "node scripts/gemini-assistant.mjs",
     "ai:status": "node scripts/gemini-assistant.mjs --status",
-    "ai:list": "node scripts/gemini-assistant.mjs --list"
+    "ai:list": "node scripts/gemini-assistant.mjs --list",
+    "reset:blank": "node scripts/reset-to-blank.mjs"
   },
   "dependencies": {
     "@astrojs/node": "^11.1.9",

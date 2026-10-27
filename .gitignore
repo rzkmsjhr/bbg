@@ -14,6 +14,7 @@ pnpm-debug.log*
 
 # backups
 *.bak
+.backup-agency-demo/
 
 
 # environment variables
