@@ -1,8 +1,10 @@
 ---
 import { getNavigation, getSiteSettings } from '../lib/keystatic';
+import { isAiCopilotEnabled } from '../lib/gemini';
 
 const navigation = await getNavigation();
 const siteSettings = await getSiteSettings();
+const showCmsBadge = isAiCopilotEnabled();
 
 const agencyName = siteSettings?.agencyName || 'Standard Agency';
 const navLinks = navigation?.links || [
@@ -44,7 +46,7 @@ const ctaButton = navigation?.ctaButton || {
       </div>
 
       <div class="flex items-center gap-3">
-        {import.meta.env.DEV && (
+        {showCmsBadge && (
           <a
             href="/keystatic"
             class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-mono font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-300 transition-colors"

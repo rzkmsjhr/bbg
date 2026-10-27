@@ -82,6 +82,33 @@ export function isGeminiConfigured(): boolean {
   return !!getGeminiApiKey();
 }
 
+export function isAiCopilotEnabled(): boolean {
+  let flag: string | undefined;
+
+  try {
+    flag = (import.meta as any).env?.ENABLE_AI_COPILOT;
+  } catch {}
+
+  if (!flag && typeof process !== 'undefined') {
+    flag = process.env?.ENABLE_AI_COPILOT;
+  }
+
+  if (!flag) {
+    flag = readEnvFileValue('ENABLE_AI_COPILOT');
+  }
+
+  if (flag === 'true' || flag === '1') {
+    return true;
+  }
+
+  // Fallback: always enabled in local dev mode
+  try {
+    if ((import.meta as any).env?.DEV) return true;
+  } catch {}
+
+  return false;
+}
+
 export function getGeminiClient(): GoogleGenAI {
   const apiKey = getGeminiApiKey();
   if (!apiKey) {

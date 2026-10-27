@@ -1,16 +1,16 @@
 import type { APIRoute } from 'astro';
 import fs from 'node:fs';
 import path from 'node:path';
-import { modifyPageWithGemini, isGeminiConfigured } from '../../../lib/gemini';
+import { modifyPageWithGemini, isGeminiConfigured, isAiCopilotEnabled } from '../../../lib/gemini';
 
 export const prerender = false;
 
 export const POST: APIRoute = async ({ request }) => {
   try {
-    // Only allow local / development prompting to prevent quota abuse on live deployments
-    if (!import.meta.env.DEV) {
+    // Only allow when AI Copilot is enabled (dev mode or staging with ENABLE_AI_COPILOT="true")
+    if (!isAiCopilotEnabled()) {
       return new Response(
-        JSON.stringify({ error: 'AI Copilot prompt API is disabled in production environments.' }),
+        JSON.stringify({ error: 'AI Copilot prompt API is disabled on this deployment.' }),
         { status: 403, headers: { 'Content-Type': 'application/json' } }
       );
     }
