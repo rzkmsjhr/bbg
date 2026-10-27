@@ -1,9 +1,31 @@
 import { config, fields, collection, singleton } from '@keystatic/core';
 
+// Automatically detect storage mode:
+// - Defaults to 'local' for local development
+// - Can switch to 'github' or 'cloud' on staging/production via environment variables
+const storageMode = (process.env.KEYSTATIC_STORAGE_KIND as 'local' | 'github' | 'cloud') || 'local';
+const repoOwner = process.env.KEYSTATIC_REPO_OWNER || '';
+const repoName = process.env.KEYSTATIC_REPO_NAME || '';
+const targetBranch = process.env.KEYSTATIC_BRANCH || 'staging';
+
 export default config({
-  storage: {
-    kind: 'local',
-  },
+  storage:
+    storageMode === 'github' && repoOwner && repoName
+      ? {
+          kind: 'github',
+          repo: `${repoOwner}/${repoName}` as `${string}/${string}`,
+          branch: targetBranch,
+        }
+      : storageMode === 'cloud'
+      ? {
+          kind: 'cloud',
+        }
+      : {
+          kind: 'local',
+        },
+  ...(process.env.KEYSTATIC_CLOUD_PROJECT
+    ? { cloud: { project: process.env.KEYSTATIC_CLOUD_PROJECT } }
+    : {}),
   collections: {
     pages: collection({
       label: 'Pages',

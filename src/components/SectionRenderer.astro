@@ -18,6 +18,20 @@ interface Props {
 }
 
 const { section, index } = Astro.props;
+
+const knownSections = [
+  'hero',
+  'services',
+  'features',
+  'stats',
+  'caseStudies',
+  'testimonials',
+  'pricing',
+  'ctaBanner',
+  'richText',
+];
+
+const isUnknown = !knownSections.includes(section.discriminant);
 ---
 
 {section.discriminant === 'hero' && <HeroSection {...section.value} />}
@@ -29,3 +43,14 @@ const { section, index } = Astro.props;
 {section.discriminant === 'pricing' && <PricingSection {...section.value} />}
 {section.discriminant === 'ctaBanner' && <CtaSection {...section.value} />}
 {section.discriminant === 'richText' && <RichTextSection {...section.value} />}
+
+{isUnknown && import.meta.env.DEV && (
+  <div class="my-6 max-w-4xl mx-auto p-6 rounded-xl border-2 border-dashed border-amber-300 bg-amber-50/50 text-slate-800 text-center">
+    <p class="font-bold text-sm">
+      Unrendered Section Block: <code class="bg-amber-100 px-1.5 py-0.5 rounded text-amber-900 font-mono text-xs">{section.discriminant}</code>
+    </p>
+    <p class="text-xs text-slate-600 mt-1">
+      Create a component in <code>src/components/sections/</code> and connect it in <code>SectionRenderer.astro</code>.
+    </p>
+  </div>
+)}
