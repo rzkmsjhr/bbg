@@ -18,8 +18,10 @@ Engineered for rapid client delivery, zero database maintenance, drag-and-drop C
   - REST endpoint: `POST /api/gemini/prompt`.
 - **Anti-Slop Craft Standards**: Purposeful typography, balanced contrast, concrete copywriting, and strict elimination of generic AI fluff.
 
-> 💡 **Starting a new client website with different data & UI?**
-> Read [START_FROM_SCRATCH.md](file:///d:/RND/astro-keystatic/START_FROM_SCRATCH.md) to see what files to keep (the engine) and what to wipe/replace (the canvas), or run `npm run reset:blank`.
+> 💡 **Agency Standards & Developer Onboarding**
+> - Read [AGENCY_STANDARDS.md](file:///d:/RND/astro-keystatic/AGENCY_STANDARDS.md) for team Git branching, client handoff, and multi-page conventions.
+> - Read [START_FROM_SCRATCH.md](file:///d:/RND/astro-keystatic/START_FROM_SCRATCH.md) to wipe the demo and start a blank client project (`npm run reset:blank`).
+> - Use `npm run make:section <name>` to scaffold new modular blocks with zero boilerplate.
 
 ---
 

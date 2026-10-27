@@ -13,6 +13,7 @@
     "ai:prompt": "node scripts/gemini-assistant.mjs",
     "ai:status": "node scripts/gemini-assistant.mjs --status",
     "ai:list": "node scripts/gemini-assistant.mjs --list",
+    "make:section": "node scripts/make-section.mjs",
     "reset:blank": "node scripts/reset-to-blank.mjs"
   },
   "dependencies": {

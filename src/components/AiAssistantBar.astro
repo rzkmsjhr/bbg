@@ -2,13 +2,20 @@
 import { isGeminiConfigured, getGeminiModel } from '../lib/gemini';
 import { getHistoryCount } from '../lib/history';
 
+interface Props {
+  pageSlug?: string;
+}
+
+const { pageSlug = 'home' } = Astro.props;
+
 const hasKey = isGeminiConfigured();
 const activeModel = getGeminiModel();
-const undoCount = getHistoryCount('home');
+const undoCount = getHistoryCount(pageSlug);
 ---
 
 <div
   id="ai-assistant-bar"
+  data-page-slug={pageSlug}
   class="fixed bottom-4 right-4 z-50 max-w-lg w-[calc(100vw-2rem)] bg-slate-900 text-white rounded-2xl shadow-2xl border border-slate-700/80 p-4 transition-all duration-300 font-sans"
 >
   <div class="flex items-center justify-between pb-3 border-b border-slate-800">
@@ -123,6 +130,8 @@ const undoCount = getHistoryCount('home');
   const statusMsg = document.getElementById('ai-status-message');
   const toggleBtn = document.getElementById('toggle-ai-bar');
   const barContent = document.getElementById('ai-bar-content');
+  const barRoot = document.getElementById('ai-assistant-bar');
+  const currentPageSlug = barRoot?.dataset.pageSlug || 'home';
 
   // Quick preset clicks
   document.querySelectorAll('.preset-prompt').forEach((btn) => {
@@ -159,7 +168,7 @@ const undoCount = getHistoryCount('home');
       const res = await fetch('/api/gemini/undo', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ page: 'home' }),
+        body: JSON.stringify({ page: currentPageSlug }),
       });
 
       const data = await res.json();
@@ -204,7 +213,7 @@ const undoCount = getHistoryCount('home');
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          page: 'home',
+          page: currentPageSlug,
           prompt,
         }),
       });
