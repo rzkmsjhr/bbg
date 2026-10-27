@@ -7,6 +7,14 @@ export const prerender = false;
 
 export const POST: APIRoute = async ({ request }) => {
   try {
+    // Only allow local / development prompting to prevent quota abuse on live deployments
+    if (!import.meta.env.DEV) {
+      return new Response(
+        JSON.stringify({ error: 'AI Copilot prompt API is disabled in production environments.' }),
+        { status: 403, headers: { 'Content-Type': 'application/json' } }
+      );
+    }
+
     if (!isGeminiConfigured()) {
       return new Response(
         JSON.stringify({
