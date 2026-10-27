@@ -1,12 +1,22 @@
 import { config, fields, collection, singleton } from '@keystatic/core';
 
-// Automatically detect storage mode:
-// - Defaults to 'local' for local development
-// - Can switch to 'github' or 'cloud' on staging/production via environment variables
-const storageMode = (process.env.KEYSTATIC_STORAGE_KIND as 'local' | 'github' | 'cloud') || 'local';
-const repoOwner = process.env.KEYSTATIC_REPO_OWNER || '';
-const repoName = process.env.KEYSTATIC_REPO_NAME || '';
-const targetBranch = process.env.KEYSTATIC_BRANCH || 'staging';
+// Safe check for process.env in both browser and node environments
+const getEnvVar = (key: string): string => {
+  if (typeof process !== 'undefined' && process.env && process.env[key]) {
+    return process.env[key]!;
+  }
+  try {
+    return (import.meta as any).env?.[key] || '';
+  } catch {
+    return '';
+  }
+};
+
+const storageMode = (getEnvVar('KEYSTATIC_STORAGE_KIND') as 'local' | 'github' | 'cloud') || 'local';
+const repoOwner = getEnvVar('KEYSTATIC_REPO_OWNER');
+const repoName = getEnvVar('KEYSTATIC_REPO_NAME');
+const targetBranch = getEnvVar('KEYSTATIC_BRANCH') || 'staging';
+const cloudProject = getEnvVar('KEYSTATIC_CLOUD_PROJECT');
 
 export default config({
   storage:
@@ -23,9 +33,7 @@ export default config({
       : {
           kind: 'local',
         },
-  ...(process.env.KEYSTATIC_CLOUD_PROJECT
-    ? { cloud: { project: process.env.KEYSTATIC_CLOUD_PROJECT } }
-    : {}),
+  ...(cloudProject ? { cloud: { project: cloudProject } } : {}),
   collections: {
     pages: collection({
       label: 'Pages',

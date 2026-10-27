@@ -1,8 +1,13 @@
 ---
 import { isGeminiConfigured, getGeminiModel } from '../lib/gemini';
+import fs from 'node:fs';
+import path from 'node:path';
 
 const hasKey = isGeminiConfigured();
 const activeModel = getGeminiModel();
+const backupExists = fs.existsSync(
+  path.resolve(process.cwd(), 'src/content/pages/home.bak.json')
+);
 ---
 
 <div
@@ -21,6 +26,17 @@ const activeModel = getGeminiModel();
     </div>
 
     <div class="flex items-center gap-2">
+      <button
+        type="button"
+        id="ai-undo-btn"
+        class={`text-[10px] px-2 py-0.5 rounded bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 transition-colors items-center gap-1 ${
+          backupExists ? 'inline-flex' : 'hidden'
+        }`}
+        title="Undo the last Gemini modification"
+      >
+        <span>&#x21B6;</span> Undo
+      </button>
+
       <a
         href="/keystatic"
         class="text-[11px] font-mono text-slate-400 hover:text-white underline underline-offset-2"
@@ -102,6 +118,7 @@ const activeModel = getGeminiModel();
   const form = document.getElementById('ai-prompt-form') as HTMLFormElement | null;
   const input = document.getElementById('ai-prompt-input') as HTMLTextAreaElement | null;
   const submitBtn = document.getElementById('ai-submit-btn') as HTMLButtonElement | null;
+  const undoBtn = document.getElementById('ai-undo-btn') as HTMLButtonElement | null;
   const btnText = document.getElementById('btn-text');
   const btnSpinner = document.getElementById('btn-spinner');
   const statusMsg = document.getElementById('ai-status-message');
@@ -128,6 +145,44 @@ const activeModel = getGeminiModel();
     }
     if (toggleBtn) {
       toggleBtn.innerHTML = isMinimized ? '&plus;' : '&minus;';
+    }
+  });
+
+  // Undo button click handler
+  undoBtn?.addEventListener('click', async () => {
+    if (undoBtn) undoBtn.disabled = true;
+    if (statusMsg) {
+      statusMsg.className = 'text-[11px] font-mono pt-1 text-slate-400 block';
+      statusMsg.textContent = 'Undoing last change & restoring previous layout...';
+    }
+
+    try {
+      const res = await fetch('/api/gemini/undo', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ page: 'home' }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || 'Failed to undo.');
+      }
+
+      if (statusMsg) {
+        statusMsg.className = 'text-[11px] font-mono pt-1 text-emerald-400 block';
+        statusMsg.textContent = 'Restored previous version! Reloading...';
+      }
+
+      setTimeout(() => {
+        window.location.reload();
+      }, 800);
+    } catch (err: any) {
+      if (statusMsg) {
+        statusMsg.className = 'text-[11px] font-mono pt-1 text-rose-400 block';
+        statusMsg.textContent = `Undo failed: ${err.message}`;
+      }
+    } finally {
+      if (undoBtn) undoBtn.disabled = false;
     }
   });
 
@@ -159,6 +214,12 @@ const activeModel = getGeminiModel();
 
       if (!res.ok) {
         throw new Error(data.error || 'Failed to modify page.');
+      }
+
+      // Show undo button if canUndo is true
+      if (undoBtn) {
+        undoBtn.classList.remove('hidden');
+        undoBtn.classList.add('inline-flex');
       }
 
       if (statusMsg) {
