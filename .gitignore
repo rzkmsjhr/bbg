@@ -15,16 +15,36 @@ pnpm-debug.log*
 # backups
 *.bak
 *.bak.json
+# AI Copilot undo stack (src/content/pages/.history) - local only
 .history/
 .backup-agency-demo/
 
 
-# environment variables
+# environment variables (only .env.example is committed)
 .env
-.env.production
+.env.*
+!.env.example
 
-# macOS-specific files
+# package managers: npm is the default (package-lock.json is committed).
+# pnpm is allowed locally, but its lockfile is not committed.
+pnpm-lock.yaml
+yarn.lock
+
+# test output (Playwright / Vitest)
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+coverage/
+
+# editor settings (keep shared recommendations)
+.vscode/*
+!.vscode/extensions.json
+!.vscode/launch.json
+
+# OS files
 .DS_Store
+Thumbs.db
 
 # jetbrains setting folder
 .idea/

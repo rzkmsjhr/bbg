@@ -134,5 +134,7 @@ astro-keystatic/
 │       └── api/
 │           └── gemini/
 │               └── prompt.ts    <-- API route for AI modifications
+├── docs/                       <-- All long-form docs (index: docs/README.md)
+├── AGENTS.md                   <-- AI agent rules
 └── README.md
 ```

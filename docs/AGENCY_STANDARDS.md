@@ -87,9 +87,9 @@ Every page must use `src/layouts/Layout.astro` and provide semantic SEO props:
 ---
 import Layout from '../layouts/Layout.astro';
 import SectionRenderer from '../components/SectionRenderer.astro';
-import { getPageBySlug } from '../lib/keystatic';
+import { getPage } from '../lib/keystatic';
 
-const pageData = await getPageBySlug('about');
+const pageData = await getPage('about');
 ---
 
 <Layout

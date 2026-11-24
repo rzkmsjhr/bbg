@@ -10,19 +10,24 @@ Engineered for rapid client delivery, zero database maintenance, drag-and-drop C
 
 | Guide | Description |
 |---|---|
-| [**AGENCY_STANDARDS.md**](file:///d:/RND/astro-keystatic/AGENCY_STANDARDS.md) | SOP for 30+ developers: Git branching, staging vs. production, client handoff, and multi-page rules. |
-| [**START_FROM_SCRATCH.md**](file:///d:/RND/astro-keystatic/START_FROM_SCRATCH.md) | How to wipe the demo and build a new client project from scratch (`npm run reset:blank`). |
-| [**GEMINI_PROMPTING_GUIDE.md**](file:///d:/RND/astro-keystatic/GEMINI_PROMPTING_GUIDE.md) | Comprehensive prompt reference, section schemas, and sample prompts for layouts and copywriting. |
+| [**AGENCY_STANDARDS.md**](docs/AGENCY_STANDARDS.md) | SOP for 30+ developers: Git branching, staging vs. production, client handoff, and multi-page rules. |
+| [**START_FROM_SCRATCH.md**](docs/START_FROM_SCRATCH.md) | How to wipe the demo and build a new client project from scratch (`npm run reset:blank`). |
+| [**GEMINI_PROMPTING_GUIDE.md**](docs/GEMINI_PROMPTING_GUIDE.md) | Comprehensive prompt reference, section schemas, and sample prompts for layouts and copywriting. |
+| [**AGENTS.md**](AGENTS.md) | Rules for AI coding agents working in this repo. |
+
+Full index: [`docs/README.md`](docs/README.md).
 
 ---
 
-## All NPM Scripts & Custom Commands
+## All Scripts & Custom Commands
+
+The default package manager is **npm** (`package-lock.json` is the committed lockfile). pnpm also works if you prefer it: `pnpm install` and `pnpm run <script>`. Its lockfile is git-ignored, so commit dependency changes through npm (`npm install <pkg>`) so `package-lock.json` stays the source of truth.
 
 | Command | Purpose | Example / Notes |
 |---|---|---|
 | `npm run dev` | Starts local Astro dev server with hot reload | Runs on `http://localhost:4321` |
-| `npm run build` | Builds production-ready SSR bundle | Fast compile (~1.8s) via `@astrojs/node` |
-| `npm run preview` | Previews the compiled production build locally | Tests production SSR before deployment |
+| `npm run build` | Builds the production bundle | Content pages are prerendered to static HTML; only `/api/*` and `/keystatic` run on the `@astrojs/node` server |
+| `npm run preview` | Previews the compiled production build locally | Tests the production build before deployment |
 | `npm run make:section <name>` | **Scaffolds a new modular section** | Generates component + prints Keystatic, renderer & AI schemas |
 | `npm run reset:blank` | **Wipes demo & resets to blank canvas** | Prepares clean boilerplate for a new client project |
 | `npm run ai:prompt "<prompt>"` | Prompts Gemini to modify content & layouts | `npm run ai:prompt "Move stats above services"` |
@@ -136,19 +141,4 @@ The AI Copilot automatically scopes to whichever page is being viewed via the `p
 
 ## Instructions for AI Coding Agents
 
-When an AI agent (Antigravity, Claude Code, Cursor, Copilot, Codex) works in this repository:
-
-1. **Zero Database Assumption**: Never install SQLite, Prisma, Drizzle, or PostgreSQL. Content is strictly stored in `src/content/pages/*.json` and managed via Keystatic.
-2. **Page Content Mutations**:
-   - To alter page structure or copy programmatically, edit `src/content/pages/<slug>.json` directly or invoke `scripts/gemini-assistant.mjs`.
-   - Never break the `discriminant` and `value` structure expected by `SectionRenderer.astro`.
-3. **Adding Sections**:
-   - Always run `npm run make:section <name>` or follow the 4-file contract:
-     1. `src/components/sections/<Name>Section.astro`
-     2. `keystatic.config.ts`
-     3. `src/components/SectionRenderer.astro`
-     4. `src/lib/gemini.ts`
-4. **Browser-Safe Keystatic Config**:
-   - `keystatic.config.ts` is imported in client-side bundles for `/keystatic`. Never reference bare `process.env` without safe guards (`typeof process !== 'undefined'`).
-5. **Anti-Slop Craft Standards**:
-   - Maintain purposeful typography, real contrast, concrete copy, and clean layout whitespace. Avoid generic AI placeholder clichés.
+See [`AGENTS.md`](AGENTS.md) — it is the single source of truth for agent rules.

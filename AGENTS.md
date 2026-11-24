@@ -5,8 +5,8 @@ This repository is an agency standard starter for client websites using **Astro 
 
 ---
 
-## Custom NPM Commands
-Always use these standardized project scripts:
+## Custom Commands
+Default package manager is **npm**; `package-lock.json` is the only committed lockfile. Developers may use pnpm locally (`pnpm-lock.yaml` is git-ignored, `pnpm-workspace.yaml` holds pnpm settings). When adding or removing dependencies, always use npm so `package-lock.json` stays in sync. Always use these standardized project scripts:
 
 ```bash
 npm run dev                    # Start local development server (port 4321)
@@ -47,6 +47,22 @@ npm run ai:list                # List all pages and their active sections
 5. **Staging vs. Production**:
    - `ENABLE_AI_COPILOT="false"` on production (hides AI bar and CMS links from live visitors).
    - `ENABLE_AI_COPILOT="true"` on staging and dev.
+
+6. **Rendering Mode (static by default)**:
+   - `astro.config.mjs` uses `output: 'static'` with the `@astrojs/node` adapter.
+   - Content pages (`index.astro`, `[...slug].astro`) are prerendered at build time from `src/content/pages/*.json`. Content changes on production go live on the next build.
+   - Only routes that must run per request opt out with `export const prerender = false` (`/api/*`, Keystatic's injected `/keystatic` and `/api/keystatic`). Do not add `prerender = false` to content pages.
+   - When `ENABLE_AI_COPILOT="true"` at build time (staging), the content pages are switched to on-demand rendering automatically so Copilot/Keystatic edits show without a rebuild.
+
+7. **Page Content Mutations**:
+   - To change page structure or copy programmatically, edit `src/content/pages/<slug>.json` directly or use `scripts/gemini-assistant.mjs`.
+   - Never break the `discriminant` / `value` structure expected by `SectionRenderer.astro`.
+
+8. **Craft Standards**:
+   - Keep purposeful typography, real contrast, concrete copy, and clean whitespace. Avoid generic AI placeholder copy.
+
+9. **Docs Location**:
+   - All long-form docs live in `docs/` (index: `docs/README.md`). The repo root keeps only `README.md` and `AGENTS.md`.
 
 ---
 
