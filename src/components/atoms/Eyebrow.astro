@@ -1,0 +1,22 @@
+---
+/**
+ * Atom: the small uppercase label above a heading (the kicker or tagline).
+ * It is a <p>, never a heading, so it stays out of the document outline.
+ */
+interface Props {
+  tone?: 'default' | 'inverse';
+  class?: string;
+}
+
+const { tone = 'default', class: className } = Astro.props;
+---
+
+<p
+  class:list={[
+    'text-xs font-bold tracking-widest uppercase',
+    tone === 'inverse' ? 'text-neutral-400' : 'text-neutral-500',
+    className,
+  ]}
+>
+  <slot />
+</p>

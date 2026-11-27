@@ -1,0 +1,27 @@
+---
+/** Molecule: the logo mark plus the site name. Used in Header (md) and Footer (sm, inverse). */
+import LogoMark from '../atoms/LogoMark.astro';
+
+interface Props {
+  name: string;
+  href?: string;
+  size?: 'sm' | 'md';
+  tone?: 'default' | 'inverse';
+}
+
+const { name, href, size = 'md', tone = 'default' } = Astro.props;
+const Tag = href ? 'a' : 'div';
+---
+
+<Tag href={href} class="flex items-center gap-2.5">
+  <LogoMark letter={name.charAt(0).toUpperCase()} size={size} tone={tone} />
+  <span
+    class:list={[
+      'tracking-tight',
+      size === 'md' ? 'font-extrabold text-lg' : 'font-bold text-base',
+      tone === 'inverse' ? 'text-white' : 'text-neutral-900',
+    ]}
+  >
+    {name}
+  </span>
+</Tag>

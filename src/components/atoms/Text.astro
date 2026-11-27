@@ -1,0 +1,36 @@
+---
+/**
+ * Atom: body copy. Use it for every paragraph that isn't a heading.
+ *
+ * Sizes:  lead (intro under a section heading) · body · sm · xs
+ * Tones:  muted (default) · default · subtle · inverse · inverse-muted
+ */
+type Size = 'lead' | 'body' | 'sm' | 'xs';
+type Tone = 'default' | 'muted' | 'subtle' | 'inverse' | 'inverse-muted';
+
+interface Props {
+  as?: 'p' | 'div' | 'span';
+  size?: Size;
+  tone?: Tone;
+  class?: string;
+}
+
+const { as: Tag = 'p', size = 'body', tone = 'muted', class: className } = Astro.props;
+
+const sizes: Record<Size, string> = {
+  lead: 'text-lg leading-relaxed',
+  body: 'text-base leading-relaxed',
+  sm: 'text-sm leading-relaxed',
+  xs: 'text-xs',
+};
+
+const tones: Record<Tone, string> = {
+  default: 'text-neutral-700',
+  muted: 'text-neutral-600',
+  subtle: 'text-neutral-500',
+  inverse: 'text-white',
+  'inverse-muted': 'text-neutral-400',
+};
+---
+
+<Tag class:list={[sizes[size], tones[tone], className]}><slot /></Tag>

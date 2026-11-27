@@ -1,0 +1,56 @@
+---
+/**
+ * Atom: a call-to-action link styled as a button.
+ *
+ * Variants:
+ *  - primary        dark fill, for light backgrounds (the default)
+ *  - secondary      outlined, for light backgrounds
+ *  - inverse        white fill, for dark backgrounds
+ *  - inverse-muted  dark outlined, for dark backgrounds
+ *  - brand          brand fill, for featured or highlighted cards
+ *  - link           text link with an underline, no box
+ */
+import type { HTMLAttributes } from 'astro/types';
+
+export type ButtonVariant = 'primary' | 'secondary' | 'inverse' | 'inverse-muted' | 'brand' | 'link';
+
+interface Props extends Omit<HTMLAttributes<'a'>, 'href'> {
+  href: string;
+  variant?: ButtonVariant;
+  size?: 'sm' | 'md';
+  block?: boolean;
+}
+
+const { href, variant = 'primary', size = 'md', block = false, class: className, ...rest } = Astro.props;
+
+const variants: Record<ButtonVariant, string> = {
+  primary: 'text-white bg-neutral-900 hover:bg-neutral-800 shadow-xs',
+  secondary: 'text-neutral-700 hover:text-neutral-900 bg-white hover:bg-neutral-50 border border-neutral-300',
+  inverse: 'text-neutral-900 bg-white hover:bg-neutral-100',
+  'inverse-muted': 'text-neutral-300 hover:text-white bg-neutral-800 hover:bg-neutral-700 border border-neutral-700',
+  brand: 'text-white bg-brand-600 hover:bg-brand-500 shadow-xs',
+  link: 'font-bold text-neutral-900 underline underline-offset-4 hover:text-brand-600',
+};
+
+const sizes = {
+  sm: 'px-4 py-2 text-xs sm:text-sm',
+  md: 'px-6 py-3.5 text-sm',
+};
+
+const isLink = variant === 'link';
+---
+
+<a
+  href={href}
+  class:list={[
+    'items-center justify-center transition-colors',
+    block ? 'flex w-full text-center' : 'inline-flex',
+    !isLink && ['font-semibold rounded-lg', sizes[size]],
+    isLink && 'text-sm',
+    variants[variant],
+    className,
+  ]}
+  {...rest}
+>
+  <slot />
+</a>

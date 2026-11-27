@@ -1,0 +1,22 @@
+---
+/**
+ * Atom: centers content horizontally with the standard page gutters.
+ * Widths: prose (max-w-3xl) · wide (max-w-5xl) · page (max-w-7xl, the default)
+ */
+interface Props {
+  width?: 'prose' | 'wide' | 'page';
+  class?: string;
+}
+
+const { width = 'page', class: className } = Astro.props;
+
+const widths = {
+  prose: 'max-w-3xl',
+  wide: 'max-w-5xl',
+  page: 'max-w-7xl',
+};
+---
+
+<div class:list={[widths[width], 'mx-auto px-4 sm:px-6 lg:px-8', className]}>
+  <slot />
+</div>

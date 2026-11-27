@@ -1,4 +1,14 @@
 ---
+import Section from '../atoms/Section.astro';
+import Badge from '../atoms/Badge.astro';
+import Eyebrow from '../atoms/Eyebrow.astro';
+import Heading from '../atoms/Heading.astro';
+import Text from '../atoms/Text.astro';
+import Button from '../atoms/Button.astro';
+import StatusDot from '../atoms/StatusDot.astro';
+import Card from '../molecules/Card.astro';
+import CtaGroup from '../molecules/CtaGroup.astro';
+
 interface Props {
   kicker?: string;
   title: string;
@@ -28,162 +38,83 @@ const {
   featuredMetricNumber = '99.8%',
   featuredMetricLabel = 'Client retention & delivery accuracy',
 } = Astro.props;
-
-// Process headline highlighting
-let formattedTitle = title;
 ---
 
-<section class="relative overflow-hidden py-20 lg:py-28 border-b border-slate-200/80 bg-white">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    {layout === 'centered' && (
-      <div class="max-w-3xl mx-auto text-center">
-        {badgeText && (
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold tracking-wide uppercase bg-slate-100 text-slate-800 border border-slate-300 mb-6">
-            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-            {badgeText}
-          </div>
-        )}
-        {kicker && (
-          <p class="text-xs font-bold tracking-widest text-slate-500 uppercase mb-3">
-            {kicker}
-          </p>
-        )}
-        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-slate-900 tracking-tight leading-[1.1] mb-6">
+<Section spacing="xl" class="relative overflow-hidden">
+  {layout === 'centered' && (
+    <div class="max-w-3xl mx-auto text-center">
+      {badgeText && <Badge variant="status" class="mb-6">{badgeText}</Badge>}
+      {kicker && <Eyebrow class="mb-3">{kicker}</Eyebrow>}
+      <Heading as="h1" size="display" class="mb-6">
+        {title}
+        {highlightWord && <span class="block text-brand-600 mt-1">{highlightWord}</span>}
+      </Heading>
+      {subtitle && <Text size="lead" class="sm:text-xl mb-10 max-w-2xl mx-auto">{subtitle}</Text>}
+      <CtaGroup
+        align="center"
+        primaryText={primaryCtaText}
+        primaryHref={primaryCtaLink}
+        secondaryText={secondaryCtaText}
+        secondaryHref={secondaryCtaLink}
+      />
+    </div>
+  )}
+
+  {layout === 'minimal' && (
+    <div class="max-w-4xl">
+      {kicker && <Eyebrow class="mb-4">{kicker}</Eyebrow>}
+      <Heading as="h1" size="2xl" class="mb-6">{title}</Heading>
+      {subtitle && <Text size="lead" class="max-w-2xl mb-8">{subtitle}</Text>}
+      {primaryCtaText && (
+        <Button href={primaryCtaLink} variant="link">{primaryCtaText} &rarr;</Button>
+      )}
+    </div>
+  )}
+
+  {(layout === 'split-right' || layout === 'split-left') && (
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+      <div class:list={['lg:col-span-7', layout === 'split-left' && 'lg:order-2']}>
+        {badgeText && <Badge variant="status" class="mb-6">{badgeText}</Badge>}
+        {kicker && <Eyebrow class="mb-3">{kicker}</Eyebrow>}
+        <Heading as="h1" size="display" class="mb-6">
           {title}
-          {highlightWord && (
-            <span class="block text-indigo-600 mt-1">{highlightWord}</span>
-          )}
-        </h1>
-        {subtitle && (
-          <p class="text-lg sm:text-xl text-slate-600 leading-relaxed mb-10 max-w-2xl mx-auto">
-            {subtitle}
-          </p>
-        )}
-        <div class="flex flex-wrap items-center justify-center gap-4">
-          {primaryCtaText && (
-            <a
-              href={primaryCtaLink}
-              class="inline-flex items-center justify-center px-6 py-3.5 text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-lg transition-colors shadow-sm"
-            >
-              {primaryCtaText}
-            </a>
-          )}
-          {secondaryCtaText && (
-            <a
-              href={secondaryCtaLink}
-              class="inline-flex items-center justify-center px-6 py-3.5 text-sm font-semibold text-slate-700 hover:text-slate-900 bg-slate-50 hover:bg-slate-100 border border-slate-300 rounded-lg transition-colors"
-            >
-              {secondaryCtaText}
-            </a>
-          )}
-        </div>
+          {highlightWord && <span class="block text-brand-600 mt-1">{highlightWord}</span>}
+        </Heading>
+        {subtitle && <Text size="lead" class="sm:text-xl mb-8 max-w-xl">{subtitle}</Text>}
+        <CtaGroup
+          primaryText={primaryCtaText}
+          primaryHref={primaryCtaLink}
+          secondaryText={secondaryCtaText}
+          secondaryHref={secondaryCtaLink}
+        />
       </div>
-    )}
 
-    {layout === 'minimal' && (
-      <div class="max-w-4xl">
-        {kicker && (
-          <p class="text-xs font-bold tracking-widest text-slate-500 uppercase mb-4">
-            {kicker}
-          </p>
-        )}
-        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold text-slate-900 tracking-tight leading-tight mb-6">
-          {title}
-        </h1>
-        {subtitle && (
-          <p class="text-lg text-slate-600 max-w-2xl mb-8 leading-relaxed">
-            {subtitle}
-          </p>
-        )}
-        <div class="flex items-center gap-4">
-          {primaryCtaText && (
-            <a
-              href={primaryCtaLink}
-              class="inline-flex items-center text-sm font-bold text-slate-900 underline underline-offset-4 hover:text-indigo-600"
-            >
-              {primaryCtaText} &rarr;
-            </a>
-          )}
-        </div>
-      </div>
-    )}
-
-    {(layout === 'split-right' || layout === 'split-left') && (
-      <div class={`grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center ${layout === 'split-left' ? 'lg:flex-row-reverse' : ''}`}>
-        <div class={`lg:col-span-7 ${layout === 'split-left' ? 'lg:order-2' : ''}`}>
-          {badgeText && (
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold tracking-wide uppercase bg-slate-100 text-slate-800 border border-slate-200 mb-6">
-              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-              {badgeText}
-            </div>
-          )}
-          {kicker && (
-            <p class="text-xs font-bold tracking-widest text-slate-500 uppercase mb-3">
-              {kicker}
-            </p>
-          )}
-          <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-slate-900 tracking-tight leading-[1.12] mb-6">
-            {title}
-            {highlightWord && (
-              <span class="text-indigo-600 block mt-1">{highlightWord}</span>
-            )}
-          </h1>
-          {subtitle && (
-            <p class="text-lg sm:text-xl text-slate-600 leading-relaxed mb-8 max-w-xl">
-              {subtitle}
-            </p>
-          )}
-          <div class="flex flex-wrap items-center gap-4">
-            {primaryCtaText && (
-              <a
-                href={primaryCtaLink}
-                class="inline-flex items-center justify-center px-6 py-3.5 text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-lg transition-colors shadow-sm"
-              >
-                {primaryCtaText}
-              </a>
-            )}
-            {secondaryCtaText && (
-              <a
-                href={secondaryCtaLink}
-                class="inline-flex items-center justify-center px-6 py-3.5 text-sm font-semibold text-slate-700 hover:text-slate-900 bg-white hover:bg-slate-50 border border-slate-300 rounded-lg transition-colors"
-              >
-                {secondaryCtaText}
-              </a>
-            )}
+      <div class:list={['lg:col-span-5', layout === 'split-left' && 'lg:order-1']}>
+        <Card variant="inverse" padding="lg" radius="2xl" class="relative">
+          <div class="flex items-center justify-between pb-6 border-b border-neutral-800">
+            <span class="text-xs font-mono uppercase tracking-wider text-neutral-400">Project Engine</span>
+            <StatusDot ring class="w-2.5 h-2.5" />
           </div>
-        </div>
-
-        <div class={`lg:col-span-5 ${layout === 'split-left' ? 'lg:order-1' : ''}`}>
-          <div class="relative bg-slate-900 text-white rounded-2xl p-8 sm:p-10 shadow-xl border border-slate-800">
-            <div class="flex items-center justify-between pb-6 border-b border-slate-800">
-              <span class="text-xs font-mono uppercase tracking-wider text-slate-400">Project Engine</span>
-              <span class="flex h-2.5 w-2.5 rounded-full bg-emerald-400 ring-4 ring-emerald-400/20"></span>
-            </div>
-            <div class="my-8">
-              <div class="text-4xl sm:text-5xl font-black tracking-tight text-white">
-                {featuredMetricNumber}
-              </div>
-              <p class="text-sm font-medium text-slate-300 mt-2">
-                {featuredMetricLabel}
-              </p>
-            </div>
-            <div class="pt-6 border-t border-slate-800/80 space-y-3">
-              <div class="flex items-center justify-between text-xs text-slate-400 font-mono">
-                <span>Architecture</span>
-                <span class="text-slate-200 font-semibold">Astro + Keystatic</span>
-              </div>
-              <div class="flex items-center justify-between text-xs text-slate-400 font-mono">
-                <span>AI Layer</span>
-                <span class="text-emerald-400 font-semibold">Gemini 2.5 Active</span>
-              </div>
-              <div class="flex items-center justify-between text-xs text-slate-400 font-mono">
-                <span>Deployment</span>
-                <span class="text-slate-200 font-semibold">Edge / Node / Static</span>
-              </div>
-            </div>
+          <div class="my-8">
+            <p class="text-4xl sm:text-5xl font-black tracking-tight text-white">{featuredMetricNumber}</p>
+            <p class="text-sm font-medium text-neutral-300 mt-2">{featuredMetricLabel}</p>
           </div>
-        </div>
+          <dl class="pt-6 border-t border-neutral-800/80 space-y-3 text-xs font-mono">
+            <div class="flex items-center justify-between">
+              <dt class="text-neutral-400">Architecture</dt>
+              <dd class="text-neutral-200 font-semibold">Astro + Keystatic</dd>
+            </div>
+            <div class="flex items-center justify-between">
+              <dt class="text-neutral-400">AI Layer</dt>
+              <dd class="text-success-400 font-semibold">Gemini 2.5 Active</dd>
+            </div>
+            <div class="flex items-center justify-between">
+              <dt class="text-neutral-400">Deployment</dt>
+              <dd class="text-neutral-200 font-semibold">Edge / Node / Static</dd>
+            </div>
+          </dl>
+        </Card>
       </div>
-    )}
-  </div>
-</section>
+    </div>
+  )}
+</Section>

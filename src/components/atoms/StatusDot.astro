@@ -1,0 +1,22 @@
+---
+/** Atom: a small colored status indicator. It is decorative, so it is aria-hidden. */
+interface Props {
+  tone?: 'success' | 'warning' | 'danger';
+  size?: 'sm' | 'md';
+  ring?: boolean;
+  class?: string;
+}
+
+const { tone = 'success', size = 'md', ring = false, class: className } = Astro.props;
+
+const tones = {
+  success: ring ? 'bg-success-400 ring-4 ring-success-400/20' : 'bg-success-500',
+  warning: ring ? 'bg-warning-400 ring-4 ring-warning-400/20' : 'bg-warning-400',
+  danger: ring ? 'bg-danger-400 ring-4 ring-danger-400/20' : 'bg-danger-400',
+};
+---
+
+<span
+  aria-hidden="true"
+  class:list={['inline-block shrink-0 rounded-full', size === 'sm' ? 'w-1.5 h-1.5' : 'w-2 h-2', tones[tone], className]}
+></span>

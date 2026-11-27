@@ -1,0 +1,14 @@
+{
+  "slug": "contact",
+  "title": "Contact",
+  "description": "Contact",
+  "sections": [
+    {
+      "discriminant": "hero",
+      "value": {
+        "title": "Contact",
+        "layout": "split-right"
+      }
+    }
+  ]
+}

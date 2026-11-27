@@ -1,4 +1,11 @@
 ---
+import Section from '../atoms/Section.astro';
+import Badge from '../atoms/Badge.astro';
+import Heading from '../atoms/Heading.astro';
+import Text from '../atoms/Text.astro';
+import Card from '../molecules/Card.astro';
+import SectionHeader from '../molecules/SectionHeader.astro';
+
 interface FeatureItem {
   title: string;
   description: string;
@@ -60,40 +67,18 @@ const colClass =
     : 'sm:grid-cols-2 lg:grid-cols-3';
 ---
 
-<section class="py-20 bg-white border-b border-slate-200/80">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="max-w-3xl mb-14">
-      {tagline && (
-        <p class="text-xs font-bold tracking-widest text-slate-500 uppercase mb-3">
-          {tagline}
-        </p>
-      )}
-      {heading && (
-        <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mb-4">
-          {heading}
-        </h2>
-      )}
-      {description && (
-        <p class="text-lg text-slate-600 leading-relaxed">
-          {description}
-        </p>
-      )}
-    </div>
+<Section>
+  <SectionHeader eyebrow={tagline} heading={heading} description={description} />
 
-    <div class={`grid grid-cols-1 ${colClass} gap-8`}>
-      {items.map((item) => (
-        <div class="p-6 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-white hover:border-slate-300 transition-colors">
-          <div class="flex items-center justify-between mb-4">
-            <h3 class="text-base font-bold text-slate-900">{item.title}</h3>
-            {item.badge && (
-              <span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-slate-200 text-slate-800">
-                {item.badge}
-              </span>
-            )}
-          </div>
-          <p class="text-sm text-slate-600 leading-relaxed">{item.description}</p>
+  <div class={`grid grid-cols-1 ${colClass} gap-8`}>
+    {items.map((item) => (
+      <Card variant="muted" padding="sm" interactive>
+        <div class="flex items-center justify-between mb-4">
+          <Heading as="h3" size="xs">{item.title}</Heading>
+          {item.badge && <Badge variant="label">{item.badge}</Badge>}
         </div>
-      ))}
-    </div>
+        <Text size="sm">{item.description}</Text>
+      </Card>
+    ))}
   </div>
-</section>
+</Section>

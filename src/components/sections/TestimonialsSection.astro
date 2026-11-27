@@ -1,4 +1,8 @@
 ---
+import Section from '../atoms/Section.astro';
+import Card from '../molecules/Card.astro';
+import SectionHeader from '../molecules/SectionHeader.astro';
+
 interface TestimonialItem {
   quote: string;
   author: string;
@@ -34,40 +38,27 @@ const {
 } = Astro.props;
 ---
 
-<section class="py-20 bg-white border-b border-slate-200/80">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="max-w-3xl mb-14">
-      {tagline && (
-        <p class="text-xs font-bold tracking-widest text-slate-500 uppercase mb-3">
-          {tagline}
-        </p>
-      )}
-      {heading && (
-        <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-          {heading}
-        </h2>
-      )}
-    </div>
+<Section>
+  <SectionHeader eyebrow={tagline} heading={heading} />
 
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-      {items.map((item) => (
-        <div class="bg-slate-50 rounded-2xl p-8 sm:p-10 border border-slate-200 flex flex-col justify-between">
-          <blockquote class="text-slate-700 text-base sm:text-lg leading-relaxed mb-8">
-            &ldquo;{item.quote}&rdquo;
-          </blockquote>
-          <div class="pt-6 border-t border-slate-200 flex items-center gap-3">
-            <div class="w-10 h-10 rounded-full bg-slate-900 text-white font-bold text-sm flex items-center justify-center">
-              {item.author.charAt(0)}
-            </div>
-            <div>
-              <div class="text-sm font-bold text-slate-900">{item.author}</div>
-              <div class="text-xs text-slate-500">
-                {item.role}, <span class="font-medium text-slate-700">{item.company}</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      ))}
-    </div>
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+    {items.map((item) => (
+      <Card as="figure" variant="muted" padding="lg" radius="2xl" class="flex flex-col justify-between">
+        <blockquote class="text-neutral-700 text-base sm:text-lg leading-relaxed mb-8">
+          &ldquo;{item.quote}&rdquo;
+        </blockquote>
+        <figcaption class="pt-6 border-t border-neutral-200 flex items-center gap-3">
+          <span aria-hidden="true" class="w-10 h-10 rounded-full bg-neutral-900 text-white font-bold text-sm flex items-center justify-center">
+            {item.author.charAt(0)}
+          </span>
+          <span>
+            <span class="block text-sm font-bold text-neutral-900">{item.author}</span>
+            <span class="block text-xs text-neutral-500">
+              {item.role}, <span class="font-medium text-neutral-700">{item.company}</span>
+            </span>
+          </span>
+        </figcaption>
+      </Card>
+    ))}
   </div>
-</section>
+</Section>

@@ -1,0 +1,23 @@
+---
+/** Molecule: a small uppercase label above a value, such as "Scope" or "Key Outcome". */
+interface Props {
+  label: string;
+  mono?: boolean;
+  emphasis?: boolean;
+  class?: string;
+}
+
+const { label, mono = false, emphasis = false, class: className } = Astro.props;
+---
+
+<div class={className}>
+  <p class="text-[11px] uppercase tracking-wider font-bold text-neutral-400 mb-1">{label}</p>
+  <p
+    class:list={[
+      emphasis ? 'text-sm font-semibold text-neutral-800' : 'text-xs text-neutral-700',
+      mono && 'font-mono',
+    ]}
+  >
+    <slot />
+  </p>
+</div>

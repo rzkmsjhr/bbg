@@ -45,11 +45,11 @@ const isUnknown = !knownSections.includes(section.discriminant);
 {section.discriminant === 'richText' && <RichTextSection {...section.value} />}
 
 {isUnknown && import.meta.env.DEV && (
-  <div class="my-6 max-w-4xl mx-auto p-6 rounded-xl border-2 border-dashed border-amber-300 bg-amber-50/50 text-slate-800 text-center">
+  <div class="my-6 max-w-4xl mx-auto p-6 rounded-xl border-2 border-dashed border-warning-300 bg-warning-50/50 text-neutral-800 text-center">
     <p class="font-bold text-sm">
-      Unrendered Section Block: <code class="bg-amber-100 px-1.5 py-0.5 rounded text-amber-900 font-mono text-xs">{section.discriminant}</code>
+      Unrendered Section Block: <code class="bg-warning-100 px-1.5 py-0.5 rounded text-warning-900 font-mono text-xs">{section.discriminant}</code>
     </p>
-    <p class="text-xs text-slate-600 mt-1">
+    <p class="text-xs text-neutral-600 mt-1">
       Create a component in <code>src/components/sections/</code> and connect it in <code>SectionRenderer.astro</code>.
     </p>
   </div>

@@ -1,0 +1,28 @@
+---
+/** Molecule: a big metric value with a label and an optional detail line. */
+interface Props {
+  value: string;
+  label: string;
+  detail?: string;
+  tone?: 'default' | 'inverse';
+  size?: 'md' | 'lg';
+  class?: string;
+}
+
+const { value, label, detail, tone = 'default', size = 'lg', class: className } = Astro.props;
+const inverse = tone === 'inverse';
+---
+
+<div class={className}>
+  <p
+    class:list={[
+      'font-black tracking-tight mb-2',
+      size === 'lg' ? 'text-4xl sm:text-5xl' : 'text-3xl sm:text-4xl',
+      inverse ? 'text-white' : 'text-neutral-900',
+    ]}
+  >
+    {value}
+  </p>
+  <p class:list={['text-sm', inverse ? 'font-semibold text-neutral-200' : 'font-bold text-neutral-800']}>{label}</p>
+  {detail && <p class:list={['text-xs mt-1', inverse ? 'text-neutral-400' : 'text-neutral-500']}>{detail}</p>}
+</div>

@@ -56,20 +56,22 @@ These choices affect several tasks below. Settle them before starting Phase 2.
 
 ## Phase 2 — Architecture & design standards
 
-### [ ] T04 · Atomic design component structure
+### [x] T04 · Atomic design component structure
 - **Steps:**
   1. Restructure `src/components/` into `atoms/` (Button, Heading, Badge, Icon), `molecules/` (Card, NavItem, StatItem), `organisms/` (Header, Footer, AiAssistantBar), and `sections/`, which are page-level blocks built from organisms.
   2. Pull the repeated markup out of the existing `sections/*.astro` files into atoms and molecules.
   3. Update `scripts/make-section.mjs` so new sections are scaffolded with atoms and molecules.
   4. Document the rules in `docs/` and `AGENTS.md`: what belongs at each level and the import direction (a level imports only from lower levels).
 - **Done when:** No section has hand-written button or heading styles, and the scaffolder follows the new structure.
+- **Result:** Done. Atoms: Button, Heading, Text, Eyebrow, Badge, StatusDot, LogoMark, Container, Section. Molecules: SectionHeader, CtaGroup, Card, StatItem, LabeledValue, Brand. Organisms: Header, Footer, AiAssistantBar. `SectionRenderer.astro` stays at `src/components/` because the 3-place registration contract points there. Footer column titles changed from `<h4>` to `<p>`, and the `/keystatic` links in the footer and on the 404 page now show only when Copilot is enabled.
 
-### [ ] T05 · Design standard — `/design.md`
+### [x] T05 · Design standard — `/design.md`
 - **Steps:**
   1. Write `DESIGN.md` (or `docs/design.md`) covering design tokens (color, type scale, spacing, radius, shadow), breakpoints, component usage, accessibility rules, and do and don't examples.
   2. Map the tokens to Tailwind v4 `@theme` in `src/styles/global.css` so the doc and the code match.
   3. Reference `DESIGN.md` from `AGENTS.md` so AI agents follow it.
 - **Done when:** Every color and font used in the components comes from a token that `DESIGN.md` defines.
+- **Result:** Done. `DESIGN.md` is at the repo root. The default Tailwind palette is disabled (`--color-*: initial`), so non-token colors generate no CSS. The token scales use the same values as before (neutral = slate, brand = indigo, success = emerald, warning = amber, danger = rose), so the site looks the same.
 
 ---
 

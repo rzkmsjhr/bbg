@@ -58,11 +58,15 @@ npm run ai:list                # List all pages and their active sections
    - To change page structure or copy programmatically, edit `src/content/pages/<slug>.json` directly or use `scripts/gemini-assistant.mjs`.
    - Never break the `discriminant` / `value` structure expected by `SectionRenderer.astro`.
 
-8. **Craft Standards**:
+8. **Design Standard & Atomic Components** (full rules in `DESIGN.md`, read it before UI work):
+   - Components are split into `atoms/` → `molecules/` → `organisms/` and `sections/`. A level imports only from the levels below it.
+   - Build sections from atoms and molecules (`Section`, `SectionHeader`, `Card`, `Heading`, `Text`, `Button`, `Badge`…). Don't hand-write button, heading, or card styles in a section. Add a variant to the atom instead.
+   - Colors come from tokens only: `neutral-*`, `brand-*`, `success-*`, `warning-*`, `danger-*`, `white`, `black`. The default Tailwind palette (`slate`, `indigo`…) is disabled and generates no CSS.
+   - One `<h1>` per page and no skipped heading levels. Header, footer, and widget titles are `<p>`, not headings.
    - Keep purposeful typography, real contrast, concrete copy, and clean whitespace. Avoid generic AI placeholder copy.
 
 9. **Docs Location**:
-   - All long-form docs live in `docs/` (index: `docs/README.md`). The repo root keeps only `README.md` and `AGENTS.md`.
+   - All long-form docs live in `docs/` (index: `docs/README.md`). The repo root keeps only `README.md`, `AGENTS.md`, and `DESIGN.md`.
 
 ---
 

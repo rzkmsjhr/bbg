@@ -1,0 +1,39 @@
+---
+/**
+ * Atom: the outer shell of every page section. It sets the background tone,
+ * the vertical rhythm, and the bottom divider, and wraps its content in a Container.
+ *
+ * Tones:    default (white) · muted (neutral-50) · inverse (neutral-900)
+ * Spacing:  md (py-16) · lg (py-20, the default) · xl (py-20 lg:py-28)
+ */
+import Container from './Container.astro';
+
+interface Props {
+  id?: string;
+  tone?: 'default' | 'muted' | 'inverse';
+  spacing?: 'md' | 'lg' | 'xl';
+  width?: 'prose' | 'wide' | 'page';
+  divider?: boolean;
+  class?: string;
+}
+
+const { id, tone = 'default', spacing = 'lg', width = 'page', divider = true, class: className } = Astro.props;
+
+const tones = {
+  default: ['bg-white', divider && 'border-b border-neutral-200/80'],
+  muted: ['bg-neutral-50', divider && 'border-b border-neutral-200/80'],
+  inverse: ['bg-neutral-900 text-white', divider && 'border-b border-neutral-800'],
+};
+
+const spacings = {
+  md: 'py-16',
+  lg: 'py-20',
+  xl: 'py-20 lg:py-28',
+};
+---
+
+<section id={id} class:list={[spacings[spacing], tones[tone], className]}>
+  <Container width={width}>
+    <slot />
+  </Container>
+</section>

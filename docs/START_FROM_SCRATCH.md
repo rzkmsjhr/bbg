@@ -123,9 +123,9 @@ Once you save `keystatic.config.ts`, **open `http://localhost:4321/keystatic`** 
 
 ### Step 2: Build the frontend components in `src/components/`
 
-Create simple Astro components to render the data in whatever style or brand the client requires.
+Create Astro components to render the data in the client's style. Follow `DESIGN.md`: put reusable pieces in `atoms/` or `molecules/`, use token colors only (`neutral-*`, `brand-*`, …), and re-theme by changing the tokens in `src/styles/global.css`.
 
-Example for the Dental Clinic (`src/components/TreatmentCard.astro`):
+Example for the Dental Clinic (`src/components/molecules/TreatmentCard.astro`):
 ```astro
 ---
 interface Props {
@@ -136,13 +136,13 @@ interface Props {
 }
 const { name, price, duration, description } = Astro.props;
 ---
-<div class="p-6 rounded-xl border border-slate-200 bg-white shadow-xs">
+<div class="p-6 rounded-xl border border-neutral-200 bg-white shadow-xs">
   <div class="flex justify-between items-start mb-2">
-    <h3 class="font-bold text-lg text-slate-900">{name}</h3>
-    <span class="font-mono text-sm font-semibold text-emerald-600">{price}</span>
+    <h3 class="font-bold text-lg text-neutral-900">{name}</h3>
+    <span class="font-mono text-sm font-semibold text-success-600">{price}</span>
   </div>
-  <p class="text-xs text-slate-500 mb-3">Duration: {duration}</p>
-  <p class="text-sm text-slate-600 leading-relaxed">{description}</p>
+  <p class="text-xs text-neutral-500 mb-3">Duration: {duration}</p>
+  <p class="text-sm text-neutral-600 leading-relaxed">{description}</p>
 </div>
 ```
 
@@ -156,7 +156,7 @@ Use the pre-configured Keystatic reader to query the content:
 ---
 // src/pages/index.astro
 import Layout from '../layouts/Layout.astro';
-import TreatmentCard from '../components/TreatmentCard.astro';
+import TreatmentCard from '../components/molecules/TreatmentCard.astro';
 import { reader } from '../lib/keystatic';
 
 const treatments = await reader.collections.treatments.all();
@@ -164,7 +164,7 @@ const treatments = await reader.collections.treatments.all();
 
 <Layout title="Smile Dental Care">
   <main class="max-w-6xl mx-auto px-4 py-16">
-    <h1 class="text-4xl font-extrabold text-slate-900 mb-8">Our Treatments</h1>
+    <h1 class="text-4xl font-extrabold text-neutral-900 mb-8">Our Treatments</h1>
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
       {treatments.map((t) => (
         <TreatmentCard {...t.entry} />

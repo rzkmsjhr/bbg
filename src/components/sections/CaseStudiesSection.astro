@@ -1,4 +1,11 @@
 ---
+import Section from '../atoms/Section.astro';
+import Badge from '../atoms/Badge.astro';
+import Heading from '../atoms/Heading.astro';
+import Card from '../molecules/Card.astro';
+import LabeledValue from '../molecules/LabeledValue.astro';
+import SectionHeader from '../molecules/SectionHeader.astro';
+
 interface CaseStudyItem {
   client: string;
   title: string;
@@ -51,52 +58,23 @@ const gridColsClass =
     : 'grid-cols-1 md:grid-cols-3';
 ---
 
-<section id="work" class="py-20 bg-slate-50 border-b border-slate-200/80">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="max-w-3xl mb-14">
-      {tagline && (
-        <p class="text-xs font-bold tracking-widest text-slate-500 uppercase mb-3">
-          {tagline}
-        </p>
-      )}
-      {heading && (
-        <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mb-4">
-          {heading}
-        </h2>
-      )}
-      {subtitle && (
-        <p class="text-lg text-slate-600 leading-relaxed">
-          {subtitle}
-        </p>
-      )}
-    </div>
+<Section id="work" tone="muted">
+  <SectionHeader eyebrow={tagline} heading={heading} description={subtitle} />
 
-    <div class={`grid ${gridColsClass} gap-8`}>
-      {items.map((item) => (
-        <div class="bg-white rounded-xl border border-slate-200 p-8 flex flex-col justify-between hover:shadow-md transition-shadow">
-          <div>
-            <div class="flex items-center justify-between mb-4">
-              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">
-                {item.client}
-              </span>
-              {item.category && (
-                <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700">
-                  {item.category}
-                </span>
-              )}
-            </div>
-            <h3 class="text-lg font-bold text-slate-900 leading-snug mb-4">
-              {item.title}
-            </h3>
+  <div class={`grid ${gridColsClass} gap-8`}>
+    {items.map((item) => (
+      <Card as="article" class="flex flex-col justify-between hover:shadow-md transition-shadow">
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <span class="text-xs font-bold uppercase tracking-wider text-neutral-400">{item.client}</span>
+            {item.category && <Badge>{item.category}</Badge>}
           </div>
-          <div class="pt-6 border-t border-slate-100">
-            <span class="text-[11px] uppercase tracking-wider font-bold text-slate-400 block mb-1">
-              Key Outcome
-            </span>
-            <p class="text-sm font-semibold text-slate-800">{item.outcome}</p>
-          </div>
+          <Heading as="h3" size="sm" class="mb-4">{item.title}</Heading>
         </div>
-      ))}
-    </div>
+        <LabeledValue label="Key Outcome" emphasis class="pt-6 border-t border-neutral-100">
+          {item.outcome}
+        </LabeledValue>
+      </Card>
+    ))}
   </div>
-</section>
+</Section>

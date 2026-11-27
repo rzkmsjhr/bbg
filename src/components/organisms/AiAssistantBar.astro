@@ -1,6 +1,6 @@
 ---
-import { isGeminiConfigured, getGeminiModel } from '../lib/gemini';
-import { getHistoryCount } from '../lib/history';
+import { isGeminiConfigured, getGeminiModel } from '../../lib/gemini';
+import { getHistoryCount } from '../../lib/history';
 
 interface Props {
   pageSlug?: string;
@@ -16,15 +16,15 @@ const undoCount = getHistoryCount(pageSlug);
 <div
   id="ai-assistant-bar"
   data-page-slug={pageSlug}
-  class="fixed bottom-4 right-4 z-50 max-w-lg w-[calc(100vw-2rem)] bg-slate-900 text-white rounded-2xl shadow-2xl border border-slate-700/80 p-4 transition-all duration-300 font-sans"
+  class="fixed bottom-4 right-4 z-50 max-w-lg w-[calc(100vw-2rem)] bg-neutral-900 text-white rounded-2xl shadow-2xl border border-neutral-700/80 p-4 transition-all duration-300 font-sans"
 >
-  <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+  <div class="flex items-center justify-between pb-3 border-b border-neutral-800">
     <div class="flex items-center gap-2.5">
-      <div class={`w-2.5 h-2.5 rounded-full ${hasKey ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'}`}></div>
-      <span class="text-xs font-bold uppercase tracking-wider text-slate-200">
+      <div class={`w-2.5 h-2.5 rounded-full ${hasKey ? 'bg-success-400 animate-pulse' : 'bg-warning-400'}`}></div>
+      <span class="text-xs font-bold uppercase tracking-wider text-neutral-200">
         Gemini AI Copilot
       </span>
-      <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-semibold">
+      <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-neutral-800 text-neutral-300 font-semibold">
         {hasKey ? activeModel : 'Key Needed'}
       </span>
     </div>
@@ -33,7 +33,7 @@ const undoCount = getHistoryCount(pageSlug);
       <button
         type="button"
         id="ai-undo-btn"
-        class={`text-[10px] px-2.5 py-0.5 rounded bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 transition-colors items-center gap-1 ${
+        class={`text-[10px] px-2.5 py-0.5 rounded bg-warning-500/15 hover:bg-warning-500/25 text-warning-300 border border-warning-500/30 transition-colors items-center gap-1 ${
           undoCount > 0 ? 'inline-flex' : 'hidden'
         }`}
         title="Undo previous Gemini prompt changes"
@@ -44,14 +44,14 @@ const undoCount = getHistoryCount(pageSlug);
 
       <a
         href="/keystatic"
-        class="text-[11px] font-mono text-slate-400 hover:text-white underline underline-offset-2"
+        class="text-[11px] font-mono text-neutral-400 hover:text-white underline underline-offset-2"
         target="_blank"
       >
         CMS &rarr;
       </a>
       <button
         id="toggle-ai-bar"
-        class="text-slate-400 hover:text-white text-xs px-1.5 py-0.5 rounded hover:bg-slate-800"
+        class="text-neutral-400 hover:text-white text-xs px-1.5 py-0.5 rounded hover:bg-neutral-800"
         title="Minimize / Expand"
       >
         &minus;
@@ -61,10 +61,10 @@ const undoCount = getHistoryCount(pageSlug);
 
   <div id="ai-bar-content" class="pt-3">
     {!hasKey ? (
-      <div class="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20 text-xs text-amber-200 mb-2">
+      <div class="p-3 rounded-lg bg-warning-500/10 border border-warning-500/20 text-xs text-warning-200 mb-2">
         <p class="font-bold mb-1">Gemini API Key Placeholder Active</p>
-        <p class="text-amber-300/80 leading-relaxed">
-          Open <code class="px-1 py-0.5 bg-slate-800 rounded text-amber-100">.env</code> and replace <code class="px-1 py-0.5 bg-slate-800 rounded text-amber-100">YOUR_GEMINI_API_KEY_HERE</code> with your key from <a href="https://aistudio.google.com/app/apikey" target="_blank" class="underline font-bold text-amber-200">Google AI Studio</a>.
+        <p class="text-warning-300/80 leading-relaxed">
+          Open <code class="px-1 py-0.5 bg-neutral-800 rounded text-warning-100">.env</code> and replace <code class="px-1 py-0.5 bg-neutral-800 rounded text-warning-100">YOUR_GEMINI_API_KEY_HERE</code> with your key from <a href="https://aistudio.google.com/app/apikey" target="_blank" class="underline font-bold text-warning-200">Google AI Studio</a>.
         </p>
       </div>
     ) : null}
@@ -75,7 +75,7 @@ const undoCount = getHistoryCount(pageSlug);
           id="ai-prompt-input"
           rows="2"
           placeholder="e.g. Move stats above services, change hero to centered, and make copy punchier..."
-          class="w-full text-xs text-slate-100 placeholder-slate-500 bg-slate-950 border border-slate-700 rounded-lg p-2.5 focus:outline-none focus:ring-1 focus:ring-indigo-500 resize-none font-sans"
+          class="w-full text-xs text-neutral-100 placeholder-neutral-500 bg-neutral-950 border border-neutral-700 rounded-lg p-2.5 focus:outline-none focus:ring-1 focus:ring-brand-500 resize-none font-sans"
         ></textarea>
       </div>
 
@@ -83,21 +83,21 @@ const undoCount = getHistoryCount(pageSlug);
         <div class="flex flex-wrap gap-1.5">
           <button
             type="button"
-            class="preset-prompt text-[10px] px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors"
+            class="preset-prompt text-[10px] px-2 py-1 rounded bg-neutral-800 hover:bg-neutral-700 text-neutral-300 transition-colors"
             data-prompt="Change hero layout to centered with a punchy headline"
           >
             Centered Hero
           </button>
           <button
             type="button"
-            class="preset-prompt text-[10px] px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors"
+            class="preset-prompt text-[10px] px-2 py-1 rounded bg-neutral-800 hover:bg-neutral-700 text-neutral-300 transition-colors"
             data-prompt="Move stats section right after hero and make stats dark"
           >
             Stats to Top
           </button>
           <button
             type="button"
-            class="preset-prompt text-[10px] px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors"
+            class="preset-prompt text-[10px] px-2 py-1 rounded bg-neutral-800 hover:bg-neutral-700 text-neutral-300 transition-colors"
             data-prompt="Change services layout to stacked with detailed deliverables"
           >
             Stacked Services
@@ -107,7 +107,7 @@ const undoCount = getHistoryCount(pageSlug);
         <button
           type="submit"
           id="ai-submit-btn"
-          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-500 transition-colors shadow-xs ml-auto disabled:opacity-50"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-brand-600 hover:bg-brand-500 transition-colors shadow-xs ml-auto disabled:opacity-50"
         >
           <span id="btn-text">Prompt Gemini</span>
           <span id="btn-spinner" class="hidden animate-spin">&circlearrowright;</span>
@@ -160,7 +160,7 @@ const undoCount = getHistoryCount(pageSlug);
   undoBtn?.addEventListener('click', async () => {
     if (undoBtn) undoBtn.disabled = true;
     if (statusMsg) {
-      statusMsg.className = 'text-[11px] font-mono pt-1 text-slate-400 block';
+      statusMsg.className = 'text-[11px] font-mono pt-1 text-neutral-400 block';
       statusMsg.textContent = 'Undoing change & restoring previous layout...';
     }
 
@@ -177,7 +177,7 @@ const undoCount = getHistoryCount(pageSlug);
       }
 
       if (statusMsg) {
-        statusMsg.className = 'text-[11px] font-mono pt-1 text-emerald-400 block';
+        statusMsg.className = 'text-[11px] font-mono pt-1 text-success-400 block';
         statusMsg.textContent = `${data.message || 'Restored previous version!'} Reloading in 1s...`;
       }
 
@@ -186,7 +186,7 @@ const undoCount = getHistoryCount(pageSlug);
       }, 1000);
     } catch (err: any) {
       if (statusMsg) {
-        statusMsg.className = 'text-[11px] font-mono pt-1 text-rose-400 block';
+        statusMsg.className = 'text-[11px] font-mono pt-1 text-danger-400 block';
         statusMsg.textContent = `Undo failed: ${err.message}`;
       }
     } finally {
@@ -204,7 +204,7 @@ const undoCount = getHistoryCount(pageSlug);
     if (btnText) btnText.textContent = 'Modifying with Gemini...';
     if (btnSpinner) btnSpinner.classList.remove('hidden');
     if (statusMsg) {
-      statusMsg.className = 'text-[11px] font-mono pt-1 text-slate-400 block';
+      statusMsg.className = 'text-[11px] font-mono pt-1 text-neutral-400 block';
       statusMsg.textContent = 'Connecting to Gemini API & analyzing Keystatic schema...';
     }
 
@@ -234,7 +234,7 @@ const undoCount = getHistoryCount(pageSlug);
       }
 
       if (statusMsg) {
-        statusMsg.className = 'text-[11px] font-mono pt-1 text-emerald-400 block';
+        statusMsg.className = 'text-[11px] font-mono pt-1 text-success-400 block';
         statusMsg.textContent = `Success! ${data.summary || 'Content updated.'} Reloading in 1s...`;
       }
 
@@ -243,7 +243,7 @@ const undoCount = getHistoryCount(pageSlug);
       }, 1200);
     } catch (err: any) {
       if (statusMsg) {
-        statusMsg.className = 'text-[11px] font-mono pt-1 text-rose-400 block';
+        statusMsg.className = 'text-[11px] font-mono pt-1 text-danger-400 block';
         statusMsg.textContent = `Error: ${err.message}`;
       }
     } finally {
