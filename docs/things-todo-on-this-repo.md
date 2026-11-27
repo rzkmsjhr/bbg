@@ -13,7 +13,7 @@ These choices affect several tasks below. Settle them before starting Phase 2.
 | # | Question | Affects | Notes |
 |---|----------|---------|-------|
 | D1 | ✅ **Static + on-demand** (decided 2026-11-24) — Static or SSR output? | T03, T11, T12, T13 | The repo is `output: 'server'` today. "Static" can mean pure static (no Gemini API, no Keystatic on live) **or** static by default with a few on-demand routes (`export const prerender = false`) for `/api/*` and the CMS. The second option is the likely fit. |
-| D2 | Where does the CMS run on live? | T11 | Keystatic `local` storage writes to disk, so on a live server it has to use `github` storage (or Keystatic Cloud). |
+| D2 | ✅ **GitHub storage (or Keystatic Cloud) behind a secret entry path** (decided 2026-11-27) — Where does the CMS run on live? | T11 | Keystatic `local` storage writes to disk, so on a live server it has to use `github` storage (or Keystatic Cloud). |
 | D3 | ✅ **npm by default, pnpm optional** (decided 2026-11-24; `package-lock.json` is committed, `pnpm-lock.yaml` is ignored) — Package manager: npm or pnpm? | T02 | Both `package-lock.json` and `pnpm-lock.yaml` exist. Keep one. |
 | D4 | Default AI provider: Gemini, Claude, or either? | T14 | Decides whether the provider is chosen per project through an env var. |
 
@@ -120,15 +120,16 @@ These choices affect several tasks below. Settle them before starting Phase 2.
 
 ## Phase 4 — Security
 
-### [ ] T11 · Enable CMS on live under a custom path
+### [x] T11 · Enable CMS on live under a custom path
 - **Depends on:** D1, D2
 - **Steps:**
   1. Switch Keystatic storage to `github` mode on live. Repo and branch come from env vars, guarded for the browser as `AGENTS.md` requires.
   2. Serve the admin UI from a non-default path such as `/studio-<random>`, using a middleware rewrite or a custom route. Block or 404 the default `/keystatic`.
   3. Exclude the path from the sitemap and from robots.
 - **Done when:** Editors can log in and commit from live, and `/keystatic` returns 404.
+- **Result:** Done. Keystatic can't change its own path, so it stays at `/keystatic` behind a gate. Visiting `CMS_PATH` sets an HMAC cookie. Without it, `/keystatic` and `/api/keystatic` return 404. Production with `local` storage or without `CMS_PATH` is always 404. Checked on a local production server. Still to do: a GitHub login on a real deployment.
 
-### [ ] T12 · API endpoint hardening + Turnstile
+### [x] T12 · API endpoint hardening + Turnstile
 - **Steps:**
   1. Validate every `/api/*` request body with a schema (zod). Reject unknown fields and oversized payloads.
   2. Allow only the methods each endpoint needs, check `Origin`, and protect against CSRF.
@@ -136,12 +137,14 @@ These choices affect several tasks below. Settle them before starting Phase 2.
   4. Add Cloudflare Turnstile to forms and to the AI prompt bar, and verify the token server-side.
   5. Return 404 for the AI endpoints when `ENABLE_AI_COPILOT=false`.
 - **Done when:** Requests with a bad method, a bad origin, a missing Turnstile token, or an invalid body are rejected with no stack traces.
+- **Result:** Done, and all cases were tested (405/403/415/413/400/429). Also fixed a path traversal: the `page` slug could write files outside `src/content/pages`.
 
-### [ ] T13 · Security headers
+### [x] T13 · Security headers
 - **Steps:**
   1. Set the headers in middleware for SSR, and in `public/_headers` or the host config for static output: `Content-Security-Policy` (nonce or hash based; allow GA, CookieYes, Turnstile, and Google Fonts), `Strict-Transport-Security`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, and `X-Frame-Options` / `frame-ancestors`.
   2. Give `/keystatic` and the studio path a separate, looser CSP if they need one.
 - **Done when:** securityheaders.com gives an A, and the browser console shows no CSP violations.
+- **Result:** Implemented: hash-based script CSP, served from `_headers.json` for prerendered pages and from the middleware otherwise. The headers were checked with curl. Still to do: the securityheaders.com scan and a browser console check on a real deployment with GA, CookieYes, and Turnstile.
 
 ---
 

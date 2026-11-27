@@ -1,11 +1,14 @@
 ---
 import { getNavigation, getSiteSettings } from '../../lib/keystatic';
 import { isAiCopilotEnabled } from '../../lib/gemini';
+import { cmsEntryPath, cmsMode } from '../../lib/security/cms';
 import Container from '../atoms/Container.astro';
 import Brand from '../molecules/Brand.astro';
 
 const navigation = await getNavigation();
-const showCmsLink = isAiCopilotEnabled();
+// CMS links show only on Copilot-enabled deployments, and only when the CMS is reachable.
+const showCmsLink = isAiCopilotEnabled() && cmsMode() !== 'disabled';
+const cmsHref = cmsEntryPath();
 const siteSettings = await getSiteSettings();
 
 const agencyName = siteSettings?.agencyName || 'Standard Agency';
@@ -52,8 +55,8 @@ const footerNotice =
           <li>&bull; Google Gemini 2.5 SDK</li>
           {showCmsLink && (
             <li class="pt-2">
-              <a href="/keystatic" class="text-success-400 hover:underline font-semibold">
-                &rarr; Open /keystatic Admin
+              <a href={cmsHref} class="text-success-400 hover:underline font-semibold">
+                &rarr; Open CMS Admin
               </a>
             </li>
           )}

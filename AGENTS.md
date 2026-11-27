@@ -73,7 +73,14 @@ npm run ai:list                # List all pages and their active sections
    - Redirects are content (`src/content/settings/redirects.json`, edited in Keystatic), not code.
    - Env vars are typed in `astro.config.mjs` (`env.schema`). Read new ones from `astro:env/server` or `astro:env/client`.
 
-10. **Docs Location**:
+10. **Security** (full guide in `docs/SECURITY.md`):
+   - Every JSON API route uses `defineJsonEndpoint()` from `src/lib/security/endpoint.ts` (origin check, rate limit, size cap, strict zod schema, optional Turnstile, generic errors). Never hand-roll `export const POST`.
+   - Never build a filesystem path from request input without a strict schema (`slugSchema`).
+   - Never return `error.message` or stack traces to clients. Throw `HttpError` with a safe message.
+   - Security headers and CSP come from `src/lib/security/headers.ts`, via the middleware (on-demand) and `_headers.json` (prerendered). Don't set them elsewhere. A new third-party script needs its hosts added there behind an env flag. Never add `'unsafe-inline'` or `'unsafe-eval'` to `script-src` for public pages.
+   - Keystatic stays at `/keystatic` behind the CMS gate (`src/lib/security/cms.ts`). Never link to `/keystatic` directly. Use `cmsEntryPath()`.
+
+11. **Docs Location**:
    - All long-form docs live in `docs/` (index: `docs/README.md`). The repo root keeps only `README.md`, `AGENTS.md`, and `DESIGN.md`.
 
 ---

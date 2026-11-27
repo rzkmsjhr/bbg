@@ -6,8 +6,11 @@ import Heading from '../components/atoms/Heading.astro';
 import Text from '../components/atoms/Text.astro';
 import Button from '../components/atoms/Button.astro';
 import { isAiCopilotEnabled } from '../lib/gemini';
+import { cmsEntryPath, cmsMode } from '../lib/security/cms';
 
-const showCmsLink = isAiCopilotEnabled();
+// CMS links show only on Copilot-enabled deployments, and only when the CMS is reachable.
+const showCmsLink = isAiCopilotEnabled() && cmsMode() !== 'disabled';
+const cmsHref = cmsEntryPath();
 ---
 
 <Layout title="Page Not Found | Standard Agency" noindex>
@@ -21,7 +24,7 @@ const showCmsLink = isAiCopilotEnabled();
       <div class="flex items-center justify-center gap-4">
         <Button href="/" size="sm">Return Home</Button>
         {showCmsLink && (
-          <Button href="/keystatic" variant="secondary" size="sm">Open Keystatic Admin</Button>
+          <Button href={cmsHref} variant="secondary" size="sm">Open Keystatic Admin</Button>
         )}
       </div>
     </div>

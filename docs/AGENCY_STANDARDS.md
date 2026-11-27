@@ -114,7 +114,7 @@ Before turning over a project to the account manager or client:
 1. **Verify Staging Environment Variables**:
    Ensure `KEYSTATIC_STORAGE_KIND="github"`, `KEYSTATIC_REPO_OWNER`, and `KEYSTATIC_REPO_NAME` are configured in your hosting dashboard.
 2. **Test GitHub Authentication**:
-   Verify the client can log into `/keystatic` and commit changes.
+   Verify the client can log in through the CMS entry path (`/<CMS_PATH>`, or `/keystatic` on staging without one) and commit changes. See [`SECURITY.md`](SECURITY.md#2-cms-on-the-live-site-t11).
 3. **Test Gemini Copilot & Undo**:
    Run a test prompt in the floating bar and click **↶ Undo (1)** to confirm the rollback works smoothly.
 4. **Audit Web Vitals**:

@@ -6,6 +6,7 @@ import keystatic from '@keystatic/astro';
 import node from '@astrojs/node';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
+import staticSecurityHeaders from './src/integrations/static-headers.ts';
 
 // Read .env (Node >= 20.12). Real environment variables take precedence.
 try {
@@ -21,6 +22,31 @@ const siteUrl = process.env.SITE_URL?.trim() || undefined;
 if (!siteUrl) {
   console.warn('[agency] SITE_URL is not set: canonical URLs fall back to localhost and no sitemap is generated.');
 }
+
+// Same rule as src/lib/site.ts getSiteEnv(), evaluated at build time.
+const isProductionBuild = process.env.SITE_ENV ? process.env.SITE_ENV === 'production' : !copilotEnabled;
+
+/**
+ * Registers the secret CMS entry path (CMS_PATH, e.g. /studio-8f3k2q) as an exact
+ * on-demand route. Keystatic itself stays at /keystatic, where the middleware hides
+ * it until the visitor has come through this path. See docs/SECURITY.md.
+ * @returns {import('astro').AstroIntegration}
+ */
+const cmsGateRoute = () => ({
+  name: 'agency:cms-gate',
+  hooks: {
+    'astro:config:setup': ({ injectRoute, logger }) => {
+      const raw = process.env.CMS_PATH?.trim();
+      if (!raw) return;
+      const pattern = '/' + raw.replace(/^\/+|\/+$/g, '');
+      if (!/^\/[A-Za-z0-9._~-]{8,}$/.test(pattern) || /^\/(keystatic|api|_astro|_image)/.test(pattern)) {
+        logger.error('CMS_PATH must be one URL-safe path segment of 8+ characters, e.g. /studio-8f3k2q. Ignoring it.');
+        return;
+      }
+      injectRoute({ pattern, entrypoint: './src/integrations/cms-gate-endpoint.ts', prerender: false });
+    },
+  },
+});
 
 // Content pages built from src/content/pages/*.json.
 const CONTENT_ROUTES = new Set(['src/pages/index.astro', 'src/pages/[...slug].astro']);
@@ -92,12 +118,16 @@ export default defineConfig({
   output: 'static',
   adapter: node({
     mode: 'standalone',
+    // Serve the security headers from dist/_headers.json for prerendered pages.
+    staticHeaders: true,
   }),
   redirects: loadRedirects(),
   integrations: [
     react(),
     keystatic(),
     contentRenderMode(),
+    cmsGateRoute(),
+    staticSecurityHeaders({ production: isProductionBuild, https: !!siteUrl?.startsWith('https:') }),
     sitemap({
       filter: (page) => {
         const path = new URL(page).pathname.replace(/\/$/, '') || '/';
@@ -119,6 +149,10 @@ export default defineConfig({
       PUBLIC_GA_ID: envField.string({ context: 'client', access: 'public', optional: true, startsWith: 'G-' }),
       PUBLIC_COOKIEYES_ID: envField.string({ context: 'client', access: 'public', optional: true }),
       PUBLIC_GSC_VERIFICATION: envField.string({ context: 'client', access: 'public', optional: true }),
+      // Security (see docs/SECURITY.md)
+      CMS_PATH: envField.string({ context: 'server', access: 'secret', optional: true }),
+      PUBLIC_TURNSTILE_SITE_KEY: envField.string({ context: 'client', access: 'public', optional: true }),
+      TURNSTILE_SECRET_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
     },
   },
   vite: {

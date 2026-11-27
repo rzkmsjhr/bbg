@@ -1,6 +1,8 @@
 ---
 import { isGeminiConfigured, getGeminiModel } from '../../lib/gemini';
 import { getHistoryCount } from '../../lib/history';
+import Turnstile from '../atoms/Turnstile.astro';
+import { cmsEntryPath } from '../../lib/security/cms';
 
 interface Props {
   pageSlug?: string;
@@ -11,6 +13,7 @@ const { pageSlug = 'home' } = Astro.props;
 const hasKey = isGeminiConfigured();
 const activeModel = getGeminiModel();
 const undoCount = getHistoryCount(pageSlug);
+const cmsHref = cmsEntryPath();
 ---
 
 <div
@@ -43,7 +46,7 @@ const undoCount = getHistoryCount(pageSlug);
       </button>
 
       <a
-        href="/keystatic"
+        href={cmsHref}
         class="text-[11px] font-mono text-neutral-400 hover:text-white underline underline-offset-2"
         target="_blank"
       >
@@ -114,6 +117,8 @@ const undoCount = getHistoryCount(pageSlug);
         </button>
       </div>
 
+      <Turnstile theme="dark" />
+
       <div id="ai-status-message" class="text-[11px] font-mono hidden pt-1"></div>
     </form>
   </div>
@@ -132,6 +137,10 @@ const undoCount = getHistoryCount(pageSlug);
   const barContent = document.getElementById('ai-bar-content');
   const barRoot = document.getElementById('ai-assistant-bar');
   const currentPageSlug = barRoot?.dataset.pageSlug || 'home';
+
+  // Cloudflare Turnstile (only present when PUBLIC_TURNSTILE_SITE_KEY is set).
+  type TurnstileApi = { getResponse: () => string | undefined; reset: () => void };
+  const turnstile = () => (window as unknown as { turnstile?: TurnstileApi }).turnstile;
 
   // Quick preset clicks
   document.querySelectorAll('.preset-prompt').forEach((btn) => {
@@ -215,6 +224,7 @@ const undoCount = getHistoryCount(pageSlug);
         body: JSON.stringify({
           page: currentPageSlug,
           prompt,
+          turnstileToken: turnstile()?.getResponse() || undefined,
         }),
       });
 
@@ -247,6 +257,7 @@ const undoCount = getHistoryCount(pageSlug);
         statusMsg.textContent = `Error: ${err.message}`;
       }
     } finally {
+      turnstile()?.reset(); // tokens are single-use
       if (submitBtn) submitBtn.disabled = false;
       if (btnText) btnText.textContent = 'Prompt Gemini';
       if (btnSpinner) btnSpinner.classList.add('hidden');
