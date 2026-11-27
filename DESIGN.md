@@ -125,6 +125,7 @@ src/components/
 | `LogoMark` | Square monogram. Replace with the client's SVG logo. |
 | `Container` | Width plus gutters. |
 | `Section` | Section shell: tone (`default`, `muted`, `inverse`), spacing, divider, container. |
+| `Prose` | Typography for CMS-generated HTML (blog post bodies). Styles plain elements, since the HTML can't carry classes. |
 
 | Molecule | Purpose |
 |---|---|
@@ -134,6 +135,10 @@ src/components/
 | `StatItem` | Big value, label, and detail. |
 | `LabeledValue` | Small uppercase label above a value ("Scope", "Key Outcome"). |
 | `Brand` | Logo mark plus site name. |
+| `PostCard` | Blog teaser, the whole card is one link. `featured` for the wide version, `as` for the heading level. |
+| `PostMeta` | Date · reading time · author line. |
+
+Organisms: `Header`, `Footer`, `AiAssistantBar`, `SeoHead`, `Analytics`, and `BlogIndex` (category filters, featured post, and post grid for `/blog/` and its category pages).
 
 ### Class overrides
 

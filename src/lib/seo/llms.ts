@@ -4,6 +4,7 @@
  * the site (GEO). Pages marked noindex are left out.
  */
 import { getAllPages, getSiteSettings } from '../keystatic';
+import { getAllPosts, postMarkdown } from '../blog';
 import { absoluteUrl } from '../site';
 
 type Value = Record<string, unknown>;
@@ -50,6 +51,11 @@ export function sectionToMarkdown(section: { discriminant: string; value: Value 
   return lines.join('\n').trim();
 }
 
+/** Published posts that search engines may index (drafts never reach production builds). */
+async function indexablePosts() {
+  return (await getAllPosts()).filter((p) => !p.draft && !p.noindex);
+}
+
 async function indexablePages() {
   const pages = await getAllPages();
   return pages
@@ -80,7 +86,14 @@ export async function buildLlmsTxt(site: URL | undefined): Promise<string> {
     const desc = entry.description ? `: ${oneLine(entry.description)}` : '';
     lines.push(`- [${oneLine(entry.title)}](${absoluteUrl(pagePath(slug), site)})${desc}`);
   }
-  lines.push('', '## Optional', '', `- [Full page content](${absoluteUrl('/llms-full.txt', site)}): every page as markdown`);
+  const posts = await indexablePosts();
+  if (posts.length) {
+    lines.push('', '## Blog', '');
+    for (const post of posts) {
+      lines.push(`- [${oneLine(post.title)}](${absoluteUrl(post.url, site)}): ${oneLine(post.excerpt)}`);
+    }
+  }
+  lines.push('', '## Optional', '', `- [Full page content](${absoluteUrl('/llms-full.txt', site)}): every page and post as markdown`);
   return lines.join('\n') + '\n';
 }
 
@@ -98,6 +111,11 @@ export async function buildLlmsFullTxt(site: URL | undefined): Promise<string> {
       const md = sectionToMarkdown(section);
       if (md) out.push(md, '');
     }
+  }
+  for (const post of await indexablePosts()) {
+    out.push('---', '', `# ${oneLine(post.title)}`, '', `URL: ${absoluteUrl(post.url, site)}`);
+    out.push(`Published: ${post.publishedAt}${post.author.name ? ` · ${post.author.name}` : ''} · ${post.categoryLabel}`, '');
+    out.push(post.excerpt, '', await postMarkdown(post), '');
   }
   return out.join('\n').trim() + '\n';
 }

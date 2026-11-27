@@ -5,6 +5,7 @@
  * by any page. Pages render the result with the <JsonLd> atom.
  */
 import type {
+  BlogPosting,
   BreadcrumbList,
   FAQPage,
   Graph,
@@ -139,6 +140,42 @@ export function faqNode(pageUrl: string, faqs: Faq[]): FAQPage {
       name: faq.question,
       acceptedAnswer: { '@type': 'Answer', text: faq.answer },
     })),
+  };
+}
+
+export interface ArticleInput {
+  url: string;
+  headline: string;
+  description?: string;
+  image?: string;
+  datePublished: string;
+  dateModified?: string;
+  authorName?: string;
+  section?: string;
+  keywords?: string[];
+  wordCount?: number;
+  language?: string;
+}
+
+/** A blog post. The publisher is the site's Organization node. */
+export function blogPostingNode(input: ArticleInput): BlogPosting {
+  const origin = new URL(input.url).origin;
+  return {
+    '@type': 'BlogPosting',
+    '@id': `${input.url}#article`,
+    headline: input.headline,
+    url: input.url,
+    mainEntityOfPage: { '@id': `${input.url}#webpage` },
+    datePublished: input.datePublished,
+    dateModified: input.dateModified || input.datePublished,
+    publisher: { '@id': ids(origin).organization },
+    ...(input.description && { description: input.description }),
+    ...(input.image && { image: input.image }),
+    ...(input.authorName && { author: { '@type': 'Person', name: input.authorName } }),
+    ...(input.section && { articleSection: input.section }),
+    ...(input.keywords?.length && { keywords: input.keywords.join(', ') }),
+    ...(input.wordCount && { wordCount: input.wordCount }),
+    ...(input.language && { inLanguage: input.language }),
   };
 }
 

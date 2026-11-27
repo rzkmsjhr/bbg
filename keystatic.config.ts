@@ -1,4 +1,5 @@
 import { config, fields, collection, singleton } from '@keystatic/core';
+import { blogSingleton, postsCollection } from './src/lib/cms/blog-schema';
 
 // Safe check for process.env in both browser and node environments
 const getEnvVar = (key: string): string => {
@@ -310,6 +311,7 @@ export default config({
         ),
       },
     }),
+    posts: postsCollection,
   },
   singletons: {
     siteSettings: singleton({
@@ -372,6 +374,7 @@ export default config({
         ),
       },
     }),
+    blog: blogSingleton,
     navigation: singleton({
       label: 'Header & Footer Navigation',
       path: 'src/content/settings/navigation',

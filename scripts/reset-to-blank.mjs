@@ -36,6 +36,7 @@ console.log(`\x1b[32m[✓] Backed up agency demo to .backup-agency-demo/\x1b[0m`
 
 // 2. Write minimal keystatic.config.ts
 const minimalKeystaticConfig = `import { config, fields, collection, singleton } from '@keystatic/core';
+import { blogSingleton, postsCollection } from './src/lib/cms/blog-schema';
 
 export default config({
   storage: {
@@ -101,8 +102,11 @@ export default config({
         ),
       },
     }),
+    // The blog stays available (empty). Delete this line, the blog line below, and src/pages/blog/ to drop it.
+    posts: postsCollection,
   },
   singletons: {
+    blog: blogSingleton,
     siteSettings: singleton({
       label: 'Site Settings',
       path: 'src/content/settings/site',
@@ -173,6 +177,20 @@ const settingsDir = path.join(rootDir, 'src', 'content', 'settings');
 if (!fs.existsSync(settingsDir)) fs.mkdirSync(settingsDir, { recursive: true });
 fs.writeFileSync(path.join(settingsDir, 'redirects.json'), JSON.stringify({ rules: [] }, null, 2) + '\n', 'utf8');
 console.log('\x1b[32m[✓] Cleared demo redirects\x1b[0m');
+
+// 5. Remove demo blog posts (backed up above). The blog pages show their empty state.
+const postsDir = path.join(rootDir, 'src', 'content', 'posts');
+if (fs.existsSync(postsDir)) {
+  for (const file of fs.readdirSync(postsDir)) {
+    if (file.endsWith('.mdoc')) fs.rmSync(path.join(postsDir, file));
+  }
+}
+fs.writeFileSync(
+  path.join(settingsDir, 'blog.json'),
+  JSON.stringify({ seoTitle: 'Blog', eyebrow: 'Blog', heading: 'Blog', intro: '' }, null, 2) + '\n',
+  'utf8'
+);
+console.log('\x1b[32m[✓] Removed demo blog posts\x1b[0m');
 
 console.log(`
 \x1b[1m\x1b[32mSuccessfully reset to a clean blank canvas!\x1b[0m

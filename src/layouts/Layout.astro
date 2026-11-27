@@ -8,19 +8,22 @@ import { isAiCopilotEnabled } from '../lib/ai/env';
 import '../styles/global.css';
 
 interface Props extends Partial<SeoProps> {
-  /** Keystatic page slug. Scopes the AI Copilot and its undo history to this page. */
+  /**
+   * Keystatic page slug. Scopes the AI Copilot and its undo history to this page.
+   * Leave it out on pages that aren't a `pages` entry (blog, 404): the Copilot bar is hidden there.
+   */
   pageSlug?: string;
 }
 
 const {
   title = 'Standard Agency Framework | Astro + Keystatic',
   description = 'Production-ready agency standardization framework built with Astro, Keystatic CMS, Tailwind CSS, and Gemini AI Copilot.',
-  pageSlug = 'home',
+  pageSlug,
   language = 'en',
   ...seo
 } = Astro.props;
 
-const showAi = isAiCopilotEnabled();
+const showAi = isAiCopilotEnabled() && !!pageSlug;
 ---
 
 <!doctype html>
@@ -33,6 +36,7 @@ const showAi = isAiCopilotEnabled();
     <meta name="generator" content={Astro.generator} />
     <SeoHead title={title} description={description} language={language} {...seo} />
     <link rel="sitemap" href="/sitemap-index.xml" />
+    <slot name="head" />
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />

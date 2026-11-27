@@ -1,0 +1,34 @@
+---
+/**
+ * Molecule: the date · reading time · author line of a blog post.
+ */
+import { formatDate } from '../../lib/blog';
+
+interface Props {
+  publishedAt: string | null;
+  readingMinutes: number;
+  author?: string;
+  tone?: 'default' | 'inverse';
+  class?: string;
+}
+
+const { publishedAt, readingMinutes, author, tone = 'default', class: className } = Astro.props;
+---
+
+<p
+  class:list={[
+    'flex flex-wrap items-center gap-x-2 gap-y-1 text-sm',
+    tone === 'inverse' ? 'text-neutral-400' : 'text-neutral-500',
+    className,
+  ]}
+>
+  {publishedAt && <time datetime={publishedAt}>{formatDate(publishedAt)}</time>}
+  <span aria-hidden="true">·</span>
+  <span>{readingMinutes} min read</span>
+  {author && (
+    <>
+      <span aria-hidden="true">·</span>
+      <span>{author}</span>
+    </>
+  )}
+</p>

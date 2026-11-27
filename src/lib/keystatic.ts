@@ -54,6 +54,15 @@ export async function getSiteSettings() {
   }
 }
 
+export async function getBlogSettings() {
+  try {
+    return await reader.singletons.blog.read();
+  } catch (error) {
+    console.error('Error reading blog settings:', error);
+    return null;
+  }
+}
+
 export async function getNavigation() {
   try {
     const nav = await reader.singletons.navigation.read();

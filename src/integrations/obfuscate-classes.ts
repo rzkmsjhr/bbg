@@ -66,7 +66,8 @@ function eachPart(html: string, onMarkup: (s: string) => string, onStyle: (css: 
     if (tag.toLowerCase() === 'style') {
       out += `<${tag}${attrs}>${onStyle(body)}</${tag}>`;
     } else {
-      onScript(body);
+      // JSON-LD and other data blocks never touch the DOM, so their words can't be class hooks.
+      if (!/type=["']?application\/(ld\+)?json/i.test(attrs)) onScript(body);
       out += whole;
     }
     last = m.index! + whole.length;

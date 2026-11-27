@@ -49,8 +49,14 @@ const cmsGateRoute = () => ({
   },
 });
 
-// Content pages built from src/content/pages/*.json.
-const CONTENT_ROUTES = new Set(['src/pages/index.astro', 'src/pages/[...slug].astro']);
+// Content pages built from src/content/pages/*.json and src/content/posts/*.mdoc.
+const CONTENT_ROUTES = new Set([
+  'src/pages/index.astro',
+  'src/pages/[...slug].astro',
+  'src/pages/blog/index.astro',
+  'src/pages/blog/[slug].astro',
+  'src/pages/blog/category/[category].astro',
+]);
 
 /**
  * Static by default. When ENABLE_AI_COPILOT is on (staging), render the content
@@ -105,6 +111,15 @@ function loadNoindexPaths() {
     if (page.seo?.noindex) {
       const slug = file.replace(/\.json$/, '');
       paths.add(slug === 'home' ? '/' : `/${slug}`);
+    }
+  }
+  // Blog posts: frontmatter `noindex: true` (drafts are never built on production).
+  const postsDir = new URL('./src/content/posts/', import.meta.url);
+  if (fs.existsSync(postsDir)) {
+    for (const file of fs.readdirSync(postsDir)) {
+      if (!file.endsWith('.mdoc')) continue;
+      const frontmatter = fs.readFileSync(new URL(file, postsDir), 'utf8').split(/^---$/m)[1] ?? '';
+      if (/^noindex:\s*true\s*$/m.test(frontmatter)) paths.add(`/blog/${file.replace(/\.mdoc$/, '')}`);
     }
   }
   return paths;
