@@ -3,7 +3,12 @@
  * Atom: a heading. The semantic level (`as`) and the visual size (`size`) are
  * separate props, so the document outline never has to follow the look.
  * See DESIGN.md "Type scale" and "Heading rules".
+ *
+ * `as` takes any element, so heading styles work on non-headings too:
+ *   <Heading as="span" size="xl">99.8%</Heading>   (looks like an H2, isn't one)
+ * Other attributes are typed for the chosen element and passed through.
  */
+import type { HTMLTag, Polymorphic } from 'astro/types';
 import { cn, cva, type VariantProps } from '../../lib/cn';
 
 export const headingVariants = cva('', {
@@ -28,12 +33,9 @@ export const headingVariants = cva('', {
 
 export type HeadingSize = NonNullable<VariantProps<typeof headingVariants>['size']>;
 
-interface Props extends VariantProps<typeof headingVariants> {
-  as?: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'p' | 'div';
-  class?: string;
-}
+type Props<Tag extends HTMLTag = 'h2'> = Omit<Polymorphic<{ as: Tag }>, 'size'> & VariantProps<typeof headingVariants>;
 
-const { as: Tag = 'h2', size, tone, class: className } = Astro.props;
+const { as: Tag = 'h2', size, tone, class: className, ...rest } = Astro.props;
 ---
 
-<Tag class={cn(headingVariants({ size, tone }), className)}><slot /></Tag>
+<Tag class={cn(headingVariants({ size, tone }), className)} {...rest}><slot /></Tag>

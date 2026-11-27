@@ -117,8 +117,8 @@ src/components/
 | Atom | Purpose |
 |---|---|
 | `Button` | CTA link. Variants: `primary`, `secondary`, `inverse`, `inverse-muted`, `brand`, `link`. Sizes: `sm`, `md`. `block` gives full width. |
-| `Heading` | `as` (h1–h6, p, div) × `size` (see type scale) × `tone` (`default`, `inverse`, `inherit`). |
-| `Text` | Body copy. `size` × `tone`. |
+| `Heading` | `as` (any element, default `h2`) × `size` (see type scale) × `tone` (`default`, `inverse`, `inherit`). |
+| `Text` | Body copy. `as` (any element, default `p`) × `size` × `tone`. |
 | `Eyebrow` | Uppercase kicker above a heading. Always a `<p>`. |
 | `Badge` | `tag`, `label`, `status` (with dot), `brand`. |
 | `StatusDot` | Decorative status dot (`success`, `warning`, `danger`), optional ring. |
@@ -139,6 +139,19 @@ src/components/
 | `PostMeta` | Date · reading time · author line. |
 
 Organisms: `Header`, `Footer`, `AiAssistantBar`, `SeoHead`, `Analytics`, and `BlogIndex` (category filters, featured post, and post grid for `/blog/` and its category pages).
+
+### Typography: `Heading`, `Text`, `Eyebrow`
+
+There's no single MUI-style `Typography` component on purpose. Picking `Heading` says "this is a heading", and its level is always explicit. Both atoms are polymorphic, so look and element are independent:
+
+| You want | Write |
+|---|---|
+| An H2 that looks smaller | `<Heading as="h2" size="lg">` |
+| H2 styling on something that isn't a heading (a metric, a price) | `<Heading as="span" size="xl">` or `as="p"` |
+| Body styling on another element | `<Text as="li">`, `<Text as="time" datetime="…">`, `<Text as="a" href="…">`, `<Text as="label" for="…">` |
+| The styling on an element you render yourself | `class={headingVariants({ size: 'xl' })}` or `textVariants(…)`, both exported from the atoms |
+
+`as` accepts any HTML element, and the element's own attributes are typed and passed through (`href` on `as="time"` is a type error).
 
 ### Variants (`cva`) and class merging (`cn`)
 

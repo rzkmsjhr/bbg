@@ -4,7 +4,11 @@
  *
  * Sizes:  lead (intro under a section heading) · body · sm · xs
  * Tones:  muted (default) · default · subtle · inverse · inverse-muted
+ *
+ * `as` takes any element (li, label, figcaption, time, dd, a…), with that element's
+ * attributes typed and passed through: <Text as="time" datetime="2026-11-18" size="sm">
  */
+import type { HTMLTag, Polymorphic } from 'astro/types';
 import { cn, cva, type VariantProps } from '../../lib/cn';
 
 export const textVariants = cva('', {
@@ -26,12 +30,9 @@ export const textVariants = cva('', {
   defaultVariants: { size: 'body', tone: 'muted' },
 });
 
-interface Props extends VariantProps<typeof textVariants> {
-  as?: 'p' | 'div' | 'span';
-  class?: string;
-}
+type Props<Tag extends HTMLTag = 'p'> = Omit<Polymorphic<{ as: Tag }>, 'size'> & VariantProps<typeof textVariants>;
 
-const { as: Tag = 'p', size, tone, class: className } = Astro.props;
+const { as: Tag = 'p', size, tone, class: className, ...rest } = Astro.props;
 ---
 
-<Tag class={cn(textVariants({ size, tone }), className)}><slot /></Tag>
+<Tag class={cn(textVariants({ size, tone }), className)} {...rest}><slot /></Tag>
