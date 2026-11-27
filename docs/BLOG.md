@@ -37,6 +37,7 @@ To add a category, add it to the `category` options in `blog-schema.ts` and to `
 - Posts are prerendered at build time like every content page. On staging (`ENABLE_AI_COPILOT=true`) they render on request, so edits and drafts show without a rebuild.
 - The body is Markdoc rendered to HTML. Markdoc doesn't pass raw HTML through, so CMS text can't inject markup or scripts. A `#` heading in the body becomes an H2 (the post title is the only H1), and every heading gets an `id` for anchor links.
 - Each post outputs `og:type=article`, `article:*` meta tags, and `BlogPosting` JSON-LD linked to the site's Organization, with a Home › Blog › Category › Post breadcrumb.
+- The body is styled by `atoms/Prose` with `@tailwindcss/typography` (`prose prose-lg`), colored through the `prose-tokens` utility in `src/styles/global.css`.
 - Reading time assumes 225 words per minute.
 - The AI Copilot bar doesn't appear on blog pages: it edits `pages` entries only.
 

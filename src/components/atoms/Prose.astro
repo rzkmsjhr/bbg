@@ -1,84 +1,46 @@
 ---
 /**
  * Atom: typography for long-form HTML that comes from the CMS (blog posts).
- * The HTML is generated, so it can't carry utility classes: the styles below target
- * plain elements inside the wrapper. Token colors only (DESIGN.md).
+ * The HTML is generated and can't carry utility classes, so this uses the
+ * @tailwindcss/typography plugin (`prose`) with our token colors (`prose-tokens`,
+ * defined in src/styles/global.css).
+ *
+ * The element modifiers below are the house tweaks on top of the plugin defaults.
+ * Adjust them here rather than writing CSS for the post body.
  *
  * Usage: <Prose html={html} />  or  <Prose><p>…</p></Prose>
  */
-import { cn } from '../../lib/cn';
+import { cn, cva, type VariantProps } from '../../lib/cn';
 
-interface Props {
+export const proseVariants = cva(
+  [
+    'prose prose-tokens max-w-none',
+    // Headings: the site's heavier, tighter weight, and room under the sticky header for #anchors.
+    'prose-headings:scroll-mt-28 prose-headings:tracking-tight prose-h2:font-extrabold',
+    // Links: brand underline that darkens on hover.
+    'prose-a:font-semibold prose-a:decoration-brand-300 prose-a:underline-offset-4 hover:prose-a:decoration-brand-600',
+    // Inline code as a quiet pill instead of the plugin's backticks.
+    'prose-code:before:content-none prose-code:after:content-none prose-code:font-medium',
+    '[&_:not(pre)>code]:rounded [&_:not(pre)>code]:bg-neutral-100 [&_:not(pre)>code]:px-1.5 [&_:not(pre)>code]:py-0.5',
+    'prose-pre:rounded-xl prose-img:rounded-xl prose-img:border prose-img:border-neutral-200',
+    'prose-blockquote:font-medium prose-blockquote:border-l-4',
+  ],
+  {
+    variants: {
+      size: { base: 'prose-base', lg: 'prose-lg' },
+      tone: { default: '', inverse: 'prose-invert' },
+    },
+    defaultVariants: { size: 'lg', tone: 'default' },
+  },
+);
+
+interface Props extends VariantProps<typeof proseVariants> {
   html?: string;
   class?: string;
 }
 
-const { html, class: className } = Astro.props;
+const { html, size, tone, class: className } = Astro.props;
+const classes = cn(proseVariants({ size, tone }), className);
 ---
 
-{html ? <div class={cn('prose-body', className)} set:html={html} /> : <div class={cn('prose-body', className)}><slot /></div>}
-
-<style>
-  @reference "../../styles/global.css";
-
-  .prose-body {
-    @apply text-lg leading-relaxed text-neutral-700;
-  }
-  .prose-body :global(> * + *) {
-    @apply mt-6;
-  }
-  .prose-body :global(h2) {
-    @apply mt-14 mb-4 scroll-mt-28 text-2xl font-extrabold tracking-tight text-neutral-900 sm:text-3xl;
-  }
-  .prose-body :global(h3) {
-    @apply mt-10 mb-3 scroll-mt-28 text-xl font-bold text-neutral-900;
-  }
-  .prose-body :global(h4),
-  .prose-body :global(h5),
-  .prose-body :global(h6) {
-    @apply mt-8 mb-2 text-lg font-bold text-neutral-900;
-  }
-  .prose-body :global(:is(h2, h3, h4) + *) {
-    @apply mt-0;
-  }
-  .prose-body :global(a) {
-    @apply font-semibold text-brand-700 underline decoration-brand-300 underline-offset-4 hover:decoration-brand-600;
-  }
-  .prose-body :global(strong) {
-    @apply font-bold text-neutral-900;
-  }
-  .prose-body :global(ul),
-  .prose-body :global(ol) {
-    @apply space-y-2 pl-6;
-  }
-  .prose-body :global(ul) {
-    @apply list-disc marker:text-neutral-400;
-  }
-  .prose-body :global(ol) {
-    @apply list-decimal marker:font-semibold marker:text-neutral-500;
-  }
-  .prose-body :global(blockquote) {
-    @apply border-l-4 border-brand-500 pl-6 text-xl font-medium text-neutral-900 italic;
-  }
-  .prose-body :global(:not(pre) > code) {
-    @apply rounded bg-neutral-100 px-1.5 py-0.5 font-mono text-[0.85em] text-neutral-900;
-  }
-  .prose-body :global(pre) {
-    @apply overflow-x-auto rounded-xl bg-neutral-900 p-5 font-mono text-sm leading-relaxed text-neutral-100;
-  }
-  .prose-body :global(hr) {
-    @apply my-12 border-neutral-200;
-  }
-  .prose-body :global(img) {
-    @apply rounded-xl border border-neutral-200;
-  }
-  .prose-body :global(table) {
-    @apply w-full border-collapse text-base;
-  }
-  .prose-body :global(th) {
-    @apply border-b-2 border-neutral-300 py-2 pr-4 text-left font-bold text-neutral-900;
-  }
-  .prose-body :global(td) {
-    @apply border-b border-neutral-200 py-2 pr-4 align-top;
-  }
-</style>
+{html ? <div class={classes} set:html={html} /> : <div class={classes}><slot /></div>}

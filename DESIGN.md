@@ -125,7 +125,7 @@ src/components/
 | `LogoMark` | Square monogram. Replace with the client's SVG logo. |
 | `Container` | Width plus gutters. |
 | `Section` | Section shell: tone (`default`, `muted`, `inverse`), spacing, divider, container. |
-| `Prose` | Typography for CMS-generated HTML (blog post bodies). Styles plain elements, since the HTML can't carry classes. |
+| `Prose` | Typography for CMS-generated HTML (blog post bodies), built on `@tailwindcss/typography`. `size` (`lg`, `base`) × `tone` (`default`, `inverse`). Its colors come from the `prose-tokens` utility in `global.css`, so re-theming the tokens re-themes posts. Adjust the look with `prose-*:` modifiers in the atom, not custom CSS. |
 
 | Molecule | Purpose |
 |---|---|
