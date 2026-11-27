@@ -44,6 +44,43 @@ export default config({
         slug: fields.slug({ name: { label: 'Slug' } }),
         title: fields.text({ label: 'Page Title', validation: { isRequired: true } }),
         description: fields.text({ label: 'Meta Description', multiline: true }),
+        seo: fields.object(
+          {
+            schemaType: fields.select({
+              label: 'Page Type (structured data)',
+              description: 'The schema.org type search engines see for this page.',
+              options: [
+                { label: 'Web Page', value: 'WebPage' },
+                { label: 'About Page', value: 'AboutPage' },
+                { label: 'Contact Page', value: 'ContactPage' },
+                { label: 'Collection / Listing Page', value: 'CollectionPage' },
+                { label: 'FAQ Page', value: 'FAQPage' },
+              ],
+              defaultValue: 'WebPage',
+            }),
+            ogImage: fields.text({
+              label: 'Social Share Image',
+              description: 'Path or URL of a 1200×630 image, e.g. /og/about.png. Leave empty to use the site default.',
+            }),
+            noindex: fields.checkbox({
+              label: 'Hide from search engines',
+              description: 'Adds noindex and leaves the page out of the sitemap and llms.txt.',
+              defaultValue: false,
+            }),
+            faqs: fields.array(
+              fields.object({
+                question: fields.text({ label: 'Question' }),
+                answer: fields.text({ label: 'Answer', multiline: true }),
+              }),
+              {
+                label: 'FAQ structured data',
+                description: 'Questions and answers that appear on this page. Output as FAQPage JSON-LD.',
+                itemLabel: (props) => props.fields.question.value || 'Question',
+              }
+            ),
+          },
+          { label: 'SEO & Structured Data' }
+        ),
         sections: fields.blocks(
           {
             hero: {
@@ -288,6 +325,51 @@ export default config({
         contactEmail: fields.text({ label: 'Contact Email', defaultValue: 'hello@standardagency.dev' }),
         contactPhone: fields.text({ label: 'Phone', defaultValue: '+1 (555) 234-5678' }),
         location: fields.text({ label: 'Office Location', defaultValue: 'San Francisco & Remote' }),
+        siteDescription: fields.text({
+          label: 'Site Description',
+          description: 'One or two sentences about the business. Used in llms.txt and Organization structured data.',
+          multiline: true,
+        }),
+        defaultOgImage: fields.text({
+          label: 'Default Social Share Image',
+          description: 'Path or URL of a 1200×630 image used when a page has none, e.g. /og-image.png.',
+        }),
+        socialProfiles: fields.array(fields.url({ label: 'Profile URL' }), {
+          label: 'Social Profiles',
+          description: 'LinkedIn, Instagram, etc. Output as Organization sameAs links.',
+          itemLabel: (props) => props.value || 'Profile',
+        }),
+      },
+    }),
+    redirects: singleton({
+      label: 'Redirects',
+      path: 'src/content/settings/redirects',
+      format: { data: 'json' },
+      schema: {
+        rules: fields.array(
+          fields.object({
+            from: fields.text({
+              label: 'From path',
+              description: 'Old path starting with /, e.g. /old-services. Supports [param] and [...rest] patterns.',
+              validation: { isRequired: true, pattern: { regex: /^\//, message: 'Must start with /' } },
+            }),
+            to: fields.text({
+              label: 'To path or URL',
+              description: 'New path (/services) or full URL.',
+              validation: { isRequired: true },
+            }),
+            permanent: fields.checkbox({
+              label: 'Permanent (301)',
+              description: 'Uncheck for a temporary 302 redirect.',
+              defaultValue: true,
+            }),
+          }),
+          {
+            label: 'Redirect rules',
+            description: 'Applied on the next build/deploy.',
+            itemLabel: (props) => `${props.fields.from.value || '?'} → ${props.fields.to.value || '?'}`,
+          }
+        ),
       },
     }),
     navigation: singleton({

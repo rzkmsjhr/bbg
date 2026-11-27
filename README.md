@@ -14,6 +14,7 @@ Engineered for rapid client delivery, zero database maintenance, drag-and-drop C
 | [**START_FROM_SCRATCH.md**](docs/START_FROM_SCRATCH.md) | How to wipe the demo and build a new client project from scratch (`npm run reset:blank`). |
 | [**GEMINI_PROMPTING_GUIDE.md**](docs/GEMINI_PROMPTING_GUIDE.md) | Comprehensive prompt reference, section schemas, and sample prompts for layouts and copywriting. |
 | [**DESIGN.md**](DESIGN.md) | Design standard: tokens, type scale, atomic component structure, heading and accessibility rules. |
+| [**docs/SEO.md**](docs/SEO.md) | SEO and GEO setup: sitemap, robots, JSON-LD, llms.txt, redirects, GA4 + CookieYes consent, Search Console. |
 | [**AGENTS.md**](AGENTS.md) | Rules for AI coding agents working in this repo. |
 
 Full index: [`docs/README.md`](docs/README.md).

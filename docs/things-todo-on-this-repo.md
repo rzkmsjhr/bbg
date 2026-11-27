@@ -77,39 +77,44 @@ These choices affect several tasks below. Settle them before starting Phase 2.
 
 ## Phase 3 — SEO & GEO
 
-### [ ] T06 · Sitemap & robots
+### [x] T06 · Sitemap & robots
 - **Steps:**
   1. Add `@astrojs/sitemap` and set `site` in `astro.config.mjs` from an env var.
   2. Exclude `/keystatic`, `/api/*`, and `404` from the sitemap.
   3. Add `src/pages/robots.txt.ts` that points to the sitemap and disallows the CMS and the API. On staging it should disallow everything.
 - **Done when:** `dist` contains `sitemap-index.xml` and a correct `robots.txt` for each environment.
+- **Result:** Done. Pages marked "Hide from search engines" are also left out of the sitemap. Staging and dev also get `<meta name="robots" content="noindex">`. The environment comes from `SITE_ENV`, or is inferred from `ENABLE_AI_COPILOT` when that isn't set.
 
-### [ ] T07 · Structured data (JSON-LD) with safe escaping
+### [x] T07 · Structured data (JSON-LD) with safe escaping
 - **Steps:**
   1. Add a `<JsonLd data={...} />` component that serializes with `JSON.stringify` and escapes `<`, `>`, `&`, U+2028, and U+2029. This prevents `</script>` injection from CMS content.
   2. Add typed schema builders for `Organization`, `WebSite`, `WebPage`, `BreadcrumbList`, and `FAQPage` (for example with `schema-dts` types).
   3. Add optional per-page schema fields to the Keystatic page schema.
 - **Done when:** Pages pass the Google Rich Results Test, and a CMS value containing `</script>` renders harmlessly.
+- **Result:** Done. `src/lib/seo/json-ld.ts` + `atoms/JsonLd.astro`, and every page outputs a single `@graph`. The escaping was checked with a FAQ answer containing `</script><script>…`. Still to do: run the Rich Results Test on a real deployment.
 
-### [ ] T08 · Redirects
+### [x] T08 · Redirects
 - **Steps:**
   1. Add a `redirects` singleton (from, to, 301/302) to Keystatic, stored as JSON.
   2. Feed it into Astro's `redirects` config at build time.
 - **Done when:** A redirect added in the CMS works after a rebuild.
+- **Result:** Done. The Node server returns a real 301 (checked with `/old-contact` → `/contact`, a sample rule). A host without the Node server would need host-level redirects.
 
-### [ ] T09 · `llms.txt` (GEO)
+### [x] T09 · `llms.txt` (GEO)
 - **Steps:**
   1. Generate `/llms.txt` at build time from the page JSON: site summary and a link to each page with a one-line description.
   2. Optionally add `/llms-full.txt` with the page content as markdown.
 - **Done when:** `/llms.txt` is served and matches the current pages.
+- **Result:** Done. Both `/llms.txt` and `/llms-full.txt` are included. The section-to-markdown conversion is generic, so new sections are picked up automatically.
 
-### [ ] T10 · Analytics, Search Console & cookie consent
+### [x] T10 · Analytics, Search Console & cookie consent
 - **Steps:**
   1. Add CookieYes banner script through an env var (`PUBLIC_COOKIEYES_ID`).
   2. Add GA4 (`PUBLIC_GA_ID`) with Google Consent Mode v2. The default is denied, and CookieYes updates consent.
   3. Add a Google Search Console verification meta tag (`PUBLIC_GSC_VERIFICATION`).
   4. Load none of these when the env vars are empty (local and staging).
 - **Done when:** GA sends no hits before consent, sends hits after accepting, and GSC verification succeeds.
+- **Result:** Implemented, and the tag order was checked in the build output. The consent flow and GSC verification need real IDs on a deployed site to confirm (steps in `docs/SEO.md`).
 
 ---
 

@@ -5,6 +5,7 @@
 | [`../README.md`](../README.md) | Project overview, quick start, and the full command list. |
 | [`../AGENTS.md`](../AGENTS.md) | Rules for AI coding agents (Claude Code, Cursor, Copilot, and others). The single source of truth for agent behaviour. |
 | [`../DESIGN.md`](../DESIGN.md) | Design standard: tokens, type scale, atomic components, heading and accessibility rules. |
+| [`SEO.md`](SEO.md) | SEO and GEO: env vars, sitemap, robots, JSON-LD, llms.txt, redirects, GA4, CookieYes, Search Console, launch checklist. |
 | [`AGENCY_STANDARDS.md`](AGENCY_STANDARDS.md) | Team SOP: Git branching, staging vs. production, the section workflow, multi-page rules, and client handoff. |
 | [`START_FROM_SCRATCH.md`](START_FROM_SCRATCH.md) | Wiping the demo content and starting a new client project. |
 | [`GEMINI_PROMPTING_GUIDE.md`](GEMINI_PROMPTING_GUIDE.md) | Prompting the AI Copilot, section schemas, and sample prompts. |

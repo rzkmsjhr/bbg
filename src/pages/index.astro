@@ -1,7 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import SectionRenderer from '../components/SectionRenderer.astro';
-import { getPage } from '../lib/keystatic';
+import { getPage, pageSeoProps } from '../lib/keystatic';
 
 const page = await getPage('home');
 
@@ -12,7 +12,7 @@ if (!page) {
 const sections = (page.sections as any[]) || [];
 ---
 
-<Layout title={page.title} description={page.description || ''}>
+<Layout {...pageSeoProps(page)} pageSlug={'home'}>
   {sections.map((section, idx) => (
     <SectionRenderer section={section} index={idx} />
   ))}

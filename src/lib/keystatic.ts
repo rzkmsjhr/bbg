@@ -63,3 +63,18 @@ export async function getNavigation() {
     return null;
   }
 }
+
+type PageEntry = NonNullable<Awaited<ReturnType<typeof getPage>>>;
+
+/** Maps a Keystatic page entry to the SEO props that <Layout> accepts. */
+export function pageSeoProps(page: PageEntry) {
+  const seo = page.seo;
+  return {
+    title: page.title,
+    description: page.description || undefined,
+    image: seo?.ogImage || undefined,
+    noindex: seo?.noindex ?? false,
+    schemaType: seo?.schemaType ?? 'WebPage',
+    faqs: (seo?.faqs ?? []).map((f) => ({ question: f.question, answer: f.answer })),
+  };
+}

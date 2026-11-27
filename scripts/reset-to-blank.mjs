@@ -51,6 +51,31 @@ export default config({
         slug: fields.slug({ name: { label: 'Slug' } }),
         title: fields.text({ label: 'Page Title', validation: { isRequired: true } }),
         description: fields.text({ label: 'Meta Description', multiline: true }),
+        seo: fields.object(
+          {
+            schemaType: fields.select({
+              label: 'Page Type (structured data)',
+              options: [
+                { label: 'Web Page', value: 'WebPage' },
+                { label: 'About Page', value: 'AboutPage' },
+                { label: 'Contact Page', value: 'ContactPage' },
+                { label: 'Collection / Listing Page', value: 'CollectionPage' },
+                { label: 'FAQ Page', value: 'FAQPage' },
+              ],
+              defaultValue: 'WebPage',
+            }),
+            ogImage: fields.text({ label: 'Social Share Image' }),
+            noindex: fields.checkbox({ label: 'Hide from search engines', defaultValue: false }),
+            faqs: fields.array(
+              fields.object({
+                question: fields.text({ label: 'Question' }),
+                answer: fields.text({ label: 'Answer', multiline: true }),
+              }),
+              { label: 'FAQ structured data', itemLabel: (props) => props.fields.question.value || 'Question' }
+            ),
+          },
+          { label: 'SEO & Structured Data' }
+        ),
         sections: fields.blocks(
           {
             hero: {
@@ -83,8 +108,35 @@ export default config({
       path: 'src/content/settings/site',
       format: { data: 'json' },
       schema: {
-        siteName: fields.text({ label: 'Website Name', defaultValue: 'New Project' }),
+        agencyName: fields.text({ label: 'Website Name', defaultValue: 'New Project' }),
+        tagline: fields.text({ label: 'Tagline' }),
         contactEmail: fields.text({ label: 'Contact Email' }),
+        contactPhone: fields.text({ label: 'Phone' }),
+        location: fields.text({ label: 'Location' }),
+        siteDescription: fields.text({ label: 'Site Description', multiline: true }),
+        defaultOgImage: fields.text({ label: 'Default Social Share Image' }),
+        socialProfiles: fields.array(fields.url({ label: 'Profile URL' }), {
+          label: 'Social Profiles',
+          itemLabel: (props) => props.value || 'Profile',
+        }),
+      },
+    }),
+    redirects: singleton({
+      label: 'Redirects',
+      path: 'src/content/settings/redirects',
+      format: { data: 'json' },
+      schema: {
+        rules: fields.array(
+          fields.object({
+            from: fields.text({ label: 'From path', validation: { isRequired: true } }),
+            to: fields.text({ label: 'To path or URL', validation: { isRequired: true } }),
+            permanent: fields.checkbox({ label: 'Permanent (301)', defaultValue: true }),
+          }),
+          {
+            label: 'Redirect rules',
+            itemLabel: (props) => (props.fields.from.value || '?') + ' → ' + (props.fields.to.value || '?'),
+          }
+        ),
       },
     }),
   },
@@ -115,6 +167,12 @@ const pagesDir = path.join(rootDir, 'src', 'content', 'pages');
 if (!fs.existsSync(pagesDir)) fs.mkdirSync(pagesDir, { recursive: true });
 fs.writeFileSync(path.join(pagesDir, 'home.json'), JSON.stringify(minimalHomeJson, null, 2), 'utf8');
 console.log('\x1b[32m[✓] Reset src/content/pages/home.json to minimal baseline\x1b[0m');
+
+// 4. Clear demo redirects (keeps the file so the Keystatic Redirects screen works)
+const settingsDir = path.join(rootDir, 'src', 'content', 'settings');
+if (!fs.existsSync(settingsDir)) fs.mkdirSync(settingsDir, { recursive: true });
+fs.writeFileSync(path.join(settingsDir, 'redirects.json'), JSON.stringify({ rules: [] }, null, 2) + '\n', 'utf8');
+console.log('\x1b[32m[✓] Cleared demo redirects\x1b[0m');
 
 console.log(`
 \x1b[1m\x1b[32mSuccessfully reset to a clean blank canvas!\x1b[0m

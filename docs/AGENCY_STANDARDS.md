@@ -121,3 +121,5 @@ Before turning over a project to the account manager or client:
    Confirm Lighthouse performance is >= 95.
 5. **Verify Production Lock**:
    Ensure `ENABLE_AI_COPILOT="false"` on the production environment.
+6. **SEO Launch Checklist**:
+   Set `SITE_URL` and `SITE_ENV="production"`, then go through the launch checklist in [`SEO.md`](SEO.md#5-launch-checklist).

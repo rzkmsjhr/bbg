@@ -1,0 +1,9 @@
+{
+  "rules": [
+    {
+      "from": "/old-contact",
+      "to": "/contact",
+      "permanent": true
+    }
+  ]
+}

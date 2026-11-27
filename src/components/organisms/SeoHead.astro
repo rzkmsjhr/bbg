@@ -1,0 +1,93 @@
+---
+/**
+ * Organism: every SEO tag in <head>. That's the title, description, canonical,
+ * robots, Open Graph, Twitter, and a JSON-LD @graph (Organization, WebSite, WebPage,
+ * BreadcrumbList, and an optional FAQPage).
+ *
+ * Indexing: only production builds are indexable (see src/lib/site.ts). Staging and
+ * dev always get noindex, and so does any page with "Hide from search engines" ticked.
+ */
+import JsonLd from '../atoms/JsonLd.astro';
+import { getSiteSettings } from '../../lib/keystatic';
+import { absoluteUrl, isIndexable } from '../../lib/site';
+import {
+  breadcrumbNode,
+  faqNode,
+  graph,
+  organizationNode,
+  webPageNode,
+  websiteNode,
+  type Crumb,
+  type Faq,
+  type PageSchemaType,
+} from '../../lib/seo/json-ld';
+
+export interface SeoProps {
+  title: string;
+  description?: string;
+  /** Path or absolute URL of the social share image. */
+  image?: string;
+  noindex?: boolean;
+  schemaType?: PageSchemaType;
+  faqs?: Faq[];
+  /** Breadcrumb trail after "Home". Defaults to the current page for any non-home URL. */
+  breadcrumbs?: Crumb[];
+  language?: string;
+}
+
+type Props = SeoProps;
+
+const { title, description, image, noindex = false, schemaType = 'WebPage', faqs = [], breadcrumbs, language = 'en' } =
+  Astro.props;
+
+const settings = await getSiteSettings();
+const siteName = settings?.agencyName || 'Standard Agency';
+const site = Astro.site;
+const canonical = absoluteUrl(Astro.url.pathname, site);
+const home = absoluteUrl('/', site);
+const isHome = Astro.url.pathname === '/' || Astro.url.pathname === '';
+
+const shareImage = image || settings?.defaultOgImage || '';
+const shareImageUrl = shareImage ? absoluteUrl(shareImage, site) : undefined;
+const robots = !isIndexable() || noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large';
+
+const crumbs: Crumb[] = isHome ? [] : [{ name: 'Home', url: home }, ...(breadcrumbs ?? [{ name: title, url: canonical }])];
+const validFaqs = faqs.filter((f) => f.question?.trim() && f.answer?.trim());
+
+const jsonLd = graph([
+  organizationNode({
+    name: siteName,
+    url: home,
+    description: settings?.siteDescription || undefined,
+    email: settings?.contactEmail || undefined,
+    telephone: settings?.contactPhone || undefined,
+    sameAs: (settings?.socialProfiles ?? []).filter((u): u is string => !!u),
+  }),
+  websiteNode({ url: home, name: siteName, language }),
+  webPageNode(
+    { url: canonical, name: title, description, type: schemaType === 'FAQPage' ? 'WebPage' : schemaType, language },
+    crumbs.length ? `${canonical}#breadcrumb` : undefined
+  ),
+  crumbs.length > 0 && breadcrumbNode(canonical, crumbs),
+  validFaqs.length > 0 && faqNode(canonical, validFaqs),
+]);
+---
+
+<title>{title}</title>
+{description && <meta name="description" content={description} />}
+<link rel="canonical" href={canonical} />
+<meta name="robots" content={robots} />
+
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content={siteName} />
+<meta property="og:url" content={canonical} />
+<meta property="og:title" content={title} />
+{description && <meta property="og:description" content={description} />}
+{shareImageUrl && <meta property="og:image" content={shareImageUrl} />}
+
+<meta name="twitter:card" content={shareImageUrl ? 'summary_large_image' : 'summary'} />
+<meta name="twitter:title" content={title} />
+{description && <meta name="twitter:description" content={description} />}
+{shareImageUrl && <meta name="twitter:image" content={shareImageUrl} />}
+
+<JsonLd data={jsonLd} />

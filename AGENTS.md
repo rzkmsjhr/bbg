@@ -65,7 +65,15 @@ npm run ai:list                # List all pages and their active sections
    - One `<h1>` per page and no skipped heading levels. Header, footer, and widget titles are `<p>`, not headings.
    - Keep purposeful typography, real contrast, concrete copy, and clean whitespace. Avoid generic AI placeholder copy.
 
-9. **Docs Location**:
+9. **SEO & Structured Data** (full guide in `docs/SEO.md`):
+   - All head tags come from `<Layout>` → `organisms/SeoHead.astro`. Pages pass SEO props (`pageSeoProps(page)` for Keystatic pages) and their `pageSlug`. Don't add `<title>` or `<meta>` tags anywhere else.
+   - Render structured data only with the `<JsonLd>` atom (escapes `</script>`). Add new schema builders to `src/lib/seo/json-ld.ts`.
+   - Only `SITE_ENV=production` is indexable. Never weaken the staging `noindex` or the disallow-all `robots.txt`.
+   - Analytics and consent (GA4 + CookieYes + Consent Mode v2) live only in `organisms/Analytics.astro`, which must stay first in `<head>`. Don't add tracking scripts elsewhere.
+   - Redirects are content (`src/content/settings/redirects.json`, edited in Keystatic), not code.
+   - Env vars are typed in `astro.config.mjs` (`env.schema`). Read new ones from `astro:env/server` or `astro:env/client`.
+
+10. **Docs Location**:
    - All long-form docs live in `docs/` (index: `docs/README.md`). The repo root keeps only `README.md`, `AGENTS.md`, and `DESIGN.md`.
 
 ---

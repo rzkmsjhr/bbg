@@ -3,5 +3,8 @@
   "tagline": "Digital systems and bespoke product engineering.",
   "contactEmail": "hello@standardagency.dev",
   "contactPhone": "+1 (555) 234-5678",
-  "location": "San Francisco & Remote"
+  "location": "San Francisco & Remote",
+  "siteDescription": "Standard Agency builds fast, Git-backed marketing sites and web platforms with Astro and Keystatic CMS.",
+  "defaultOgImage": "",
+  "socialProfiles": []
 }
