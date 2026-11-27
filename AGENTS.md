@@ -90,6 +90,11 @@ npm run ai:list                # List all pages and their active sections
 12. **Docs Location**:
    - All long-form docs live in `docs/` (index: `docs/README.md`). The repo root keeps only `README.md`, `AGENTS.md`, and `DESIGN.md`.
 
+13. **Git Commits**:
+   - Never commit on your own. Only commit when a developer explicitly asks for it in the current request. Finishing a task, a phase, or a passing build is not a request to commit.
+   - The same applies to `git push`, opening PRs, amending, and rebasing.
+   - Commit messages carry no `Co-Authored-By:` trailer and no other AI attribution line (no "Generated with…"). The developer who asked for the commit is the author.
+
 ---
 
 ## Astro Documentation & Guides
