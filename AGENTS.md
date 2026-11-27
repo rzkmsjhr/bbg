@@ -65,10 +65,11 @@ npm run ai:list                # List all pages and their active sections
 9. **Design Standard & Atomic Components** (full rules in `DESIGN.md`, read it before UI work):
    - Components are split into `atoms/` → `molecules/` → `organisms/` and `sections/`. A level imports only from the levels below it.
    - Build sections from atoms and molecules (`Section`, `SectionHeader`, `Card`, `Heading`, `Text`, `Button`, `Badge`…). Don't hand-write button, heading, or card styles in a section. Add a variant to the atom instead.
+   - Variants are defined with `cva()` and classes joined with `cn()` (tailwind-merge), both from `src/lib/cn.ts`. A component's `class` prop goes last in `cn()` so it wins conflicts.
    - Colors come from tokens only: `neutral-*`, `brand-*`, `success-*`, `warning-*`, `danger-*`, `white`, `black`. The default Tailwind palette (`slate`, `indigo`…) is disabled and generates no CSS.
    - One `<h1>` per page and no skipped heading levels. Header, footer, and widget titles are `<p>`, not headings.
    - Keep purposeful typography, real contrast, concrete copy, and clean whitespace. Avoid generic AI placeholder copy.
-   - Production builds rename Tailwind classes (`src/integrations/obfuscate-classes.ts`). Never select elements by Tailwind class in CSS or JS. Use `id` or `data-*` attributes.
+   - Production builds rename Tailwind classes with `tailwindcss-obfuscator`, after rendering (`src/integrations/obfuscate-classes.ts`). Don't switch to its Vite plugin: it renames classes before `cn()` merges them. Never select elements by Tailwind class in CSS or JS. Use `id` or `data-*` attributes.
 
 10. **SEO & Structured Data** (full guide in `docs/SEO.md`):
    - All head tags come from `<Layout>` → `organisms/SeoHead.astro`. Pages pass SEO props (`pageSeoProps(page)` for Keystatic pages) and their `pageSlug`. Don't add `<title>` or `<meta>` tags anywhere else.

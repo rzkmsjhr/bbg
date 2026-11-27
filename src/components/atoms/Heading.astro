@@ -4,33 +4,36 @@
  * separate props, so the document outline never has to follow the look.
  * See DESIGN.md "Type scale" and "Heading rules".
  */
-type Level = 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'p' | 'div';
-export type HeadingSize = 'display' | '2xl' | 'xl' | 'lg' | 'md' | 'sm' | 'xs';
+import { cn, cva, type VariantProps } from '../../lib/cn';
 
-interface Props {
-  as?: Level;
-  size?: HeadingSize;
-  tone?: 'default' | 'inverse' | 'inherit';
+export const headingVariants = cva('', {
+  variants: {
+    size: {
+      display: 'text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.1]',
+      '2xl': 'text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight',
+      xl: 'text-3xl sm:text-4xl font-extrabold tracking-tight',
+      lg: 'text-2xl sm:text-3xl font-extrabold tracking-tight',
+      md: 'text-xl font-bold',
+      sm: 'text-lg font-bold leading-snug',
+      xs: 'text-base font-bold',
+    },
+    tone: {
+      default: 'text-neutral-900',
+      inverse: 'text-white',
+      inherit: '',
+    },
+  },
+  defaultVariants: { size: 'xl', tone: 'default' },
+});
+
+export type HeadingSize = NonNullable<VariantProps<typeof headingVariants>['size']>;
+
+interface Props extends VariantProps<typeof headingVariants> {
+  as?: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'p' | 'div';
   class?: string;
 }
 
-const { as: Tag = 'h2', size = 'xl', tone = 'default', class: className } = Astro.props;
-
-const sizes: Record<HeadingSize, string> = {
-  display: 'text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.1]',
-  '2xl': 'text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight',
-  xl: 'text-3xl sm:text-4xl font-extrabold tracking-tight',
-  lg: 'text-2xl sm:text-3xl font-extrabold tracking-tight',
-  md: 'text-xl font-bold',
-  sm: 'text-lg font-bold leading-snug',
-  xs: 'text-base font-bold',
-};
-
-const tones = {
-  default: 'text-neutral-900',
-  inverse: 'text-white',
-  inherit: '',
-};
+const { as: Tag = 'h2', size, tone, class: className } = Astro.props;
 ---
 
-<Tag class:list={[sizes[size], tones[tone], className]}><slot /></Tag>
+<Tag class={cn(headingVariants({ size, tone }), className)}><slot /></Tag>

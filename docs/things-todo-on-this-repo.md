@@ -168,6 +168,7 @@ These choices affect several tasks below. Settle them before starting Phase 2.
   3. Make sure classes that are built dynamically (from CMS data or `class:list`) are not broken.
 - **Done when:** Production HTML and CSS use short mangled class names, and the visual output is identical to the build without obfuscation.
 - **Result:** `src/integrations/obfuscate-classes.ts`, a post-build step (`astro:build:done`). It renames a class only if the class is in the HTML, styled by our CSS, and not mentioned in any script. Scripts are never edited, so CSP hashes stay valid. It turns itself off when any content page renders on request (staging), and `OBFUSCATE_CLASSES=false` disables it. On the demo: 208 classes renamed, HTML+CSS 75.3 → 58.1 KB. Reversing the mapping reproduces the unobfuscated build byte-for-byte. The map is written to `dist/class-map.json`, which is not served.
+- **Update:** The renaming now uses the `tailwindcss-obfuscator` package (its HTML and PostCSS transformers, names like `tw-a`), still in the same post-build step with the same safety rules. Its Vite plugin isn't used because it renames classes before `cn()` / tailwind-merge sees them. Variants moved to `cva` + `cn()` (`src/lib/cn.ts`).
 
 ---
 

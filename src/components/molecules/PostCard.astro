@@ -11,6 +11,28 @@ import Text from '../atoms/Text.astro';
 import Card from './Card.astro';
 import PostMeta from './PostMeta.astro';
 import type { Post } from '../../lib/blog';
+import { cn, cva } from '../../lib/cn';
+
+const media = cva('shrink-0', {
+  variants: { featured: { true: 'aspect-video lg:aspect-auto lg:w-1/2', false: 'aspect-[2/1]' } },
+});
+
+const body = cva('flex flex-1 flex-col', {
+  variants: { featured: { true: 'p-8 sm:p-10 lg:justify-center', false: 'p-6' } },
+});
+
+// Typographic cover for posts without an image, one tone per category.
+const placeholder = cva('flex h-full w-full items-end p-6', {
+  variants: {
+    category: {
+      engineering: 'bg-neutral-900 text-white',
+      design: 'bg-brand-600 text-white',
+      strategy: 'bg-brand-50 text-brand-900',
+      'case-notes': 'bg-neutral-100 text-neutral-900',
+    },
+  },
+  defaultVariants: { category: 'case-notes' },
+});
 
 interface Props {
   post: Post;
@@ -20,14 +42,6 @@ interface Props {
 }
 
 const { post, featured = false, as = 'h2' } = Astro.props;
-
-// Typographic cover for posts without an image, one tone per category.
-const placeholderTones: Record<string, string> = {
-  engineering: 'bg-neutral-900 text-white',
-  design: 'bg-brand-600 text-white',
-  strategy: 'bg-brand-50 text-brand-900',
-  'case-notes': 'bg-neutral-100 text-neutral-900',
-};
 ---
 
 <Card
@@ -35,9 +49,9 @@ const placeholderTones: Record<string, string> = {
   padding="none"
   radius="2xl"
   interactive
-  class:list={['relative flex overflow-hidden group', featured ? 'flex-col lg:flex-row' : 'flex-col']}
+  class={cn('relative flex flex-col overflow-hidden group', featured && 'lg:flex-row')}
 >
-  <div class:list={['shrink-0', featured ? 'aspect-video lg:aspect-auto lg:w-1/2' : 'aspect-[2/1]']}>
+  <div class={media({ featured })}>
     {post.coverImage ? (
       <img
         src={post.coverImage}
@@ -46,19 +60,13 @@ const placeholderTones: Record<string, string> = {
         class="h-full w-full object-cover"
       />
     ) : (
-      <div
-        class:list={[
-          'flex h-full w-full items-end p-6',
-          placeholderTones[post.category] ?? placeholderTones['case-notes'],
-        ]}
-        aria-hidden="true"
-      >
+      <div class={placeholder({ category: post.category })} aria-hidden="true">
         <span class="text-2xl font-extrabold tracking-tight opacity-90">{post.categoryLabel}</span>
       </div>
     )}
   </div>
 
-  <div class:list={['flex flex-1 flex-col', featured ? 'p-8 sm:p-10 lg:justify-center' : 'p-6']}>
+  <div class={body({ featured })}>
     <div class="mb-4 flex flex-wrap items-center gap-2">
       <Badge>{post.categoryLabel}</Badge>
       {featured && <Badge variant="brand">Featured</Badge>}

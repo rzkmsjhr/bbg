@@ -140,9 +140,32 @@ src/components/
 
 Organisms: `Header`, `Footer`, `AiAssistantBar`, `SeoHead`, `Analytics`, and `BlogIndex` (category filters, featured post, and post grid for `/blog/` and its category pages).
 
+### Variants (`cva`) and class merging (`cn`)
+
+Variants are defined with [`cva`](https://cva.style) and classes are joined with `cn()`, both from `src/lib/cn.ts`:
+
+```astro
+---
+import { cn, cva, type VariantProps } from '../../lib/cn';
+
+export const badgeVariants = cva('inline-flex items-center', {
+  variants: { variant: { tag: '…', brand: '…' } },
+  defaultVariants: { variant: 'tag' },
+});
+
+interface Props extends VariantProps<typeof badgeVariants> { class?: string }
+const { variant, class: className } = Astro.props;
+---
+<span class={cn(badgeVariants({ variant }), className)}><slot /></span>
+```
+
+- One `cva()` per component, exported as `<name>Variants`, so the variant names double as the prop types. Use `compoundVariants` when a class depends on two props (a hover style only on interactive cards, a ring color per tone).
+- Astro hoists `export` statements out of the frontmatter. Anything an exported `cva()` refers to must be exported too, or the build fails with "x is not defined".
+- `cn()` runs [tailwind-merge](https://github.com/dcastil/tailwind-merge), so of two conflicting utilities the later one wins: `cn('px-6 bg-neutral-900', 'px-4')` gives `bg-neutral-900 px-4`.
+
 ### Class overrides
 
-Atoms and molecules accept a `class` prop for **layout only**: margin, width, grid placement, order, and responsive size bumps such as `sm:text-xl`. Don't pass a class that fights a variant (a second background, padding, or radius). Add a variant or prop instead, because conflicting Tailwind classes resolve unpredictably.
+Atoms and molecules accept a `class` prop, merged last with `cn()`, so a conflicting class in it wins over the variant. Still use it for **layout only**: margin, width, grid placement, order, and responsive size bumps such as `sm:text-xl`. If you find yourself overriding a background, padding, or radius, add a variant or prop instead.
 
 ---
 
@@ -183,7 +206,7 @@ Atoms and molecules accept a `class` prop for **layout only**: margin, width, gr
 
 ## 7. Class names in production
 
-Production builds rename Tailwind classes to short names (`md:grid-cols-3` → `b7`). See `src/integrations/obfuscate-classes.ts`. Dev keeps the real names, and so do staging builds with the Copilot on. What this means for your code:
+Production builds rename Tailwind classes to short names (`md:grid-cols-3` → `tw-b7`) with [`tailwindcss-obfuscator`](https://github.com/josedacosta/tailwindcss-obfuscator), run on the finished HTML and CSS by `src/integrations/obfuscate-classes.ts`. Pages render first, so `cn()` always merges real class names. Dev keeps the real names, and so do staging builds with the Copilot on. What this means for your code:
 
 - Don't target Tailwind classes from CSS files or `querySelector`. Use an `id`, a `data-*` attribute, or a semantic class that Tailwind doesn't style.
 - Classes that appear in a script (e.g. `el.classList.add('hidden')`) are detected and kept automatically.

@@ -6,6 +6,7 @@
 import Eyebrow from '../atoms/Eyebrow.astro';
 import Heading, { type HeadingSize } from '../atoms/Heading.astro';
 import Text from '../atoms/Text.astro';
+import { cn } from '../../lib/cn';
 
 interface Props {
   eyebrow?: string;
@@ -35,7 +36,7 @@ const inverse = tone === 'inverse';
 ---
 
 {(eyebrow || heading || description) && (
-  <div class:list={[className, align === 'center' && 'mx-auto text-center']}>
+  <div class={cn(className, align === 'center' && 'mx-auto text-center')}>
     {eyebrow && <Eyebrow tone={tone} class="mb-3">{eyebrow}</Eyebrow>}
     {heading && (
       <Heading as={as} size={size} tone={tone} class={description ? (size === 'lg' ? 'mb-3' : 'mb-4') : undefined}>

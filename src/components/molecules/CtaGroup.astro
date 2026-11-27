@@ -4,6 +4,7 @@
  * Each button renders only when it has text. Set `tone` to match the background.
  */
 import Button, { type ButtonVariant } from '../atoms/Button.astro';
+import { cn } from '../../lib/cn';
 
 interface Props {
   primaryText?: string;
@@ -30,7 +31,7 @@ const secondaryVariant: ButtonVariant = tone === 'dark' ? 'inverse-muted' : 'sec
 ---
 
 {(primaryText || secondaryText) && (
-  <div class:list={['flex flex-wrap items-center gap-4', align === 'center' && 'justify-center', className]}>
+  <div class={cn('flex flex-wrap items-center gap-4', align === 'center' && 'justify-center', className)}>
     {primaryText && <Button href={primaryHref} variant={primaryVariant}>{primaryText}</Button>}
     {secondaryText && (
       <Button href={secondaryHref} variant={secondaryVariant}>

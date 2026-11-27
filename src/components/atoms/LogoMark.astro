@@ -1,21 +1,28 @@
 ---
 /** Atom: the square monogram used as the site logo. Replace it with an SVG logo per client. */
-interface Props {
+import { cva, type VariantProps } from '../../lib/cn';
+
+export const logoMarkVariants = cva('flex items-center justify-center', {
+  variants: {
+    size: {
+      sm: 'w-7 h-7 rounded text-xs font-bold',
+      md: 'w-8 h-8 rounded-lg text-sm font-black',
+    },
+    tone: {
+      default: 'bg-neutral-900 text-white',
+      inverse: 'bg-white text-neutral-900',
+    },
+  },
+  defaultVariants: { size: 'md', tone: 'default' },
+});
+
+interface Props extends VariantProps<typeof logoMarkVariants> {
   letter?: string;
-  size?: 'sm' | 'md';
-  tone?: 'default' | 'inverse';
 }
 
-const { letter = 'S', size = 'md', tone = 'default' } = Astro.props;
+const { letter = 'S', size, tone } = Astro.props;
 ---
 
-<span
-  aria-hidden="true"
-  class:list={[
-    'flex items-center justify-center',
-    size === 'md' ? 'w-8 h-8 rounded-lg text-sm font-black' : 'w-7 h-7 rounded text-xs font-bold',
-    tone === 'inverse' ? 'bg-white text-neutral-900' : 'bg-neutral-900 text-white',
-  ]}
->
+<span aria-hidden="true" class={logoMarkVariants({ size, tone })}>
   {letter}
 </span>
