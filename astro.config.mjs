@@ -145,7 +145,17 @@ export default defineConfig({
     cmsGateRoute(),
     // T15: short class names in production builds. Runs before the headers step;
     // it never changes scripts, so CSP hashes are unaffected. OBFUSCATE_CLASSES=false turns it off.
-    obfuscateClasses({ enabled: !copilotEnabled && process.env.OBFUSCATE_CLASSES !== 'false' }),
+    obfuscateClasses({
+      enabled: !copilotEnabled && process.env.OBFUSCATE_CLASSES !== 'false',
+      // tailwindcss-obfuscator options (applied after rendering, see the integration).
+      obfuscator: {
+        prefix: '',
+        randomLength: 4,
+        content: ['./src/**/*.{astro,html,js,jsx,md,mdx,svelte,ts,tsx,vue}'],
+        // prose: typography plugin · note-content: CMS note blocks · cky-: CookieYes banner
+        exclude: [/^prose/, /^not-prose/, /^note-content/, /^cky-/],
+      },
+    }),
     staticSecurityHeaders({ production: isProductionBuild, https: !!siteUrl?.startsWith('https:') }),
     sitemap({
       filter: (page) => {
