@@ -15,7 +15,7 @@ These choices affect several tasks below. Settle them before starting Phase 2.
 | D1 | ✅ **Static + on-demand** (decided 2026-11-24) — Static or SSR output? | T03, T11, T12, T13 | The repo is `output: 'server'` today. "Static" can mean pure static (no Gemini API, no Keystatic on live) **or** static by default with a few on-demand routes (`export const prerender = false`) for `/api/*` and the CMS. The second option is the likely fit. |
 | D2 | ✅ **GitHub storage (or Keystatic Cloud) behind a secret entry path** (decided 2026-11-27) — Where does the CMS run on live? | T11 | Keystatic `local` storage writes to disk, so on a live server it has to use `github` storage (or Keystatic Cloud). |
 | D3 | ✅ **npm by default, pnpm optional** (decided 2026-11-24; `package-lock.json` is committed, `pnpm-lock.yaml` is ignored) — Package manager: npm or pnpm? | T02 | Both `package-lock.json` and `pnpm-lock.yaml` exist. Keep one. |
-| D4 | Default AI provider: Gemini, Claude, or either? | T14 | Decides whether the provider is chosen per project through an env var. |
+| D4 | ⏳ **Open. Built as "either":** `AI_PROVIDER=gemini\|claude`, default `gemini` until decided. Changing the default is one line in `src/lib/ai/index.ts`. Default AI provider: Gemini, Claude, or either? | T14 | Decides whether the provider is chosen per project through an env var. |
 
 ---
 
@@ -150,7 +150,7 @@ These choices affect several tasks below. Settle them before starting Phase 2.
 
 ## Phase 5 — AI & build
 
-### [ ] T14 · Add Claude as an AI agent (alongside Gemini)
+### [x] T14 · Add Claude as an AI agent (alongside Gemini)
 - **Depends on:** D4
 - **Steps:**
   1. Put `src/lib/gemini.ts` behind a provider interface (`src/lib/ai/`) with `gemini` and `claude` implementations, using `@anthropic-ai/sdk`.
@@ -159,13 +159,15 @@ These choices affect several tasks below. Settle them before starting Phase 2.
   4. Keep the section-schema prompt shared so both providers generate valid sections.
   5. Update the docs and `AGENTS.md`. The "register in 3 places" rule now points to the shared prompt.
 - **Done when:** `AI_PROVIDER=claude npm run ai:prompt "..."` edits a page correctly and the undo stack works.
+- **Result:** `src/lib/ai/` (`env`, `prompt`, `gemini`, `claude`, `index`). Claude uses `@anthropic-ai/sdk` with `claude-opus-5-5` (`CLAUDE_MODEL`, `CLAUDE_EFFORT`), streaming, and server-side refusal fallback. Replies are validated (known section types, `value` objects) before anything is written. Endpoints moved to `/api/ai/*`; the CLI is `scripts/ai-assistant.mjs` and imports the same TS layer, with `--provider` and `--undo` (shared undo stack). Tested: provider selection, error paths, parsing and validation with a stub, the CLI undo, and the Claude request reaching the API (401 with a dummy key). **Not tested:** a real Claude or Gemini edit, because no API key was available. Run `AI_PROVIDER=claude npm run ai:status`, then one prompt, once a key is set.
 
-### [ ] T15 · Obfuscate Tailwind class names in production
+### [x] T15 · Obfuscate Tailwind class names in production
 - **Steps:**
   1. Evaluate the options: a post-build class-mangling plugin, or a custom Vite plugin that rewrites class names in the HTML and CSS output.
   2. Enable it only for `npm run build`. Dev keeps readable class names.
   3. Make sure classes that are built dynamically (from CMS data or `class:list`) are not broken.
 - **Done when:** Production HTML and CSS use short mangled class names, and the visual output is identical to the build without obfuscation.
+- **Result:** `src/integrations/obfuscate-classes.ts`, a post-build step (`astro:build:done`). It renames a class only if the class is in the HTML, styled by our CSS, and not mentioned in any script. Scripts are never edited, so CSP hashes stay valid. It turns itself off when any content page renders on request (staging), and `OBFUSCATE_CLASSES=false` disables it. On the demo: 208 classes renamed, HTML+CSS 75.3 → 58.1 KB. Reversing the mapping reproduces the unobfuscated build byte-for-byte. The map is written to `dist/class-map.json`, which is not served.
 
 ---
 

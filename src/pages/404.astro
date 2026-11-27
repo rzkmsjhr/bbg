@@ -5,7 +5,7 @@ import Eyebrow from '../components/atoms/Eyebrow.astro';
 import Heading from '../components/atoms/Heading.astro';
 import Text from '../components/atoms/Text.astro';
 import Button from '../components/atoms/Button.astro';
-import { isAiCopilotEnabled } from '../lib/gemini';
+import { isAiCopilotEnabled } from '../lib/ai/env';
 import { cmsEntryPath, cmsMode } from '../lib/security/cms';
 
 // CMS links show only on Copilot-enabled deployments, and only when the CMS is reachable.

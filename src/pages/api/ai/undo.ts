@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { z } from 'astro/zod';
-import { isAiCopilotEnabled } from '../../../lib/gemini';
+import { isAiCopilotEnabled } from '../../../lib/ai/env';
 import { popHistorySnapshot } from '../../../lib/history';
 import { defineJsonEndpoint, slugSchema } from '../../../lib/security/endpoint';
 import { HttpError, json } from '../../../lib/security/http';
@@ -9,7 +9,7 @@ import { HttpError, json } from '../../../lib/security/http';
 export const prerender = false;
 
 export const { POST, ALL } = defineJsonEndpoint({
-  name: 'gemini-undo',
+  name: 'ai-undo',
   enabled: isAiCopilotEnabled,
   rateLimit: { limit: 30, windowMs: 60_000 },
   schema: z.object({

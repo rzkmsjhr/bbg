@@ -3,7 +3,7 @@
  * search engines may index it, and how to build absolute URLs.
  */
 import { SITE_ENV } from 'astro:env/server';
-import { isAiCopilotEnabled } from './gemini';
+import { isAiCopilotEnabled } from './ai/env';
 
 export type SiteEnv = 'production' | 'staging' | 'development';
 

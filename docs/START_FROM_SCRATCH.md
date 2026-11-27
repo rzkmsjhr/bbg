@@ -18,12 +18,12 @@ When starting a new client project, here is what to keep (the engine) and what t
 |---|---|---|
 | `astro.config.mjs` | **KEEP** | Contains the core plumbing: Node adapter, Keystatic integration, React, Tailwind v4. |
 | `.env` & `.env.example` | **KEEP** | Gemini API key and model configuration. |
-| `src/lib/gemini.ts` | **KEEP** | Connects to the Gemini SDK and handles prompt transformations. |
+| `src/lib/ai/` | **KEEP** | AI provider layer (Gemini and Claude) and the shared page-builder prompt. |
 | `src/lib/keystatic.ts` | **KEEP (or tweak)** | Provides type-safe reader helpers to fetch CMS content. |
-| `src/pages/api/gemini/prompt.ts` | **KEEP** | The API endpoint that processes AI prompts. |
+| `src/pages/api/ai/prompt.ts` | **KEEP** | The API endpoint that processes AI prompts. |
 | `src/styles/global.css` | **KEEP** | Tailwind CSS v4 setup and base typography styles. |
 | `src/layouts/Layout.astro` | **KEEP** | Base HTML layout (`<head>`, meta tags, fonts, slot). |
-| `scripts/gemini-assistant.mjs` | **KEEP** | CLI tool for prompting Gemini from your terminal. |
+| `scripts/ai-assistant.mjs` | **KEEP** | CLI tool for prompting the AI Copilot from your terminal. |
 | **`keystatic.config.ts`** | **CUSTOMIZE** | **Replace agency blocks with your client's data structure** (e.g. `properties`, `menuItems`, `treatments`). |
 | **`src/content/pages/`** | **DELETE / WIPE** | Remove `home.json` so Keystatic creates fresh data for your client. |
 | **`src/components/sections/`** | **DELETE / REPLACE** | Remove agency components (`HeroSection`, `PricingSection`, etc.) and create components for your client. |

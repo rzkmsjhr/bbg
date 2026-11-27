@@ -4,7 +4,7 @@ import Footer from '../components/organisms/Footer.astro';
 import AiAssistantBar from '../components/organisms/AiAssistantBar.astro';
 import Analytics from '../components/organisms/Analytics.astro';
 import SeoHead, { type SeoProps } from '../components/organisms/SeoHead.astro';
-import { isAiCopilotEnabled } from '../lib/gemini';
+import { isAiCopilotEnabled } from '../lib/ai/env';
 import '../styles/global.css';
 
 interface Props extends Partial<SeoProps> {

@@ -1,7 +1,7 @@
 # AI Coding Agent Instructions & Architecture Guide
 
 ## Project Overview
-This repository is an agency standard starter for client websites using **Astro 5 (Node SSR)**, **Keystatic CMS (Git-backed)**, **Tailwind CSS v4**, and **Google Gemini AI Copilot**.
+This repository is an agency standard starter for client websites using **Astro 5 (Node SSR)**, **Keystatic CMS (Git-backed)**, **Tailwind CSS v4**, and an **AI Copilot** (Google Gemini or Anthropic Claude, chosen with `AI_PROVIDER`).
 
 ---
 
@@ -14,8 +14,8 @@ npm run build                  # Production build verification (@astrojs/node)
 npm run preview                # Preview production build locally
 npm run make:section <name>    # Scaffold a new modular section component + print schema integrations
 npm run reset:blank            # Wipe agency demo content & reset to blank canvas
-npm run ai:prompt "<prompt>"   # Prompt Gemini to reorder/modify content and layout
-npm run ai:status              # Verify Gemini API key connection & active model
+npm run ai:prompt "<prompt>"   # Prompt the AI provider to reorder/modify content and layout
+npm run ai:status              # Verify the AI provider's key & active model
 npm run ai:list                # List all pages and their active sections
 ```
 
@@ -32,7 +32,7 @@ npm run ai:list                # List all pages and their active sections
    - Each section block must be registered in three places:
      1. `keystatic.config.ts` (inside `sections: fields.blocks`)
      2. `src/components/SectionRenderer.astro` (mapped to its Astro component)
-     3. `src/lib/gemini.ts` (so Gemini knows how to generate it)
+     3. `src/lib/ai/prompt.ts` (`SECTION_TYPES` + the shared system prompt, so every AI provider can generate it)
    - To add a section, run: `npm run make:section <name>`.
 
 3. **Keystatic Browser Safety**:
@@ -41,7 +41,7 @@ npm run ai:list                # List all pages and their active sections
 
 4. **Multi-Page AI Scoping & Undo Stack**:
    - Pages use `<Layout pageSlug="<slug>">`.
-   - When Gemini modifies page content, full snapshots are pushed to `src/content/pages/.history/<slug>-history.json`.
+   - When the AI Copilot modifies page content (browser bar or CLI), full snapshots are pushed to `src/content/pages/.history/<slug>-history.json`.
    - The in-browser undo bar pops from this stack, providing unlimited multi-step undo.
 
 5. **Staging vs. Production**:
@@ -55,7 +55,7 @@ npm run ai:list                # List all pages and their active sections
    - When `ENABLE_AI_COPILOT="true"` at build time (staging), the content pages are switched to on-demand rendering automatically so Copilot/Keystatic edits show without a rebuild.
 
 7. **Page Content Mutations**:
-   - To change page structure or copy programmatically, edit `src/content/pages/<slug>.json` directly or use `scripts/gemini-assistant.mjs`.
+   - To change page structure or copy programmatically, edit `src/content/pages/<slug>.json` directly or use `npm run ai:prompt` (`scripts/ai-assistant.mjs`).
    - Never break the `discriminant` / `value` structure expected by `SectionRenderer.astro`.
 
 8. **Design Standard & Atomic Components** (full rules in `DESIGN.md`, read it before UI work):
@@ -64,6 +64,7 @@ npm run ai:list                # List all pages and their active sections
    - Colors come from tokens only: `neutral-*`, `brand-*`, `success-*`, `warning-*`, `danger-*`, `white`, `black`. The default Tailwind palette (`slate`, `indigo`…) is disabled and generates no CSS.
    - One `<h1>` per page and no skipped heading levels. Header, footer, and widget titles are `<p>`, not headings.
    - Keep purposeful typography, real contrast, concrete copy, and clean whitespace. Avoid generic AI placeholder copy.
+   - Production builds rename Tailwind classes (`src/integrations/obfuscate-classes.ts`). Never select elements by Tailwind class in CSS or JS. Use `id` or `data-*` attributes.
 
 9. **SEO & Structured Data** (full guide in `docs/SEO.md`):
    - All head tags come from `<Layout>` → `organisms/SeoHead.astro`. Pages pass SEO props (`pageSeoProps(page)` for Keystatic pages) and their `pageSlug`. Don't add `<title>` or `<meta>` tags anywhere else.
@@ -80,7 +81,13 @@ npm run ai:list                # List all pages and their active sections
    - Security headers and CSP come from `src/lib/security/headers.ts`, via the middleware (on-demand) and `_headers.json` (prerendered). Don't set them elsewhere. A new third-party script needs its hosts added there behind an env flag. Never add `'unsafe-inline'` or `'unsafe-eval'` to `script-src` for public pages.
    - Keystatic stays at `/keystatic` behind the CMS gate (`src/lib/security/cms.ts`). Never link to `/keystatic` directly. Use `cmsEntryPath()`.
 
-11. **Docs Location**:
+11. **AI Providers**:
+   - All model calls go through `src/lib/ai/` (`getAiProvider()`, `modifyPage()`, `generateNewPage()`). Don't import `@google/genai` or `@anthropic-ai/sdk` anywhere else.
+   - `AI_PROVIDER=gemini|claude` (default `gemini`). Claude: `ANTHROPIC_API_KEY`, `CLAUDE_MODEL` (default `claude-opus-5-5`), `CLAUDE_EFFORT`.
+   - The section schemas live once, in `src/lib/ai/prompt.ts`. Replies with unknown section types are rejected before anything is written.
+   - Copilot endpoints are `/api/ai/prompt` and `/api/ai/undo`.
+
+12. **Docs Location**:
    - All long-form docs live in `docs/` (index: `docs/README.md`). The repo root keeps only `README.md`, `AGENTS.md`, and `DESIGN.md`.
 
 ---

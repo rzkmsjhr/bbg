@@ -7,6 +7,7 @@ import node from '@astrojs/node';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 import staticSecurityHeaders from './src/integrations/static-headers.ts';
+import obfuscateClasses from './src/integrations/obfuscate-classes.ts';
 
 // Read .env (Node >= 20.12). Real environment variables take precedence.
 try {
@@ -127,6 +128,9 @@ export default defineConfig({
     keystatic(),
     contentRenderMode(),
     cmsGateRoute(),
+    // T15: short class names in production builds. Runs before the headers step;
+    // it never changes scripts, so CSP hashes are unaffected. OBFUSCATE_CLASSES=false turns it off.
+    obfuscateClasses({ enabled: !copilotEnabled && process.env.OBFUSCATE_CLASSES !== 'false' }),
     staticSecurityHeaders({ production: isProductionBuild, https: !!siteUrl?.startsWith('https:') }),
     sitemap({
       filter: (page) => {

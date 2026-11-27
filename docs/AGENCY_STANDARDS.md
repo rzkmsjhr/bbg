@@ -1,6 +1,6 @@
 # Agency Development Standards & Architecture Guide
 
-> **Official Standard Operating Procedure (SOP)** for 30+ engineers and designers building and delivering client web applications with **Astro 5**, **Keystatic CMS**, **Tailwind CSS v4**, and **Google Gemini AI**.
+> **Official Standard Operating Procedure (SOP)** for 30+ engineers and designers building and delivering client web applications with **Astro 5**, **Keystatic CMS**, **Tailwind CSS v4**, and **Google Gemini or Anthropic Claude AI**.
 
 ---
 
@@ -15,7 +15,7 @@ This framework replaces heavy dynamic CMS stacks (e.g., WordPress, Strapi, Conte
 |  [ Content Layer ]     JSON Content in Git (src/content/pages/*.json)       |
 |  [ Admin Layer ]       Keystatic CMS (/keystatic) - Zero Database           |
 |  [ UI Block Engine ]   Modular Astro Island Sections (src/components/...)   |
-|  [ AI Copilot ]        Google Gemini SDK (In-browser & Terminal CLI)        |
+|  [ AI Copilot ]        Gemini or Claude (AI_PROVIDER), browser bar + CLI    |
 |  [ Styling ]           Tailwind CSS v4 Engine                               |
 +-----------------------------------------------------------------------------+
 ```
@@ -46,7 +46,7 @@ To avoid merge conflicts between 30 developers and client CMS content editors, a
   - `ENABLE_AI_COPILOT="false"` (AI Bar and CMS links are hidden from live visitors).
 - **`staging`**:
   - Connected to the client staging deployment (e.g., `staging.clientdomain.com`).
-  - `ENABLE_AI_COPILOT="true"`: Clients and project managers can prompt Gemini Copilot or use `/keystatic` to modify text and imagery.
+  - `ENABLE_AI_COPILOT="true"`: Clients and project managers can prompt the AI Copilot or use `/keystatic` to modify text and imagery.
   - Keystatic commits content directly to the `staging` branch via GitHub mode.
 - **`feature/<name>`**:
   - Individual dev branches for new sections, custom integrations, or client requests.
@@ -74,8 +74,8 @@ Add the printed schema block into `sections: fields.blocks({ ... })`.
 ### Step 3: Register in `src/components/SectionRenderer.astro`
 Add the switch case so Astro knows which component renders the block.
 
-### Step 4: Add to `src/lib/gemini.ts`
-Include the section name in the system prompt so the Gemini Copilot can generate and reorder it during live prompting.
+### Step 4: Add to `src/lib/ai/prompt.ts`
+Add the section to `SECTION_TYPES` and describe its fields in `SYSTEM_PAGE_BUILDER_PROMPT`. Both AI providers (Gemini and Claude) use this prompt, and replies with unknown section types are rejected.
 
 ---
 
@@ -115,7 +115,7 @@ Before turning over a project to the account manager or client:
    Ensure `KEYSTATIC_STORAGE_KIND="github"`, `KEYSTATIC_REPO_OWNER`, and `KEYSTATIC_REPO_NAME` are configured in your hosting dashboard.
 2. **Test GitHub Authentication**:
    Verify the client can log in through the CMS entry path (`/<CMS_PATH>`, or `/keystatic` on staging without one) and commit changes. See [`SECURITY.md`](SECURITY.md#2-cms-on-the-live-site-t11).
-3. **Test Gemini Copilot & Undo**:
+3. **Test AI Copilot & Undo**:
    Run a test prompt in the floating bar and click **↶ Undo (1)** to confirm the rollback works smoothly.
 4. **Audit Web Vitals**:
    Confirm Lighthouse performance is >= 95.

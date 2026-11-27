@@ -10,13 +10,14 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "ai:prompt": "node scripts/gemini-assistant.mjs",
-    "ai:status": "node scripts/gemini-assistant.mjs --status",
-    "ai:list": "node scripts/gemini-assistant.mjs --list",
+    "ai:prompt": "node scripts/ai-assistant.mjs",
+    "ai:status": "node scripts/ai-assistant.mjs --status",
+    "ai:list": "node scripts/ai-assistant.mjs --list",
     "make:section": "node scripts/make-section.mjs",
     "reset:blank": "node scripts/reset-to-blank.mjs"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
     "@astrojs/node": "^11.1.9",
     "@astrojs/react": "^7.1.1",
     "@astrojs/sitemap": "^3.7.6",

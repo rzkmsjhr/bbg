@@ -176,10 +176,20 @@ Atoms and molecules accept a `class` prop for **layout only**: margin, width, gr
 
 ---
 
-## 7. Checklist for a new section
+## 7. Class names in production
+
+Production builds rename Tailwind classes to short names (`md:grid-cols-3` → `b7`). See `src/integrations/obfuscate-classes.ts`. Dev keeps the real names, and so do staging builds with the Copilot on. What this means for your code:
+
+- Don't target Tailwind classes from CSS files or `querySelector`. Use an `id`, a `data-*` attribute, or a semantic class that Tailwind doesn't style.
+- Classes that appear in a script (e.g. `el.classList.add('hidden')`) are detected and kept automatically.
+- To debug a renamed class, look it up in `dist/class-map.json`, or build with `OBFUSCATE_CLASSES=false`.
+
+---
+
+## 8. Checklist for a new section
 
 1. `npm run make:section <name>` (the template already uses `Section`, `SectionHeader`, `Card`, `Heading`, and `Text`).
-2. Register it in `keystatic.config.ts`, `SectionRenderer.astro`, and `src/lib/gemini.ts` (see `AGENTS.md`).
+2. Register it in `keystatic.config.ts`, `SectionRenderer.astro`, and `src/lib/ai/prompt.ts` (see `AGENTS.md`).
 3. Use only token colors and existing atom and molecule variants, or add a variant there first.
 4. Use H2 for the section title and H3 for item titles. No H1 unless it's a hero.
 5. `npm run build`, then check the page at 375px, 768px, and 1280px widths.

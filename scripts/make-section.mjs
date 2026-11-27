@@ -142,7 +142,7 @@ import ${pascalName}Section from './sections/${pascalName}Section.astro';
 case '${camelName}':
   return <${pascalName}Section {...section.value} />;
 
-\x1b[1m3. Add to src/lib/gemini.ts (so Gemini Copilot knows how to prompt it):\x1b[0m
+\x1b[1m3. Add to src/lib/ai/prompt.ts (SECTION_TYPES + SYSTEM_PAGE_BUILDER_PROMPT, shared by Gemini and Claude):\x1b[0m
 --------------------------------------------------------------------------------
 - ${camelName}: { badge?, title, subtitle?, items: [{ title, description }] }
 `);

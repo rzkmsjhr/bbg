@@ -40,7 +40,7 @@ npm run ai:prompt "Change hero layout to centered with a punchy headline, and ch
 npm run ai:prompt "Adapt all content on the home page for a boutique AI engineering firm specializing in supply chain logistics"
 
 # Create a brand new page from scratch
-node scripts/gemini-assistant.mjs --new="fintech-audit" --title="FinTech Platform Audit" "A high-converting audit landing page with hero, 3 audit tiers in pricing, client proof stats, and a consultation CTA"
+node scripts/ai-assistant.mjs --new="fintech-audit" --title="FinTech Platform Audit" "A high-converting audit landing page with hero, 3 audit tiers in pricing, client proof stats, and a consultation CTA"
 ```
 
 ### Method B: In-Browser Floating AI Copilot
@@ -48,7 +48,7 @@ node scripts/gemini-assistant.mjs --new="fintech-audit" --title="FinTech Platfor
 When running `npm run dev`, look at the bottom-right corner of your browser:
 1. The **Gemini AI Copilot** floating bar shows whether your key is active.
 2. Click any of the preset buttons (*"Centered Hero"*, *"Stats to Top"*, *"Stacked Services"*) or type your own custom instruction.
-3. Click **Prompt Gemini** — the backend API (`/api/gemini/prompt`) updates the Keystatic JSON files and automatically refreshes your browser to show the new layout.
+3. Click **Prompt Gemini** (or **Prompt Claude**) — the backend API (`/api/ai/prompt`) updates the Keystatic JSON files and automatically refreshes your browser to show the new layout.
 
 ### Method C: Keystatic Visual CMS
 
@@ -101,7 +101,7 @@ astro-keystatic/
 ├── .env.example                 <-- Committed placeholder reference
 ├── keystatic.config.ts          <-- Keystatic schema (collections & singletons)
 ├── scripts/
-│   └── gemini-assistant.mjs     <-- CLI tool for prompting Gemini
+│   └── ai-assistant.mjs         <-- CLI tool for prompting the AI Copilot
 ├── src/
 │   ├── components/
 │   │   ├── AiAssistantBar.astro <-- Floating in-browser prompt widget
@@ -125,7 +125,7 @@ astro-keystatic/
 │   │       ├── navigation.json
 │   │       └── site.json
 │   ├── lib/
-│   │   ├── gemini.ts            <-- Google Gen AI SDK integration
+│   │   ├── ai/                  <-- Provider layer (gemini.ts, claude.ts) + shared prompt.ts
 │   │   └── keystatic.ts         <-- Type-safe Keystatic reader helpers
 │   └── pages/
 │       ├── index.astro          <-- Renders home page blocks
