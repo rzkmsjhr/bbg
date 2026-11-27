@@ -1,7 +1,7 @@
 # Starting From Scratch (Blank Project Guide)
 
 This repository is designed as your agency's **standardized engine**:
-- **Astro 5** (fast edge/static frontend)
+- **Astro 7** (fast edge/static frontend)
 - **Keystatic CMS** (Git-backed admin without database overhead)
 - **Tailwind CSS v4** (utility styling)
 - **Google Gemini AI** (prompt-driven copilot)
@@ -184,7 +184,7 @@ Instead of writing schemas by hand, you can give your AI coding agent (Antigravi
 
 ```
 I am starting a brand-new website for a [CLIENT TYPE, e.g. "Boutique Real Estate Agency in Bali"].
-We use Astro 5 with Keystatic CMS (local Git JSON storage) and Tailwind CSS v4.
+We use Astro 7 with Keystatic CMS (local Git JSON storage) and Tailwind CSS v4.
 
 Please do the following:
 1. Update `keystatic.config.ts` with collections tailored for this client:

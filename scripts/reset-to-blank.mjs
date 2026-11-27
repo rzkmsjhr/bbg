@@ -153,7 +153,7 @@ console.log('\x1b[32m[✓] Generated minimal keystatic.config.ts\x1b[0m');
 // 3. Write minimal home.json
 const minimalHomeJson = {
   title: 'Welcome to Your New Project',
-  description: 'Built with Astro 5 and Keystatic CMS.',
+  description: 'Built with Astro 7 and Keystatic CMS.',
   sections: [
     {
       discriminant: 'hero',

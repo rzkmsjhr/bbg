@@ -1,6 +1,6 @@
 # Agency Development Standards & Architecture Guide
 
-> **Official Standard Operating Procedure (SOP)** for 30+ engineers and designers building and delivering client web applications with **Astro 5**, **Keystatic CMS**, **Tailwind CSS v4**, and **Google Gemini or Anthropic Claude AI**.
+> **Official Standard Operating Procedure (SOP)** for 30+ engineers and designers building and delivering client web applications with **Astro 7**, **Keystatic CMS**, **Tailwind CSS v4**, and **Google Gemini or Anthropic Claude AI**.
 
 ---
 

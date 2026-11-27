@@ -14,7 +14,7 @@ import type { HTMLAttributes } from 'astro/types';
 import { cn, cva, type VariantProps } from '../../lib/cn';
 
 // Exported so it sits next to buttonVariants: Astro hoists exports out of the frontmatter.
-export const boxed = ['primary', 'secondary', 'inverse', 'inverse-muted', 'brand'] as const;
+export const boxed: ('primary' | 'secondary' | 'inverse' | 'inverse-muted' | 'brand')[] = ['primary', 'secondary', 'inverse', 'inverse-muted', 'brand'];
 
 export const buttonVariants = cva('items-center justify-center transition-colors', {
   variants: {

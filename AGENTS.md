@@ -1,7 +1,7 @@
 # AI Coding Agent Instructions & Architecture Guide
 
 ## Project Overview
-This repository is an agency standard starter for client websites using **Astro 5 (Node SSR)**, **Keystatic CMS (Git-backed)**, **Tailwind CSS v4**, and an **AI Copilot** (Google Gemini or Anthropic Claude, chosen with `AI_PROVIDER`).
+This repository is an agency standard starter for client websites using **Astro 7 (static output, Node adapter for on-demand routes)**, **Keystatic CMS (Git-backed)**, **Tailwind CSS v4**, and an **AI Copilot** (Google Gemini or Anthropic Claude, chosen with `AI_PROVIDER`).
 
 ---
 

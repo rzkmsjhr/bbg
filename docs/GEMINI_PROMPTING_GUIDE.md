@@ -1,6 +1,6 @@
 # Gemini AI Prompting & Layout Customization Guide
 
-This project is standardized with **Astro 5**, **Keystatic CMS**, and **Google Gemini AI**.
+This project is standardized with **Astro 7**, **Keystatic CMS**, and **Google Gemini AI**.
 All page content, section order, and layout styles are stored as structured JSON blocks in `src/content/pages/`. This makes it trivial to prompt Gemini to alter content, switch layouts, reorder section positions, or generate entirely new client landing pages.
 
 ---

@@ -1,6 +1,6 @@
 # Agency Standardization Framework: Astro + Keystatic + AI Copilot
 
-A production-grade, standardized digital agency framework built with **Astro 5**, **Keystatic CMS**, **Tailwind CSS v4**, and an **AI Copilot** powered by Google Gemini or Anthropic Claude.
+A production-grade, standardized digital agency framework built with **Astro 7**, **Keystatic CMS**, **Tailwind CSS v4**, and an **AI Copilot** powered by Google Gemini or Anthropic Claude.
 
 Engineered for rapid client delivery, zero database maintenance, drag-and-drop CMS management, and instant prompt-driven content and layout adaptation.
 
