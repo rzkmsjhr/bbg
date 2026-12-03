@@ -1,0 +1,9 @@
+# Secret scanning rules for gitleaks: the pre-commit hook in .githooks/ and
+# the `secrets` job in CI. See docs/SECURITY.md.
+#
+# Uses gitleaks' default rules, which already skip lockfiles. For a false
+# positive, prefer a `gitleaks:allow` comment on that line; add an allowlist
+# here only for whole files, with a comment saying why.
+
+[extend]
+useDefault = true

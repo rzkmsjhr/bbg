@@ -16,7 +16,6 @@ const getEnvVar = (key: string): string => {
 const storageMode = (getEnvVar('KEYSTATIC_STORAGE_KIND') as 'local' | 'github' | 'cloud') || 'local';
 const repoOwner = getEnvVar('KEYSTATIC_REPO_OWNER');
 const repoName = getEnvVar('KEYSTATIC_REPO_NAME');
-const targetBranch = getEnvVar('KEYSTATIC_BRANCH') || 'staging';
 const cloudProject = getEnvVar('KEYSTATIC_CLOUD_PROJECT');
 
 export default config({
@@ -24,8 +23,9 @@ export default config({
     storageMode === 'github' && repoOwner && repoName
       ? {
           kind: 'github',
+          // Keystatic edits the repo's default branch: make `staging` the default
+          // branch on GitHub (docs/AGENCY_STANDARDS.md). It has no branch setting.
           repo: `${repoOwner}/${repoName}` as `${string}/${string}`,
-          branch: targetBranch,
         }
       : storageMode === 'cloud'
       ? {

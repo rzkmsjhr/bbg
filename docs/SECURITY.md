@@ -31,7 +31,7 @@ Keystatic's admin is hardcoded to `/keystatic` (UI) and `/api/keystatic` (API) a
 
 **Turning on the CMS for a live site:**
 
-1. Set `KEYSTATIC_STORAGE_KIND=github` plus `KEYSTATIC_REPO_OWNER`, `KEYSTATIC_REPO_NAME`, and `KEYSTATIC_BRANCH`. Set up the GitHub App/OAuth credentials (see `.env.example`).
+1. Set `KEYSTATIC_STORAGE_KIND=github` plus `KEYSTATIC_REPO_OWNER` and `KEYSTATIC_REPO_NAME`. Keystatic edits the repo's default branch, so make `staging` the default branch on GitHub. Set up the GitHub App/OAuth credentials (see `.env.example`).
 2. Generate a secret path: `node -e "console.log('studio-' + crypto.randomBytes(6).toString('base64url'))"`.
 3. Set `CMS_PATH` in the **build and runtime** environment, then redeploy.
 4. Send editors `https://client.com/<CMS_PATH>`. Don't link it from the site, `robots.txt`, or the sitemap (the starter does none of these).
@@ -120,3 +120,28 @@ The **CMS** gets a minimal CSP (`frame-ancestors 'none'; base-uri 'self'; object
 **Other hosts:** on Netlify, Vercel, or Cloudflare, or behind Nginx, convert `dist/_headers.json` to that platform's header config, or set the same headers on the proxy.
 
 **Verify:** run [securityheaders.com](https://securityheaders.com) on the deployed URL (target: A). Then open DevTools → Console on home, an inner page, and with the cookie banner open: there should be no CSP violations.
+
+---
+
+## 5. Secrets and repository checks (T16)
+
+**Secret scan before every commit.** `.githooks/pre-commit` runs [gitleaks](https://github.com/gitleaks/gitleaks) on the staged changes and refuses a commit that contains a key, password or token. Turn it on once per clone:
+
+```bash
+npm run hooks:install   # git config core.hooksPath .githooks
+```
+
+Install gitleaks first (Windows: `winget install --id Gitleaks.Gitleaks`, macOS: `brew install gitleaks`, Linux: the binary from the releases page). Without it, the hook refuses the commit rather than skipping the scan. A false positive: add a `gitleaks:allow` comment on that line. A real secret: move it to `.env` and rotate it if it was ever pushed or shared.
+
+**CI** (`.github/workflows/ci.yml`) runs on every pull request and on pushes to `staging` and `master`:
+
+| Job | What it does |
+|---|---|
+| `check` | `npm ci`, `npm run check` (astro check), `npm run build`. |
+| `secrets` | gitleaks over the whole git history: the backup for clones without the hook. |
+
+**Dependabot** (`.github/dependabot.yml`) opens weekly update pull requests to the default branch (`staging` in client projects): Astro and Keystatic together, other minor and patch updates together, each major update on its own. Read the changelog of a major update before merging.
+
+**Rules for AI agents** are in `AGENTS.md`; `.claude/settings.json` enforces the hard ones for Claude Code: no git writes, no reading or editing `.env` files, no hand edits to `package-lock.json`.
+
+**In a client project:** fill in `.github/CODEOWNERS`, make `staging` the default branch, and protect `staging` and `master` (pull request, 1 approval, status check `check`, no force push).

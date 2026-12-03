@@ -11,6 +11,8 @@ Default package manager is **npm**; `package-lock.json` is the only committed lo
 ```bash
 npm run dev                    # Start local development server (port 4321)
 npm run build                  # Production build verification (@astrojs/node)
+npm run check                  # Type check (astro check); CI runs it with the build
+npm run hooks:install          # Turn on the gitleaks pre-commit secret scan (once per clone)
 npm run preview                # Preview production build locally
 npm run make:section <name>    # Scaffold a new modular section component + print schema integrations
 npm run reset:blank            # Wipe agency demo content & reset to blank canvas
