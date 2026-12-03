@@ -2,24 +2,28 @@
   "links": [
     {
       "label": "Services",
-      "href": "#services"
+      "href": "/#services"
     },
     {
       "label": "Work",
-      "href": "#work"
+      "href": "/#work"
+    },
+    {
+      "label": "Blog",
+      "href": "/blog/"
     },
     {
       "label": "Pricing",
-      "href": "#pricing"
+      "href": "/#pricing"
     },
     {
       "label": "Contact",
-      "href": "#contact"
+      "href": "/#contact"
     }
   ],
   "ctaButton": {
     "label": "Start a Project",
-    "href": "#contact"
+    "href": "/#contact"
   },
   "footerNotice": "© 2026 Standard Agency Framework. Built for speed and craftsmanship."
 }

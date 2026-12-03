@@ -1,29 +1,32 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import Container from '../components/atoms/Container.astro';
+import Eyebrow from '../components/atoms/Eyebrow.astro';
+import Heading from '../components/atoms/Heading.astro';
+import Text from '../components/atoms/Text.astro';
+import Button from '../components/atoms/Button.astro';
+import { isAiCopilotEnabled } from '../lib/ai/env';
+import { cmsEntryPath, cmsMode } from '../lib/security/cms';
+
+// CMS links show only on Copilot-enabled deployments, and only when the CMS is reachable.
+const showCmsLink = isAiCopilotEnabled() && cmsMode() !== 'disabled';
+const cmsHref = cmsEntryPath();
 ---
 
-<Layout title="Page Not Found | Standard Agency">
-  <div class="min-h-[60vh] flex items-center justify-center py-20 px-4">
+<Layout title="Page Not Found | Standard Agency" noindex>
+  <Container width="prose" class="min-h-[60vh] flex items-center justify-center py-20">
     <div class="max-w-md mx-auto text-center">
-      <span class="text-xs font-mono font-bold uppercase tracking-widest text-slate-400">Error 404</span>
-      <h1 class="text-4xl font-extrabold text-slate-900 mt-2 mb-4">Page Not Found</h1>
-      <p class="text-slate-600 mb-8 text-sm leading-relaxed">
+      <Eyebrow class="font-mono">Error 404</Eyebrow>
+      <Heading as="h1" size="xl" class="mt-2 mb-4">Page Not Found</Heading>
+      <Text size="sm" class="mb-8">
         The page you are looking for does not exist or may have been renamed in Keystatic CMS.
-      </p>
+      </Text>
       <div class="flex items-center justify-center gap-4">
-        <a
-          href="/"
-          class="px-5 py-2.5 rounded-lg text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 transition-colors"
-        >
-          Return Home
-        </a>
-        <a
-          href="/keystatic"
-          class="px-5 py-2.5 rounded-lg text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-300 transition-colors"
-        >
-          Open Keystatic Admin
-        </a>
+        <Button href="/" size="sm">Return Home</Button>
+        {showCmsLink && (
+          <Button href={cmsHref} variant="secondary" size="sm">Open Keystatic Admin</Button>
+        )}
       </div>
     </div>
-  </div>
+  </Container>
 </Layout>

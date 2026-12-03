@@ -1,0 +1,55 @@
+---
+/**
+ * Atom: a call-to-action link styled as a button.
+ *
+ * Variants:
+ *  - primary        dark fill, for light backgrounds (the default)
+ *  - secondary      outlined, for light backgrounds
+ *  - inverse        white fill, for dark backgrounds
+ *  - inverse-muted  dark outlined, for dark backgrounds
+ *  - brand          brand fill, for featured or highlighted cards
+ *  - link           text link with an underline, no box
+ */
+import type { HTMLAttributes } from 'astro/types';
+import { cn, cva, type VariantProps } from '../../lib/cn';
+
+// Exported so it sits next to buttonVariants: Astro hoists exports out of the frontmatter.
+export const boxed: ('primary' | 'secondary' | 'inverse' | 'inverse-muted' | 'brand')[] = ['primary', 'secondary', 'inverse', 'inverse-muted', 'brand'];
+
+export const buttonVariants = cva('items-center justify-center transition-colors', {
+  variants: {
+    variant: {
+      primary: 'text-white bg-neutral-900 hover:bg-neutral-800 shadow-xs',
+      secondary: 'text-neutral-700 hover:text-neutral-900 bg-white hover:bg-neutral-50 border border-neutral-300',
+      inverse: 'text-neutral-900 bg-white hover:bg-neutral-100',
+      'inverse-muted': 'text-neutral-300 hover:text-white bg-neutral-800 hover:bg-neutral-700 border border-neutral-700',
+      brand: 'text-white bg-brand-600 hover:bg-brand-500 shadow-xs',
+      link: 'text-sm font-bold text-neutral-900 underline underline-offset-4 hover:text-brand-600',
+    },
+    size: { sm: '', md: '' },
+    block: {
+      true: 'flex w-full text-center',
+      false: 'inline-flex',
+    },
+  },
+  // Size only applies to boxed buttons; a link keeps the surrounding text rhythm.
+  compoundVariants: [
+    { variant: boxed, class: 'font-semibold rounded-lg' },
+    { variant: boxed, size: 'sm', class: 'px-4 py-2 text-xs sm:text-sm' },
+    { variant: boxed, size: 'md', class: 'px-6 py-3.5 text-sm' },
+  ],
+  defaultVariants: { variant: 'primary', size: 'md', block: false },
+});
+
+export type ButtonVariant = NonNullable<VariantProps<typeof buttonVariants>['variant']>;
+
+interface Props extends Omit<HTMLAttributes<'a'>, 'href'>, VariantProps<typeof buttonVariants> {
+  href: string;
+}
+
+const { href, variant, size, block, class: className, ...rest } = Astro.props;
+---
+
+<a href={href} class={cn(buttonVariants({ variant, size, block }), className)} {...rest}>
+  <slot />
+</a>

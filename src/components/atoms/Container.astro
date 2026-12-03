@@ -1,0 +1,28 @@
+---
+/**
+ * Atom: centers content horizontally with the standard page gutters.
+ * Widths: prose (max-w-3xl) · wide (max-w-5xl) · page (max-w-7xl, the default)
+ */
+import { cn, cva, type VariantProps } from '../../lib/cn';
+
+export const containerVariants = cva('mx-auto px-4 sm:px-6 lg:px-8', {
+  variants: {
+    width: {
+      prose: 'max-w-3xl',
+      wide: 'max-w-5xl',
+      page: 'max-w-7xl',
+    },
+  },
+  defaultVariants: { width: 'page' },
+});
+
+interface Props extends VariantProps<typeof containerVariants> {
+  class?: string;
+}
+
+const { width, class: className } = Astro.props;
+---
+
+<div class={cn(containerVariants({ width }), className)}>
+  <slot />
+</div>

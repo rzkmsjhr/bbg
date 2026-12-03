@@ -1,4 +1,9 @@
 ---
+import Section from '../atoms/Section.astro';
+import Card from '../molecules/Card.astro';
+import SectionHeader from '../molecules/SectionHeader.astro';
+import StatItem from '../molecules/StatItem.astro';
+
 interface StatItem {
   value: string;
   label: string;
@@ -41,83 +46,39 @@ const {
 } = Astro.props;
 ---
 
-{layout === 'dark' ? (
-  <section class="py-20 bg-slate-900 text-white border-b border-slate-800">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      {(heading || subtitle) && (
-        <div class="max-w-2xl mb-14">
-          {heading && (
-            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white mb-3">
-              {heading}
-            </h2>
-          )}
-          {subtitle && (
-            <p class="text-slate-400 text-base leading-relaxed">{subtitle}</p>
-          )}
-        </div>
-      )}
+{layout === 'dark' && (
+  <Section tone="inverse">
+    <SectionHeader heading={heading} description={subtitle} size="lg" tone="inverse" descriptionSize="body" class="max-w-2xl mb-14" />
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 divide-y sm:divide-y-0 sm:divide-x divide-neutral-800">
+      {items.map((item, idx) => (
+        <StatItem {...item} tone="inverse" class={idx > 0 ? 'sm:pl-8 pt-6 sm:pt-0' : undefined} />
+      ))}
+    </div>
+  </Section>
+)}
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 divide-y sm:divide-y-0 sm:divide-x divide-slate-800">
-        {items.map((item, idx) => (
-          <div class={`${idx > 0 ? 'sm:pl-8 pt-6 sm:pt-0' : ''}`}>
-            <div class="text-4xl sm:text-5xl font-black text-white tracking-tight mb-2">
-              {item.value}
-            </div>
-            <div class="text-sm font-semibold text-slate-200">{item.label}</div>
-            {item.detail && (
-              <p class="text-xs text-slate-400 mt-1">{item.detail}</p>
-            )}
-          </div>
-        ))}
-      </div>
+{layout === 'bordered' && (
+  <Section>
+    <SectionHeader heading={heading} description={subtitle} size="lg" descriptionSize="body" class="max-w-2xl mb-14" />
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      {items.map((item) => (
+        <Card variant="muted" padding="sm">
+          <StatItem {...item} size="md" />
+        </Card>
+      ))}
     </div>
-  </section>
-) : layout === 'bordered' ? (
-  <section class="py-20 bg-white border-b border-slate-200/80">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      {(heading || subtitle) && (
-        <div class="max-w-2xl mb-14">
-          {heading && (
-            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 mb-3">
-              {heading}
-            </h2>
-          )}
-          {subtitle && (
-            <p class="text-slate-600 text-base leading-relaxed">{subtitle}</p>
-          )}
-        </div>
-      )}
+  </Section>
+)}
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        {items.map((item) => (
-          <div class="p-6 rounded-xl border border-slate-200 bg-slate-50/40">
-            <div class="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight mb-2">
-              {item.value}
-            </div>
-            <div class="text-sm font-bold text-slate-800">{item.label}</div>
-            {item.detail && (
-              <p class="text-xs text-slate-500 mt-1">{item.detail}</p>
-            )}
-          </div>
-        ))}
-      </div>
+{layout === 'clean' && (
+  <Section tone="muted" spacing="md">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-8 text-center">
+      {items.map((item) => (
+        <div>
+          <p class="text-3xl sm:text-4xl font-extrabold text-neutral-900 mb-1">{item.value}</p>
+          <p class="text-xs uppercase tracking-wider font-bold text-neutral-500">{item.label}</p>
+        </div>
+      ))}
     </div>
-  </section>
-) : (
-  <section class="py-16 bg-slate-50 border-b border-slate-200/80">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-8 text-center">
-        {items.map((item) => (
-          <div>
-            <div class="text-3xl sm:text-4xl font-extrabold text-slate-900 mb-1">
-              {item.value}
-            </div>
-            <div class="text-xs uppercase tracking-wider font-bold text-slate-500">
-              {item.label}
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  </section>
+  </Section>
 )}

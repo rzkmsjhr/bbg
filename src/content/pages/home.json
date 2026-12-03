@@ -61,7 +61,7 @@
             "title": "Astro & Static Architecture",
             "summary": "Lightweight, ultra-fast sites with island hydration, partial prerendering, and optimal SEO scoring.",
             "tag": "Core Web",
-            "deliverables": "Astro 5, Island hydration, 100/100 Lighthouse target"
+            "deliverables": "Astro 7, Island hydration, 100/100 Lighthouse target"
           },
           {
             "title": "Keystatic CMS Standardization",
@@ -150,7 +150,7 @@
             "period": "/ two-week sprint",
             "description": "Fast-track marketing site launch, landing page system, and Keystatic CMS setup.",
             "isPopular": false,
-            "featuresList": "Full Astro 5 architecture\nCustom Keystatic block builder\nGemini copilot integration\nCore Web Vitals guarantee\n2-week turnaround",
+            "featuresList": "Full Astro 7 architecture\nCustom Keystatic block builder\nGemini copilot integration\nCore Web Vitals guarantee\n2-week turnaround",
             "ctaLabel": "Book a Sprint",
             "ctaLink": "#contact"
           },

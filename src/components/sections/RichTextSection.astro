@@ -1,4 +1,7 @@
 ---
+import Section from '../atoms/Section.astro';
+import Heading from '../atoms/Heading.astro';
+
 interface Props {
   title?: string;
   body?: string;
@@ -11,23 +14,12 @@ const {
   layoutWidth = 'prose',
 } = Astro.props;
 
-const widthClass =
-  layoutWidth === 'wide'
-    ? 'max-w-5xl'
-    : layoutWidth === 'full'
-    ? 'max-w-7xl'
-    : 'max-w-3xl';
+const width = layoutWidth === 'wide' ? 'wide' : layoutWidth === 'full' ? 'page' : 'prose';
 ---
 
-<section class="py-16 bg-white border-b border-slate-200/80">
-  <div class={`${widthClass} mx-auto px-4 sm:px-6 lg:px-8`}>
-    {title && (
-      <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-6">
-        {title}
-      </h2>
-    )}
-    <div class="prose prose-slate max-w-none text-slate-700 leading-relaxed space-y-4 whitespace-pre-line">
-      {body}
-    </div>
+<Section spacing="md" width={width}>
+  {title && <Heading size="lg" class="mb-6">{title}</Heading>}
+  <div class="text-neutral-700 leading-relaxed space-y-4 whitespace-pre-line">
+    {body}
   </div>
-</section>
+</Section>

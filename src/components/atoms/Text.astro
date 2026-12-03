@@ -1,0 +1,38 @@
+---
+/**
+ * Atom: body copy. Use it for every paragraph that isn't a heading.
+ *
+ * Sizes:  lead (intro under a section heading) · body · sm · xs
+ * Tones:  muted (default) · default · subtle · inverse · inverse-muted
+ *
+ * `as` takes any element (li, label, figcaption, time, dd, a…), with that element's
+ * attributes typed and passed through: <Text as="time" datetime="2026-11-18" size="sm">
+ */
+import type { HTMLTag, Polymorphic } from 'astro/types';
+import { cn, cva, type VariantProps } from '../../lib/cn';
+
+export const textVariants = cva('', {
+  variants: {
+    size: {
+      lead: 'text-lg leading-relaxed',
+      body: 'text-base leading-relaxed',
+      sm: 'text-sm leading-relaxed',
+      xs: 'text-xs',
+    },
+    tone: {
+      default: 'text-neutral-700',
+      muted: 'text-neutral-600',
+      subtle: 'text-neutral-500',
+      inverse: 'text-white',
+      'inverse-muted': 'text-neutral-400',
+    },
+  },
+  defaultVariants: { size: 'body', tone: 'muted' },
+});
+
+type Props<Tag extends HTMLTag = 'p'> = Omit<Polymorphic<{ as: Tag }>, 'size'> & VariantProps<typeof textVariants>;
+
+const { as: Tag = 'p', size, tone, class: className, ...rest } = Astro.props;
+---
+
+<Tag class={cn(textVariants({ size, tone }), className)} {...rest}><slot /></Tag>

@@ -50,6 +50,14 @@ if (fs.existsSync(componentPath)) {
 
 // Generate boilerplate Astro component
 const componentTemplate = `---
+// Built from atoms and molecules. See DESIGN.md and src/components/README.md.
+// Use token colors only (neutral-*, brand-*, success-*, warning-*, danger-*).
+import Section from '../atoms/Section.astro';
+import Heading from '../atoms/Heading.astro';
+import Text from '../atoms/Text.astro';
+import Card from '../molecules/Card.astro';
+import SectionHeader from '../molecules/SectionHeader.astro';
+
 interface Props {
   badge?: string;
   title?: string;
@@ -81,43 +89,21 @@ const {
 } = Astro.props;
 ---
 
-<section class="py-20 md:py-28 bg-white text-slate-900 border-t border-slate-100">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="max-w-3xl mb-14">
-      {badge && (
-        <span class="inline-flex items-center text-xs font-semibold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full mb-4">
-          {badge}
-        </span>
-      )}
-      <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 mb-4">
-        {title}
-      </h2>
-      {subtitle && (
-        <p class="text-lg text-slate-600 leading-relaxed">
-          {subtitle}
-        </p>
-      )}
-    </div>
+<Section>
+  <SectionHeader eyebrow={badge} heading={title} description={subtitle} />
 
-    {items && items.length > 0 && (
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-        {items.map((item, index) => (
-          <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200/60 hover:border-slate-300 transition-all">
-            <span class="text-xs font-mono font-bold text-indigo-500 mb-3 block">
-              0{index + 1}
-            </span>
-            <h3 class="text-lg font-bold text-slate-900 mb-2">
-              {item.title}
-            </h3>
-            <p class="text-sm text-slate-600 leading-relaxed">
-              {item.description}
-            </p>
-          </div>
-        ))}
-      </div>
-    )}
-  </div>
-</section>
+  {items && items.length > 0 && (
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+      {items.map((item, index) => (
+        <Card variant="muted" padding="sm" radius="2xl" interactive>
+          <span class="text-xs font-mono font-bold text-brand-500 mb-3 block">0{index + 1}</span>
+          <Heading as="h3" size="sm" class="mb-2">{item.title}</Heading>
+          <Text size="sm">{item.description}</Text>
+        </Card>
+      ))}
+    </div>
+  )}
+</Section>
 `;
 
 fs.writeFileSync(componentPath, componentTemplate, 'utf8');
@@ -156,7 +142,7 @@ import ${pascalName}Section from './sections/${pascalName}Section.astro';
 case '${camelName}':
   return <${pascalName}Section {...section.value} />;
 
-\x1b[1m3. Add to src/lib/gemini.ts (so Gemini Copilot knows how to prompt it):\x1b[0m
+\x1b[1m3. Add to src/lib/ai/prompt.ts (SECTION_TYPES + SYSTEM_PAGE_BUILDER_PROMPT, shared by Gemini and Claude):\x1b[0m
 --------------------------------------------------------------------------------
 - ${camelName}: { badge?, title, subtitle?, items: [{ title, description }] }
 `);

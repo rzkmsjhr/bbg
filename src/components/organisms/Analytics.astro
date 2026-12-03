@@ -1,0 +1,57 @@
+---
+/**
+ * Organism: Search Console verification, the CookieYes consent banner, and GA4
+ * with Google Consent Mode v2. Each one renders only when its env var is set, so
+ * local and staging builds load nothing by default.
+ *
+ * Load order matters, and this component must be the first thing in <head>:
+ *   1. Consent defaults (everything denied) run before any Google tag.
+ *   2. CookieYes loads synchronously and calls gtag('consent', 'update', …) when
+ *      the visitor chooses. Enable "Google Consent Mode (GCM)" in the CookieYes dashboard.
+ *   3. gtag.js loads async. Until consent is granted it sends only cookieless pings.
+ */
+import { PUBLIC_COOKIEYES_ID, PUBLIC_GA_ID, PUBLIC_GSC_VERIFICATION } from 'astro:env/client';
+
+// IDs are validated so a malformed env value can never break out of a URL or script.
+const gaId = PUBLIC_GA_ID && /^G-[A-Z0-9]+$/.test(PUBLIC_GA_ID) ? PUBLIC_GA_ID : undefined;
+const cookieYesId = PUBLIC_COOKIEYES_ID && /^[a-zA-Z0-9]+$/.test(PUBLIC_COOKIEYES_ID) ? PUBLIC_COOKIEYES_ID : undefined;
+const gscToken = PUBLIC_GSC_VERIFICATION?.trim();
+
+if (PUBLIC_GA_ID && !gaId) console.warn(`[analytics] Ignoring invalid PUBLIC_GA_ID "${PUBLIC_GA_ID}"`);
+if (PUBLIC_COOKIEYES_ID && !cookieYesId) console.warn('[analytics] Ignoring invalid PUBLIC_COOKIEYES_ID');
+---
+
+{gscToken && <meta name="google-site-verification" content={gscToken} />}
+
+{(gaId || cookieYesId) && (
+  <script is:inline>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('consent', 'default', {
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied',
+      analytics_storage: 'denied',
+      functionality_storage: 'denied',
+      personalization_storage: 'denied',
+      security_storage: 'granted',
+      wait_for_update: 2000,
+    });
+    gtag('set', 'ads_data_redaction', true);
+    gtag('set', 'url_passthrough', true);
+  </script>
+)}
+
+{cookieYesId && (
+  <script is:inline id="cookieyes" type="text/javascript" src={`https://cdn-cookieyes.com/client_data/${cookieYesId}/script.js`}></script>
+)}
+
+{gaId && (
+  <>
+    <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}></script>
+    <script is:inline define:vars={{ gaId }}>
+      gtag('js', new Date());
+      gtag('config', gaId);
+    </script>
+  </>
+)}

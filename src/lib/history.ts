@@ -8,6 +8,10 @@ interface HistoryEntry {
 }
 
 function getHistoryFilePath(pageSlug: string): string {
+  // Defense in depth: slugs become file names, so never allow path separators or dots.
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(pageSlug)) {
+    throw new Error(`Invalid page slug for history: ${JSON.stringify(pageSlug)}`);
+  }
   const historyDir = path.resolve(process.cwd(), 'src/content/pages/.history');
   if (!fs.existsSync(historyDir)) {
     fs.mkdirSync(historyDir, { recursive: true });

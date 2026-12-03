@@ -1,0 +1,36 @@
+---
+/**
+ * Atom: Cloudflare Turnstile widget (bot protection without puzzles).
+ *
+ * Put it inside a <form>. Turnstile adds a hidden `cf-turnstile-response` input to it,
+ * or you can read the token with `window.turnstile.getResponse()`. Send the token as
+ * `turnstileToken` to an endpoint created with `defineJsonEndpoint({ turnstile: true })`,
+ * and call `window.turnstile.reset()` after each submit (tokens are single-use).
+ *
+ * Renders nothing when PUBLIC_TURNSTILE_SITE_KEY is unset (local dev).
+ */
+import { PUBLIC_TURNSTILE_SITE_KEY } from 'astro:env/client';
+
+interface Props {
+  theme?: 'auto' | 'light' | 'dark';
+  /** "interaction-only" keeps the widget invisible unless Cloudflare needs a click. */
+  appearance?: 'always' | 'execute' | 'interaction-only';
+  class?: string;
+}
+
+const { theme = 'auto', appearance = 'interaction-only', class: className } = Astro.props;
+---
+
+{PUBLIC_TURNSTILE_SITE_KEY && (
+  <>
+    <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+    <div
+      class:list={['cf-turnstile', className]}
+      data-sitekey={PUBLIC_TURNSTILE_SITE_KEY}
+      data-theme={theme}
+      data-appearance={appearance}
+      data-size="flexible"
+    >
+    </div>
+  </>
+)}

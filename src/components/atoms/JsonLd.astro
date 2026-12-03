@@ -1,0 +1,16 @@
+---
+/**
+ * Atom: renders structured data as <script type="application/ld+json">.
+ * Always use this, never `set:html={JSON.stringify(...)}` directly: serializeJsonLd
+ * escapes `</script>` and similar sequences that could come from CMS content.
+ */
+import { serializeJsonLd, type JsonLdDocument } from '../../lib/seo/json-ld';
+
+interface Props {
+  data: JsonLdDocument;
+}
+
+const { data } = Astro.props;
+---
+
+<script type="application/ld+json" set:html={serializeJsonLd(data)} is:inline />

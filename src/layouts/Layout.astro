@@ -1,55 +1,42 @@
 ---
-import Header from '../components/Header.astro';
-import Footer from '../components/Footer.astro';
-import AiAssistantBar from '../components/AiAssistantBar.astro';
-import { isAiCopilotEnabled } from '../lib/gemini';
+import Header from '../components/organisms/Header.astro';
+import Footer from '../components/organisms/Footer.astro';
+import AiAssistantBar from '../components/organisms/AiAssistantBar.astro';
+import Analytics from '../components/organisms/Analytics.astro';
+import SeoHead, { type SeoProps } from '../components/organisms/SeoHead.astro';
+import { isAiCopilotEnabled } from '../lib/ai/env';
 import '../styles/global.css';
 
-interface Props {
-  title?: string;
-  description?: string;
+interface Props extends Partial<SeoProps> {
+  /**
+   * Keystatic page slug. Scopes the AI Copilot and its undo history to this page.
+   * Leave it out on pages that aren't a `pages` entry (blog, 404): the Copilot bar is hidden there.
+   */
   pageSlug?: string;
-  image?: string;
 }
 
 const {
   title = 'Standard Agency Framework | Astro + Keystatic',
   description = 'Production-ready agency standardization framework built with Astro, Keystatic CMS, Tailwind CSS, and Gemini AI Copilot.',
-  pageSlug = 'home',
-  image = '/og-image.png',
+  pageSlug,
+  language = 'en',
+  ...seo
 } = Astro.props;
 
-const canonicalURL = new URL(Astro.url.pathname, Astro.site || 'http://localhost:4321');
-const showAi = isAiCopilotEnabled();
+const showAi = isAiCopilotEnabled() && !!pageSlug;
 ---
 
 <!doctype html>
-<html lang="en" class="scroll-smooth">
+<html lang={language} class="scroll-smooth">
   <head>
     <meta charset="UTF-8" />
+    <Analytics />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="canonical" href={canonicalURL} />
     <meta name="generator" content={Astro.generator} />
-    
-    <!-- Primary Meta Tags -->
-    <title>{title}</title>
-    <meta name="title" content={title} />
-    <meta name="description" content={description} />
-
-    <!-- Open Graph / Facebook -->
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content={canonicalURL} />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
-    <meta property="og:image" content={image} />
-
-    <!-- Twitter -->
-    <meta property="twitter:card" content="summary_large_image" />
-    <meta property="twitter:url" content={canonicalURL} />
-    <meta property="twitter:title" content={title} />
-    <meta property="twitter:description" content={description} />
-    <meta property="twitter:image" content={image} />
+    <SeoHead title={title} description={description} language={language} {...seo} />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <slot name="head" />
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -59,7 +46,7 @@ const showAi = isAiCopilotEnabled();
       rel="stylesheet"
     />
   </head>
-  <body class="min-h-screen flex flex-col bg-white text-slate-800 antialiased font-sans">
+  <body class="min-h-screen flex flex-col">
     <Header />
     <main class="flex-grow">
       <slot />
@@ -68,12 +55,3 @@ const showAi = isAiCopilotEnabled();
     {showAi && <AiAssistantBar pageSlug={pageSlug} />}
   </body>
 </html>
-
-<style is:global>
-  body {
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  }
-  code, pre, .font-mono {
-    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  }
-</style>
