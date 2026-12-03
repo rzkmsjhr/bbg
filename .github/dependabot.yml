@@ -1,0 +1,38 @@
+# Weekly update pull requests for npm packages and GitHub Actions, grouped so
+# packages that move together arrive together. Pull requests go to the default branch: staging in client projects.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      # Framework packages released together (Astro and Keystatic).
+      framework:
+        patterns: ["astro", "@astrojs/*", "@keystatic/*"]
+      # Everything else: minor and patch updates in one pull request.
+      # Major updates arrive one per package, to be reviewed on their own.
+      minor-and-patch:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: ci
+      include: scope
+    groups:
+      actions:
+        patterns:
+          - "*"

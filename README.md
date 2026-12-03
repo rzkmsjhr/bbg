@@ -30,6 +30,8 @@ The default package manager is **npm** (`package-lock.json` is the committed loc
 |---|---|---|
 | `npm run dev` | Starts local Astro dev server with hot reload | Runs on `http://localhost:4321` |
 | `npm run build` | Builds the production bundle | Content pages are prerendered to static HTML; only `/api/*` and `/keystatic` run on the `@astrojs/node` server |
+| `npm run check` | Type checks the project (`astro check`) | Run before every pull request; CI runs it with the build |
+| `npm run hooks:install` | Turns on the gitleaks pre-commit secret scan | Once per clone; needs gitleaks installed (`docs/SECURITY.md`) |
 | `npm run preview` | Previews the compiled production build locally | Tests the production build before deployment |
 | `npm run make:section <name>` | **Scaffolds a new modular section** | Generates component + prints Keystatic, renderer & AI schemas |
 | `npm run reset:blank` | **Wipes demo & resets to blank canvas** | Prepares clean boilerplate for a new client project |

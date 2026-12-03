@@ -1,0 +1,21 @@
+#!/bin/sh
+# Refuses a commit that contains a key, password or token, before it can be
+# pushed. Scans only the staged changes, so it takes about a second.
+# Turned on with `npm run hooks:install`;
+# see docs/SECURITY.md.
+
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "pre-commit: gitleaks isn't installed, so this commit wasn't scanned for secrets." >&2
+  echo "Install it (Windows: winget install --id Gitleaks.Gitleaks, macOS: brew install gitleaks," >&2
+  echo "Linux: the binary from github.com/gitleaks/gitleaks/releases), then commit again." >&2
+  exit 1
+fi
+
+# --redact keeps the secret itself out of the terminal output
+if ! gitleaks git --pre-commit --staged --redact --no-banner --verbose; then
+  echo "" >&2
+  echo "pre-commit: commit refused, a secret was found in the staged changes (above)." >&2
+  echo "Move it to .env, and rotate it if it was ever shared. A false positive:" >&2
+  echo "add a gitleaks:allow comment on that line. See docs/SECURITY.md." >&2
+  exit 1
+fi

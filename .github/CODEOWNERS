@@ -1,0 +1,25 @@
+# Code owners: the people GitHub asks to review changes to these files.
+# With "Require review from code owners" in the master branch ruleset,
+# these changes can't be merged without them.
+#
+# In a client project: replace OWNER with the project lead's GitHub user
+# (@name) or team (@org/team), then remove the # in front of each rule.
+# Later rules win over earlier ones for the same file.
+
+# Security: headers, CMS gate, API hardening, settings
+# src/middleware.ts                                OWNER
+# src/lib/security/                                OWNER
+# src/integrations/static-headers.ts               OWNER
+# src/integrations/cms-gate-endpoint.ts            OWNER
+# src/pages/api/                                   OWNER
+# astro.config.mjs                                 OWNER
+# keystatic.config.ts                              OWNER
+
+# Repo rules, CI and agent permissions
+# .github/                                         OWNER
+# .claude/                                         OWNER
+# .githooks/                                       OWNER
+# .gitleaks.toml                                   OWNER
+# AGENTS.md                                        OWNER
+# package.json                                     OWNER
+# package-lock.json                                OWNER

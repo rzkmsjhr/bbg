@@ -172,9 +172,24 @@ These choices affect several tasks below. Settle them before starting Phase 2.
 
 ---
 
+## Phase 6 — Repository standard
+
+### [x] T16 · CI, secret scanning, Dependabot and repo rules
+- **Goal:** The starter meets the Made project standard that `starter-next-medusa` already follows, so every project copied from it has the same safety net.
+- **Steps:**
+  1. CI with jobs `check` (`npm run check`: astro check, then the build) and `secrets` (gitleaks over the history).
+  2. gitleaks pre-commit hook (`.githooks/`, `npm run hooks:install`) and `.gitleaks.toml`.
+  3. Dependabot, PR template, CODEOWNERS (commented until a project fills in its lead).
+  4. `CLAUDE.md` (`@AGENTS.md`) and `.claude/settings.json` deny list: git writes, `.env` files, hand edits to the lockfile.
+  5. `.editorconfig`, `.gitattributes` (LF), `.nvmrc`.
+- **Done when:** `npm run check` and `npm run build` pass, and CI is green on a pull request.
+- **Result:** Done. `astro check` found one error: `keystatic.config.ts` passed a `branch` option that Keystatic's GitHub storage doesn't have, so `KEYSTATIC_BRANCH` never did anything. Removed; Keystatic edits the repo's default branch, which is `staging` in client projects.
+
+---
+
 ## Suggested order
 
-`D1–D4` → `T02` → `T01` → `T03` → `T05` → `T04` → `T06–T10` → `T12` → `T13` → `T11` → `T14` → `T15`
+`D1–D4` → `T02` → `T01` → `T03` → `T05` → `T04` → `T06–T10` → `T12` → `T13` → `T11` → `T14` → `T15` → `T16`
 
 ---
 
