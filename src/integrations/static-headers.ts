@@ -3,8 +3,10 @@
  * prerendered HTML page into _headers.json. @astrojs/node serves them when
  * `staticHeaders: true` is set on the adapter.
  *
- * On other hosts, convert _headers.json to the host's format (Netlify/Cloudflare
- * `_headers`, `vercel.json` headers) or put the same headers on the reverse proxy.
+ * It also writes the same headers as a Cloudflare/Netlify `_headers` file into the
+ * static output (dist/client/_headers), which Cloudflare Workers static assets read
+ * (see wrangler.jsonc). On other hosts, convert _headers.json to the host's format
+ * (`vercel.json` headers) or put the same headers on the reverse proxy.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -69,6 +71,13 @@ export default function staticSecurityHeaders(opts: { production: boolean; https
         const file = new URL('_headers.json', outDir);
         fs.writeFileSync(file, JSON.stringify(entries, null, 2));
         logger.info(`Wrote security headers for ${entries.length} prerendered pages to ${fileURLToPath(file)}`);
+
+        // Cloudflare / Netlify format. Every page gets the same headers (see above), so one
+        // catch-all rule also covers the 404 page served for unknown paths. Hashed build
+        // assets never change, so they are cached for a year.
+        const lines = ['/*', ...headers.map(({ key, value }) => `  ${key}: ${value}`), ''];
+        lines.push('/_astro/*', '  Cache-Control: public, max-age=31536000, immutable', '');
+        fs.writeFileSync(path.join(clientDir, '_headers'), lines.join('\n'));
       },
     },
   };
