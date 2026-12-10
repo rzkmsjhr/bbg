@@ -1,0 +1,32 @@
+---
+/**
+ * Atom: the bracketed accent word that closes a big headline, e.g. "brick by (brick)".
+ * The word takes the accent color; the brackets are lighter so the word reads first.
+ * Renders nothing when there is no word. Emits its own leading space, because the
+ * Astro compiler drops the space between `{heading} <Accent />` on some lines.
+ */
+import { cn, cva, type VariantProps } from '../../lib/cn';
+
+export const accentVariants = cva('whitespace-nowrap', {
+  variants: {
+    tone: {
+      default: 'text-accent-600',
+      inverse: 'text-accent-300',
+    },
+  },
+  defaultVariants: { tone: 'default' },
+});
+
+interface Props extends VariantProps<typeof accentVariants> {
+  word?: string | null;
+  class?: string;
+}
+
+const { word, tone, class: className } = Astro.props;
+---
+
+{word && (
+  <>{' '}<span class={cn(accentVariants({ tone }), className)}>
+    <span class="font-extralight opacity-60">(</span>{word}<span class="font-extralight opacity-60">)</span>
+  </span></>
+)}

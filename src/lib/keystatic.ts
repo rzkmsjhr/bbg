@@ -4,16 +4,7 @@ import keystaticConfig from '../../keystatic.config';
 export const reader = createReader(process.cwd(), keystaticConfig);
 
 export type PageSection = {
-  discriminant:
-    | 'hero'
-    | 'services'
-    | 'features'
-    | 'stats'
-    | 'caseStudies'
-    | 'testimonials'
-    | 'pricing'
-    | 'ctaBanner'
-    | 'richText';
+  discriminant: 'hero' | 'showcase' | 'services' | 'projects' | 'facts' | 'contact';
   value: Record<string, any>;
 };
 

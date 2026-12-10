@@ -1,192 +1,254 @@
 {
-  "title": "Standard Agency — Digital Systems & Product Engineering",
-  "description": "Production-grade web architecture, design systems, and modular Keystatic CMS solutions engineered for ambitious teams.",
+  "title": "Bali Builders Group | Premium Bali Properties",
+  "description": "Bali Builders Group develops, designs, builds, sources and sells villas in Bali, with over 20 years of experience in Indonesian property.",
+  "seo": {
+    "schemaType": "WebPage",
+    "ogImage": "/images/bbg/Slider_01.webp",
+    "noindex": false,
+    "faqs": []
+  },
   "sections": [
     {
       "discriminant": "hero",
       "value": {
-        "kicker": "Digital Product Studio",
-        "title": "Crafting resilient digital platforms for ambitious teams",
-        "highlightWord": "with precision & speed.",
-        "subtitle": "We engineer high-performance web architecture, custom design systems, and Git-backed Keystatic CMS workflows with zero bloated dependencies.",
-        "layout": "split-right",
-        "badgeText": "Agency Standard v1.0",
-        "primaryCtaText": "Start a Project",
-        "primaryCtaLink": "#contact",
-        "secondaryCtaText": "View Client Work",
-        "secondaryCtaLink": "#work",
-        "featuredMetricNumber": "99.8%",
-        "featuredMetricLabel": "On-time delivery and Core Web Vitals score"
+        "kicker": "Bali Builders Group",
+        "titleStart": "Building your dreams",
+        "titleEnd": "brick by",
+        "accent": "brick",
+        "intro": "An Indonesian real estate company focused on Bali. We find the land, design the villa, build it, and help you sell it.",
+        "detail": "One in-house team for development, architecture, construction, sourcing and sales.",
+        "note": "Office on Jl. Raya Babakan, Canggu",
+        "primaryCtaText": "See our projects",
+        "primaryCtaLink": "#projects",
+        "secondaryCtaText": "About us",
+        "secondaryCtaLink": "/about-us/",
+        "background": "/images/bbg/Slider_01.webp",
+        "photos": [
+          "/images/bbg/Outyard-Villa-Chava-768x512.jpg",
+          "/images/bbg/Slider_03-768x512.webp",
+          "/images/bbg/CORR_DSC03366-HDR-edit-1-768x512.jpg",
+          "/images/bbg/Slider_02-768x512.webp",
+          "/images/bbg/CORR_DSC00860-HDR-edit-768x512.jpg",
+          "/images/bbg/Slide_05-768x512.webp",
+          "/images/bbg/19-edited-768x427.webp",
+          "/images/bbg/bali-builders-group-villa-768x512.webp",
+          "/images/bbg/WhatsApp-Image-2023-07-13-at-09.55.38-768x576.jpeg"
+        ]
       }
     },
     {
-      "discriminant": "stats",
+      "discriminant": "showcase",
       "value": {
-        "heading": "Engineered for speed, built for reliability",
-        "subtitle": "Every framework decision is measured against real performance benchmarks.",
-        "layout": "dark",
-        "items": [
-          {
-            "value": "< 0.6s",
-            "label": "Largest Contentful Paint",
-            "detail": "Measured on real mobile devices"
-          },
-          {
-            "value": "0",
-            "label": "External Database Overhead",
-            "detail": "Git-backed Keystatic architecture"
-          },
-          {
-            "value": "100%",
-            "label": "Type Safety",
-            "detail": "End-to-end TypeScript integration"
-          },
-          {
-            "value": "14 Days",
-            "label": "Standard Sprint Turnaround",
-            "detail": "From architecture spec to production"
-          }
+        "heading": "Every villa starts as a",
+        "accent": "plot",
+        "body": "Investing in Bali means finding the right location, checking the land's legal status, and following a build from abroad. BBG handles each of those steps in-house.",
+        "detail": "Whether you are looking for a new home or a property to invest in, our projects suit both.",
+        "ctaText": "More about us",
+        "ctaLink": "/about-us/",
+        "photos": [
+          "/images/bbg/Slider_01-768x512.webp",
+          "/images/bbg/Slider_02-768x512.webp",
+          "/images/bbg/Slider_03-768x512.webp",
+          "/images/bbg/bali-builders-group-villa-768x512.webp",
+          "/images/bbg/Slide_05-768x512.webp",
+          "/images/bbg/Outyard-Villa-Chava-768x512.jpg",
+          "/images/bbg/CORR_DSC03366-HDR-edit-1-768x512.jpg",
+          "/images/bbg/back-dua-bulan-768x551.jpg",
+          "/images/bbg/CORR_DSC00860-HDR-edit-768x512.jpg",
+          "/images/bbg/19-edited-768x427.webp",
+          "/images/bbg/WhatsApp-Image-2023-07-13-at-09.55.38-768x576.jpeg"
         ]
       }
     },
     {
       "discriminant": "services",
       "value": {
-        "tagline": "Core Offerings",
-        "heading": "Specialized web engineering for scaling businesses",
-        "description": "We replace complex legacy CMS monoliths with lightweight, high-converting Astro and Keystatic architectures.",
-        "layout": "grid-3",
+        "heading": "Everything a villa needs,",
+        "accent": "in-house",
+        "intro": "Architects, civil engineers, surveyors and a construction crew in one company. Hire us for one step, or for every step from land to sale.",
         "items": [
           {
-            "title": "Astro & Static Architecture",
-            "summary": "Lightweight, ultra-fast sites with island hydration, partial prerendering, and optimal SEO scoring.",
-            "tag": "Core Web",
-            "deliverables": "Astro 7, Island hydration, 100/100 Lighthouse target"
+            "title": "Development",
+            "summary": "We have developed projects large and small, including Bingin Sentosa I and II and The Icons at Babakan, with our own team managing the whole process.",
+            "image": {
+              "src": "/images/bbg/Slider_01-1024x683.webp",
+              "alt": "Pool terrace of a completed BBG villa with two sun loungers"
+            },
+            "link": "/bbg-development/"
           },
           {
-            "title": "Keystatic CMS Standardization",
-            "summary": "Structured block-based content management that lives directly inside your Git repository without DB overhead.",
-            "tag": "Content Ops",
-            "deliverables": "Custom Keystatic schema, visual block builder, GitHub sync"
+            "title": "Construction",
+            "summary": "A construction crew that has stayed with us for years, trained over 12 years to the standard our mostly foreign clients expect.",
+            "image": {
+              "src": "/images/bbg/CORR_DSC00860-HDR-edit-1024x683.jpg",
+              "alt": "Villa at The Icons at Babakan in Canggu"
+            },
+            "link": "/bbg-construction/"
           },
           {
-            "title": "Gemini AI Copilot Automation",
-            "summary": "AI workflows that allow your marketing team to prompt layout adjustments, new pages, and content updates safely.",
-            "tag": "AI Workflows",
-            "deliverables": "Google Gemini 2.5 SDK, CLI assistant, prompt API endpoint"
+            "title": "Architectural",
+            "summary": "Exterior and interior design, floor plans, technical drawings and structural calculations by our own architects and civil engineers, plus topographical surveys.",
+            "image": {
+              "src": "/images/bbg/Slider_03-1024x683.webp",
+              "alt": "Living area of a BBG villa"
+            },
+            "link": "/bbg-architectural/"
+          },
+          {
+            "title": "Sourcing",
+            "summary": "Help finding the right plot: which area to invest in, what the right price is, and whether the land's legal status checks out.",
+            "image": {
+              "src": "/images/bbg/back-dua-bulan-1024x735.jpg",
+              "alt": "Bingin Sentosa I, built on a 2,242 m² plot in Uluwatu"
+            },
+            "link": "/bbg-sourcing/"
+          },
+          {
+            "title": "Selling",
+            "summary": "When your villa is finished, we help you sell it. Looking to buy a completed villa? Ask us what is available.",
+            "image": {
+              "src": "/images/bbg/Slide_05-1024x683.webp",
+              "alt": "Exterior of a completed BBG villa"
+            },
+            "link": "/bbg-selling/"
           }
         ]
       }
     },
     {
-      "discriminant": "caseStudies",
+      "discriminant": "projects",
       "value": {
-        "tagline": "Proven Delivery",
-        "heading": "Selected client outcomes",
-        "subtitle": "Tangible business results delivered through standardized web architecture.",
+        "heading": "Recent",
+        "accent": "projects",
+        "intro": "Whether you are looking for a new home or a property to invest in, the projects of Bali Builders Group suit both.",
+        "ctaText": "See all projects",
+        "ctaLink": "/projects/",
         "items": [
           {
-            "client": "Veloce Fleet Logistics",
-            "title": "Global fleet telemetry portal and client tracking interface",
-            "category": "Web Application",
-            "outcome": "Reduced dispatch latency by 44% with zero downtime across 12 countries",
-            "link": "#"
+            "name": "Bingin Sentosa III",
+            "location": "Bingin, Uluwatu",
+            "status": "",
+            "summary": "Minutes from restaurants, bars, beach clubs and local shops, in an area known for ocean views, white sand beaches and world-class surf.",
+            "facts": "",
+            "image": {
+              "src": "/images/bbg/Outyard-Villa-Chava-1024x683.jpg",
+              "alt": "Outdoor courtyard of a villa at Bingin Sentosa III"
+            },
+            "link": "/bingin-sentosa-iii/"
           },
           {
-            "client": "Nordic FinTech Group",
-            "title": "Institutional compliance portal and multi-region marketing hub",
-            "category": "Financial Infrastructure",
-            "outcome": "Migrated from monolithic WordPress to Astro, cutting page weight by 82%",
-            "link": "#"
+            "name": "Bingin Sentosa II",
+            "location": "Bingin, Uluwatu",
+            "status": "",
+            "summary": "Close to restaurants, bars, beach clubs and local amenities in one of Bali's most popular areas.",
+            "facts": "",
+            "image": {
+              "src": "/images/bbg/CORR_DSC03366-HDR-edit-1-1024x683.jpg",
+              "alt": "Villa at Bingin Sentosa II"
+            },
+            "link": "/bingin-sentosa-ii/"
           },
           {
-            "client": "Kroma Private Equity",
-            "title": "Portfolio performance analytics and real-time reporting dashboard",
-            "category": "Design System",
-            "outcome": "Adopted by 12 portfolio companies in under 90 days with uniform brand parity",
-            "link": "#"
+            "name": "Bingin Sentosa I",
+            "location": "Bingin, Uluwatu",
+            "status": "",
+            "summary": "Close to restaurants, bars, beach clubs and local amenities, in an area popular with surfers.",
+            "facts": "Land 2,242 m²",
+            "image": {
+              "src": "/images/bbg/back-dua-bulan-1024x735.jpg",
+              "alt": "Rear view of the villas at Bingin Sentosa I"
+            },
+            "link": "/bingin-sentosa-i/"
           },
           {
-            "client": "Aether Health Systems",
-            "title": "Secure patient portal and provider communication engine",
-            "category": "Healthcare IT",
-            "outcome": "Accelerated load times by 65% while maintaining strict HIPAA compliance protocols",
-            "link": "#"
+            "name": "The Icons at Babakan",
+            "location": "Babakan, Canggu",
+            "status": "",
+            "summary": "On Babakan Street, with international schools, kids clubs and beach clubs within a 5 to 10 minute drive.",
+            "facts": "Land 950 m²",
+            "image": {
+              "src": "/images/bbg/CORR_DSC00860-HDR-edit-1024x683.jpg",
+              "alt": "Villa at The Icons at Babakan"
+            },
+            "link": "/the-icons-at-babakan/"
+          },
+          {
+            "name": "Villa Sentosa Seminyak",
+            "location": "Seminyak",
+            "status": "Designed and built by BBG",
+            "summary": "Two floors with an upstairs lounge overlooking the paddy fields, and a garden with a swimming pool.",
+            "facts": "Land 275 m² · Building 280 m² · 4 bedrooms",
+            "image": {
+              "src": "/images/bbg/19-edited-1024x569.webp",
+              "alt": "Villa Sentosa Seminyak"
+            },
+            "link": "/villa-sentosa-seminyak/"
+          },
+          {
+            "name": "Villa Lovina",
+            "location": "Beachfront, Bali",
+            "status": "Designed and built by BBG",
+            "summary": "A tropical beachfront villa: one main villa, two separate guest villas, and a 100 m² swimming pool.",
+            "facts": "Land 1,150 m² · Building 300 m² · 4 bedrooms",
+            "image": {
+              "src": "/images/bbg/WhatsApp-Image-2023-07-13-at-09.55.38-1024x768.jpeg",
+              "alt": "Villa Lovina beachfront villa and pool"
+            },
+            "link": "/villa-lovina/"
           }
         ]
       }
     },
     {
-      "discriminant": "testimonials",
+      "discriminant": "facts",
       "value": {
-        "tagline": "Client Trust",
-        "heading": "What engineering and product leaders say",
+        "heading": "Two decades of building in",
+        "accent": "Indonesia",
+        "intro": "Doing business on the island, finding the right location and following a build from abroad is hard. Experience is what makes it simpler.",
         "items": [
           {
-            "quote": "Standard Agency delivered our entire marketing platform and Keystatic CMS in two sprints. Our content editors publish daily without touching Git or contacting an engineer.",
-            "author": "Elena Rostova",
-            "role": "VP of Product",
-            "company": "Veloce Logistics"
+            "value": "20+",
+            "label": "Years in Indonesian property",
+            "detail": "Developing, designing and purchasing property across Indonesia."
           },
           {
-            "quote": "The cleanest TypeScript and Astro codebase we have seen from an external partner. The Gemini prompt tools made post-launch copy and layout iteration almost instantaneous.",
-            "author": "Marcus Lindqvist",
-            "role": "Chief Technology Officer",
-            "company": "Nordic FinTech"
+            "value": "30+",
+            "label": "Years of combined experience",
+            "detail": "Across our team, in the Indonesian real estate market."
+          },
+          {
+            "value": "12",
+            "label": "Years training one crew",
+            "detail": "The same construction team, trained to the standard foreign clients expect."
+          },
+          {
+            "value": "5",
+            "label": "Services under one roof",
+            "detail": "Development, construction, architecture, sourcing and selling."
           }
         ]
       }
     },
     {
-      "discriminant": "pricing",
+      "discriminant": "contact",
       "value": {
-        "tagline": "Predictable Engagements",
-        "heading": "Transparent scopes with zero surprise hourly fees",
-        "subtitle": "Choose between focused two-week sprints, full-scale platform engineering, or inline micro-scopes.",
-        "items": [
-          {
-            "name": "Sprint Framework",
-            "price": "$6,500",
-            "period": "/ two-week sprint",
-            "description": "Fast-track marketing site launch, landing page system, and Keystatic CMS setup.",
-            "isPopular": false,
-            "featuresList": "Full Astro 7 architecture\nCustom Keystatic block builder\nGemini copilot integration\nCore Web Vitals guarantee\n2-week turnaround",
-            "ctaLabel": "Book a Sprint",
-            "ctaLink": "#contact"
-          },
-          {
-            "name": "Full Platform Build",
-            "price": "$18,000",
-            "period": "/ fixed engagement",
-            "description": "Comprehensive digital platform with bespoke UI design system, content modeling, and AI workflows.",
-            "isPopular": true,
-            "featuresList": "Dedicated lead engineer & designer\nComplete bespoke UI & layout system\nAdvanced Keystatic workflows\nCustom Gemini AI prompt workflows\n30-day post-launch warranty",
-            "ctaLabel": "Start Platform Engagement",
-            "ctaLink": "#contact"
-          },
-          {
-            "name": "Enterprise Retainer",
-            "price": "$12,000",
-            "period": "/ month",
-            "description": "Ongoing dedicated engineering team for continuous architecture iteration, security, and scaling.",
-            "isPopular": false,
-            "featuresList": "Dedicated engineering squad\nPriority 4-hour SLA response\nContinuous performance audits\nAdvanced multi-region edge deployment\nCustom AI copilot training",
-            "ctaLabel": "Secure Retainer",
-            "ctaLink": "#contact"
-          }
+        "heading": "Tell us where you want to",
+        "accent": "build",
+        "body": "Message us on WhatsApp or email marketing@balibuildersgroup.com. Our office is on Jl. Raya Babakan in Canggu.",
+        "primaryCtaText": "WhatsApp us",
+        "primaryCtaLink": "https://wa.me/6282133530606",
+        "secondaryCtaText": "Email us",
+        "secondaryCtaLink": "mailto:marketing@balibuildersgroup.com",
+        "photos": [
+          "/images/bbg/Slider_02-768x512.webp",
+          "/images/bbg/CORR_DSC03366-HDR-edit-1-768x512.jpg",
+          "/images/bbg/bali-builders-group-villa-768x512.webp",
+          "/images/bbg/CORR_DSC00860-HDR-edit-768x512.jpg",
+          "/images/bbg/Slider_01-768x512.webp",
+          "/images/bbg/19-edited-768x427.webp",
+          "/images/bbg/Slide_05-768x512.webp",
+          "/images/bbg/WhatsApp-Image-2023-07-13-at-09.55.38-768x576.jpeg"
         ]
-      }
-    },
-    {
-      "discriminant": "ctaBanner",
-      "value": {
-        "heading": "Wawan ganteng punya mazada 2",
-        "subtitle": "Get in touch with our engineering team for an architecture walkthrough, or launch the Keystatic Admin to start editing content right now.",
-        "primaryCtaText": "Schedule Technical Review",
-        "primaryCtaLink": "#contact",
-        "secondaryCtaText": "Explore Keystatic Admin",
-        "secondaryCtaLink": "/keystatic",
-        "position": "dark-panel"
       }
     }
   ]

@@ -1,55 +1,76 @@
 ---
 /**
- * Atom: a call-to-action link styled as a button.
+ * Atom: a call-to-action link styled as a pill button.
  *
  * Variants:
- *  - primary        dark fill, for light backgrounds (the default)
- *  - secondary      outlined, for light backgrounds
+ *  - primary        ink fill, for light backgrounds (the default)
+ *  - secondary      white fill with a hairline, for light backgrounds
  *  - inverse        white fill, for dark backgrounds
- *  - inverse-muted  dark outlined, for dark backgrounds
- *  - brand          brand fill, for featured or highlighted cards
+ *  - inverse-muted  translucent, for dark backgrounds
+ *  - brand          BBG navy fill
+ *  - glass          frosted white, for use over photos
  *  - link           text link with an underline, no box
+ *
+ * `arrow` appends a decorative → that nudges right on hover.
  */
 import type { HTMLAttributes } from 'astro/types';
 import { cn, cva, type VariantProps } from '../../lib/cn';
 
 // Exported so it sits next to buttonVariants: Astro hoists exports out of the frontmatter.
-export const boxed: ('primary' | 'secondary' | 'inverse' | 'inverse-muted' | 'brand')[] = ['primary', 'secondary', 'inverse', 'inverse-muted', 'brand'];
+export const boxed: ('primary' | 'secondary' | 'inverse' | 'inverse-muted' | 'brand' | 'glass')[] = [
+  'primary',
+  'secondary',
+  'inverse',
+  'inverse-muted',
+  'brand',
+  'glass',
+];
 
-export const buttonVariants = cva('items-center justify-center transition-colors', {
-  variants: {
-    variant: {
-      primary: 'text-white bg-neutral-900 hover:bg-neutral-800 shadow-xs',
-      secondary: 'text-neutral-700 hover:text-neutral-900 bg-white hover:bg-neutral-50 border border-neutral-300',
-      inverse: 'text-neutral-900 bg-white hover:bg-neutral-100',
-      'inverse-muted': 'text-neutral-300 hover:text-white bg-neutral-800 hover:bg-neutral-700 border border-neutral-700',
-      brand: 'text-white bg-brand-600 hover:bg-brand-500 shadow-xs',
-      link: 'text-sm font-bold text-neutral-900 underline underline-offset-4 hover:text-brand-600',
+export const buttonVariants = cva(
+  'group/button items-center justify-center gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2',
+  {
+    variants: {
+      variant: {
+        primary: 'text-white bg-neutral-900 hover:bg-brand-700',
+        secondary: 'text-neutral-900 bg-white hover:bg-neutral-50 border border-neutral-200',
+        inverse: 'text-neutral-900 bg-white hover:bg-accent-100',
+        'inverse-muted': 'text-white bg-white/10 hover:bg-white/20 border border-white/15',
+        brand: 'text-white bg-brand-700 hover:bg-brand-800',
+        glass: 'text-neutral-900 bg-white/75 hover:bg-white backdrop-blur-md border border-white/60',
+        link: 'text-sm font-semibold text-neutral-900 underline underline-offset-4 hover:text-brand-700',
+      },
+      size: { sm: '', md: '', lg: '' },
+      block: {
+        true: 'flex w-full text-center',
+        false: 'inline-flex',
+      },
     },
-    size: { sm: '', md: '' },
-    block: {
-      true: 'flex w-full text-center',
-      false: 'inline-flex',
-    },
-  },
-  // Size only applies to boxed buttons; a link keeps the surrounding text rhythm.
-  compoundVariants: [
-    { variant: boxed, class: 'font-semibold rounded-lg' },
-    { variant: boxed, size: 'sm', class: 'px-4 py-2 text-xs sm:text-sm' },
-    { variant: boxed, size: 'md', class: 'px-6 py-3.5 text-sm' },
-  ],
-  defaultVariants: { variant: 'primary', size: 'md', block: false },
-});
+    // Size only applies to boxed buttons; a link keeps the surrounding text rhythm.
+    compoundVariants: [
+      { variant: boxed, class: 'font-semibold rounded-full tracking-[-0.01em]' },
+      { variant: boxed, size: 'sm', class: 'h-9 px-4 text-sm' },
+      { variant: boxed, size: 'md', class: 'h-11 px-5 text-[0.9375rem]' },
+      { variant: boxed, size: 'lg', class: 'h-14 px-7 text-base' },
+    ],
+    defaultVariants: { variant: 'primary', size: 'md', block: false },
+  }
+);
 
 export type ButtonVariant = NonNullable<VariantProps<typeof buttonVariants>['variant']>;
 
 interface Props extends Omit<HTMLAttributes<'a'>, 'href'>, VariantProps<typeof buttonVariants> {
   href: string;
+  arrow?: boolean;
 }
 
-const { href, variant, size, block, class: className, ...rest } = Astro.props;
+const { href, variant, size, block, arrow = false, class: className, ...rest } = Astro.props;
 ---
 
 <a href={href} class={cn(buttonVariants({ variant, size, block }), className)} {...rest}>
   <slot />
+  {arrow && (
+    <span aria-hidden="true" class="transition-transform duration-300 group-hover/button:translate-x-0.5">
+      &rarr;
+    </span>
+  )}
 </a>

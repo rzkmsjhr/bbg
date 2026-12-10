@@ -1,28 +1,46 @@
 ---
-/** Molecule: the logo mark plus the site name. Used in Header (md) and Footer (sm, inverse). */
+/**
+ * Molecule: the site logo, linked home. Uses the logo image from Site Settings
+ * (`logo` on light, `logoInverse` on dark) and falls back to the monogram plus name.
+ */
 import LogoMark from '../atoms/LogoMark.astro';
-import { cva } from '../../lib/cn';
+import { cn, cva } from '../../lib/cn';
 
 const nameVariants = cva('tracking-tight', {
   variants: {
-    size: { sm: 'font-bold text-base', md: 'font-extrabold text-lg' },
+    size: { sm: 'font-semibold text-base', md: 'font-semibold text-lg' },
     tone: { default: 'text-neutral-900', inverse: 'text-white' },
   },
   defaultVariants: { size: 'md', tone: 'default' },
 });
 
+const logoVariants = cva('w-auto', {
+  variants: {
+    size: { sm: 'h-8', md: 'h-9 sm:h-10' },
+  },
+  defaultVariants: { size: 'md' },
+});
+
 interface Props {
   name: string;
+  logo?: string | null;
   href?: string;
   size?: 'sm' | 'md';
   tone?: 'default' | 'inverse';
+  class?: string;
 }
 
-const { name, href, size = 'md', tone = 'default' } = Astro.props;
+const { name, logo, href, size = 'md', tone = 'default', class: className } = Astro.props;
 const Tag = href ? 'a' : 'div';
 ---
 
-<Tag href={href} class="flex items-center gap-2.5">
-  <LogoMark letter={name.charAt(0).toUpperCase()} size={size} tone={tone} />
-  <span class={nameVariants({ size, tone })}>{name}</span>
+<Tag href={href} class={cn('flex items-center gap-2.5 rounded-md', className)} aria-label={href ? `${name}, home` : undefined}>
+  {logo ? (
+    <img src={logo} alt={href ? '' : name} class={logoVariants({ size })} width="122" height="40" decoding="async" />
+  ) : (
+    <>
+      <LogoMark letter={name.charAt(0).toUpperCase()} size={size} tone={tone} />
+      <span class={nameVariants({ size, tone })}>{name}</span>
+    </>
+  )}
 </Tag>

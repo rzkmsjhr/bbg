@@ -63,29 +63,27 @@ Open `http://localhost:4321/keystatic` in your browser:
 
 Every page is composed of blocks in `sections: [...]`. Gemini knows this schema and can manipulate any of these:
 
-| Section | Identifier | Available Layout Options | Notable Fields |
+| Section | Identifier | What it is | Notable Fields |
 |---|---|---|---|
-| **Hero** | `hero` | `split-right`, `split-left`, `centered`, `minimal` | `kicker`, `title`, `highlightWord`, `subtitle`, `badgeText`, `primaryCtaText`, `secondaryCtaText`, `featuredMetricNumber` |
-| **Services** | `services` | `grid-3`, `grid-2`, `stacked` | `tagline`, `heading`, `description`, `items: [{ title, summary, tag, deliverables }]` |
-| **Features** | `features` | `2`, `3`, or `4` columns | `tagline`, `heading`, `description`, `items: [{ title, description, badge }]` |
-| **Stats / Proof** | `stats` | `dark`, `bordered`, `clean` | `heading`, `subtitle`, `items: [{ value, label, detail }]` |
-| **Case Studies** | `caseStudies` | 3-column project cards | `tagline`, `heading`, `items: [{ client, title, category, outcome, link }]` |
-| **Testimonials** | `testimonials` | 2-column quotes | `tagline`, `heading`, `items: [{ quote, author, role, company }]` |
-| **Pricing** | `pricing` | 2-column or multi-tier plans | `items: [{ name, price, period, description, isPopular, featuresList, ctaLabel }]` |
-| **CTA Banner** | `ctaBanner` | `dark-panel`, `centered`, `split` | `heading`, `subtitle`, `primaryCtaText`, `secondaryCtaText`, `position` |
-| **Rich Text** | `richText` | `prose`, `wide`, `full` | `title`, `body` (plain text or markdown) |
+| **Hero** | `hero` | Split headline, background photo, floating photos | `kicker`, `titleStart`, `titleEnd`, `accent`, `intro`, `detail`, `note`, CTAs, `background`, `photos[]` |
+| **Showcase** | `showcase` | Photo stack dealt into tiles | `heading`, `accent`, `body`, `detail`, `ctaText`, `ctaLink`, `photos[]` |
+| **Services** | `services` | Oversized index list | `heading`, `accent`, `intro`, `items: [{ title, summary, image, link }]` |
+| **Projects** | `projects` | Horizontal scroll gallery | `heading`, `accent`, `intro`, CTA, `items: [{ name, location, status, summary, facts, image, link }]` |
+| **Facts** | `facts` | Numbers on the navy panel | `heading`, `accent`, `intro`, `items: [{ value, label, detail }]` |
+| **Contact** | `contact` | Closing call to action over a rising photo wall | `heading`, `accent`, `body`, CTAs, `photos[]` |
+
+The full schema the model sees is in `src/lib/ai/prompt.ts`.
 
 ---
 
 ## 4. Example Prompts You Can Copy & Paste
 
 ### Changing Layouts & Visual Hierarchy
-- *"Switch hero to split-left with an editorial feel, change the stats layout to dark contrast, and make the services 2-column cards."*
-- *"Change the CTA banner position to 'split' and make the hero centered with an emerald badge."*
+- *"Change the hero accent word to 'home' and shorten the intro to one sentence."*
+- *"Move Villa Sentosa Seminyak to the front of the projects section."*
 
 ### Reordering Section Positions
-- *"Reorder the page sections so the order is: hero -> caseStudies -> stats -> services -> testimonials -> pricing -> ctaBanner."*
-- *"Place a richText section right after the hero explaining our engineering philosophy, followed by features."*
+- *"Reorder the page sections so the order is: hero -> projects -> showcase -> services -> facts -> contact."*
 
 ### Repurposing Content for New Agency Clients
 - *"Rewrite this landing page for a mobile app development agency called 'Kite Studio'. Focus on iOS/Android native performance, 60fps animations, and Fortune 500 delivery."*

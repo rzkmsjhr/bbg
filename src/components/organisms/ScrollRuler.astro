@@ -1,0 +1,18 @@
+---
+/**
+ * Organism: the tick ruler on the right edge. Its marker follows the scroll position
+ * with a CSS scroll-driven animation (global.css, [data-ruler-marker]); browsers
+ * without scroll timelines show the ticks only. Decorative.
+ */
+---
+
+<div aria-hidden="true" class="pointer-events-none fixed inset-y-0 right-0 z-30 hidden w-4 md:block">
+  <div
+    class="absolute inset-y-0 right-0 w-2 bg-[repeating-linear-gradient(to_bottom,var(--color-neutral-300)_0_1px,transparent_1px_9px)]"
+  ></div>
+  <div class="absolute inset-x-0 top-0 h-20" data-ruler-marker>
+    <div
+      class="h-full w-full bg-[repeating-linear-gradient(to_bottom,var(--color-neutral-900)_0_1px,transparent_1px_9px)]"
+    ></div>
+  </div>
+</div>

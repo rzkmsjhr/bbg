@@ -5,8 +5,8 @@ The components follow atomic design. The rules (levels, import direction, invent
 | Folder | Level | Imports from |
 |---|---|---|
 | `atoms/` | Primitives (Button, Heading, Text, Badge, Section…) | atoms |
-| `molecules/` | Small compositions (Card, SectionHeader, CtaGroup…) | atoms |
-| `organisms/` | Site chrome (Header, Footer, AiAssistantBar) | atoms, molecules, `src/lib` |
+| `molecules/` | Small compositions (Brand, Card, Lightbox, SectionHeader…) | atoms |
+| `organisms/` | Site chrome (Header, Footer, ScrollRuler, ContactDock, AiAssistantBar) | atoms, molecules, `src/lib` |
 | `sections/` | Keystatic page blocks | atoms, molecules |
 
 `SectionRenderer.astro` maps Keystatic block discriminants to `sections/`. Run `npm run make:section <name>` to add a section.

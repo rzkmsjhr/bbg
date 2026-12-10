@@ -1,0 +1,155 @@
+---
+/**
+ * Section: contact. The closing call to action: a big centered heading over a wall
+ * of villa photos laid like vertical bricks. Portrait cards stack in columns, every
+ * other column is dropped by half a card so the joints stagger, and the whole wall
+ * rises slowly and endlessly (CSS, global.css [data-wall-track]).
+ *
+ * The copy sits on a rectangular glass panel (Card variant="glass") that frosts the
+ * wall moving behind it.
+ *
+ * With motion allowed, a card now and then flips over to a different photo. With
+ * reduced motion the wall stands still. Phones show 3 columns, tablets 4, desktops 6.
+ */
+import Heading from '../atoms/Heading.astro';
+import Text from '../atoms/Text.astro';
+import Accent from '../atoms/Accent.astro';
+import Button from '../atoms/Button.astro';
+import Card from '../molecules/Card.astro';
+
+interface Props {
+  heading: string;
+  accent?: string;
+  body?: string;
+  primaryCtaText?: string;
+  primaryCtaLink?: string;
+  secondaryCtaText?: string;
+  secondaryCtaLink?: string;
+  photos?: readonly string[];
+}
+
+const { heading, accent, body, primaryCtaText, primaryCtaLink, secondaryCtaText, secondaryCtaLink, photos = [] } =
+  Astro.props;
+
+const COLUMNS = 6;
+// Cards per loop: enough to stay taller than the section on every screen size.
+const PER_COLUMN = 8;
+const n = photos.length;
+// Each column starts at a different photo so neighbours never match.
+const columns = n
+  ? Array.from({ length: COLUMNS }, (_, c) => Array.from({ length: PER_COLUMN }, (_, k) => photos[(c * 3 + k) % n]))
+  : [];
+// Smaller screens drop the last columns (3 on phones, 4 on tablets); the grid spreads the
+// rest over the full width, and the drop-every-other-column pattern stays intact.
+const hideBelow = (c: number) => (c >= 4 ? 'max-lg:hidden' : c === 3 ? 'max-sm:hidden' : '');
+const external = (href?: string) => !!href && /^https?:/.test(href);
+---
+
+<section id="contact" class="relative grid min-h-[110svh] place-items-center overflow-clip py-40 sm:py-56" data-contact>
+  {columns.length > 0 && (
+    <div aria-hidden="true" class="pointer-events-none absolute inset-0" data-wall data-photos={JSON.stringify(photos)}>
+      <div
+        class="absolute inset-0 grid grid-cols-3 gap-4 px-4 sm:grid-cols-4 lg:grid-cols-6 [mask-image:linear-gradient(to_bottom,transparent,black_14%,black_86%,transparent)]"
+      >
+        {columns.map((cards, c) => (
+          <div class:list={['min-w-0', c % 2 === 1 && '-mt-[calc(75%+0.5rem)]', hideBelow(c)]}>
+            {/* Two identical copies; the track rises by exactly one copy, then repeats. */}
+            <div class="flex flex-col" data-wall-track>
+              {[0, 1].map(() => (
+                <div class="flex flex-col gap-4 pb-4">
+                  {cards.map((src, k) => (
+                    <div class="aspect-[2/3] [perspective:900px]">
+                      <img
+                        src={src}
+                        alt=""
+                        width="512"
+                        height="768"
+                        loading="lazy"
+                        decoding="async"
+                        data-wall-card={`${c}-${k}`}
+                        class="size-full rounded-2xl object-cover shadow-lg"
+                      />
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  )}
+
+  <Card variant="glass" radius="4xl" padding="xl" class="mx-4 max-w-4xl text-center sm:mx-8">
+    <Heading size="display" data-split>
+      {heading} <Accent word={accent} />
+    </Heading>
+    {body && (
+      <Text size="blurb" tone="strong" class="mx-auto mt-8 max-w-md" data-reveal>
+        {body}
+      </Text>
+    )}
+    {(primaryCtaText || secondaryCtaText) && (
+      <div class="mt-10 flex flex-wrap justify-center gap-2" data-reveal data-reveal-delay="0.1">
+        {primaryCtaText && primaryCtaLink && (
+          <Button href={primaryCtaLink} size="lg" arrow {...(external(primaryCtaLink) ? { target: '_blank', rel: 'noopener' } : {})}>
+            {primaryCtaText}
+          </Button>
+        )}
+        {secondaryCtaText && secondaryCtaLink && (
+          <Button href={secondaryCtaLink} size="lg" variant="secondary">
+            {secondaryCtaText}
+          </Button>
+        )}
+      </div>
+    )}
+  </Card>
+</section>
+
+<script>
+  import { gsap, motionAllowed, ScrollTrigger } from '../../lib/motion';
+
+  const wall = document.querySelector<HTMLElement>('[data-contact] [data-wall]');
+
+  if (wall && motionAllowed()) {
+    const photos: string[] = JSON.parse(wall.dataset.photos ?? '[]');
+    // Both copies of a card share a slot id, so a flip changes the pair and the loop never jumps.
+    const slots = new Map<string, HTMLImageElement[]>();
+    for (const img of wall.querySelectorAll<HTMLImageElement>('[data-wall-card]')) {
+      const id = img.dataset.wallCard!;
+      slots.set(id, [...(slots.get(id) ?? []), img]);
+    }
+    const ids = [...slots.keys()];
+    let running = false;
+    let next: gsap.core.Tween | null = null;
+
+    // Turn a card edge-on, swap its photo, and turn it back.
+    const flip = () => {
+      const visible = ids.filter((id) => slots.get(id)![0].offsetParent !== null);
+      const id = visible[Math.floor(Math.random() * visible.length)];
+      const pair = slots.get(id);
+      if (pair && photos.length > 1) {
+        const current = pair[0].getAttribute('src');
+        const choices = photos.filter((src) => src !== current);
+        const src = choices[Math.floor(Math.random() * choices.length)];
+        gsap
+          .timeline()
+          .to(pair, { rotationY: 90, duration: 0.5, ease: 'power2.in' })
+          .add(() => pair.forEach((img) => (img.src = src)))
+          .fromTo(pair, { rotationY: -90 }, { rotationY: 0, duration: 0.7, ease: 'power3.out' });
+      }
+      if (running) next = gsap.delayedCall(0.9 + Math.random() * 0.8, flip);
+    };
+
+    ScrollTrigger.create({
+      trigger: wall,
+      start: 'top bottom',
+      end: 'bottom top',
+      onToggle: (self) => {
+        running = self.isActive;
+        next?.kill();
+        if (running) next = gsap.delayedCall(0.6, flip);
+      },
+    });
+  }
+</script>

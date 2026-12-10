@@ -1,10 +1,14 @@
 ---
+/**
+ * Organism: the floating pill header. Logo left, main links in the middle (desktop),
+ * call to action and menu button right. The menu is a native popover, so it opens
+ * and closes (Esc, click outside) without any script.
+ */
 import { getNavigation, getSiteSettings } from '../../lib/keystatic';
 import { isAiCopilotEnabled } from '../../lib/ai/env';
 import { cmsEntryPath, cmsMode } from '../../lib/security/cms';
 import Button from '../atoms/Button.astro';
 import StatusDot from '../atoms/StatusDot.astro';
-import Container from '../atoms/Container.astro';
 import Brand from '../molecules/Brand.astro';
 
 const navigation = await getNavigation();
@@ -13,54 +17,132 @@ const siteSettings = await getSiteSettings();
 const showCmsBadge = isAiCopilotEnabled() && cmsMode() !== 'disabled';
 const cmsHref = cmsEntryPath();
 
-const agencyName = siteSettings?.agencyName || 'Standard Agency';
-const navLinks = navigation?.links || [
-  { label: 'Services', href: '/#services' },
-  { label: 'Work', href: '/#work' },
-  { label: 'Pricing', href: '/#pricing' },
-  { label: 'Contact', href: '/#contact' },
-];
+const siteName = siteSettings?.agencyName || 'Bali Builders Group';
+const navLinks = navigation?.links ?? [];
+const services = navigation?.services ?? [];
+const ctaButton = navigation?.ctaButton?.label ? navigation.ctaButton : { label: 'Contact us', href: '/#contact' };
+const email = siteSettings?.contactEmail;
+const phone = siteSettings?.contactPhone;
 
-const ctaButton = navigation?.ctaButton || {
-  label: 'Start Project',
-  href: '/#contact',
-};
+const menuLink =
+  'block py-1 text-4xl sm:text-5xl font-medium tracking-[-0.04em] text-neutral-900 transition-colors hover:text-accent-600';
+const smallLink = 'text-base font-semibold text-neutral-600 transition-colors hover:text-neutral-900';
 ---
 
-<header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-neutral-200/80">
-  <Container>
-    <div class="flex items-center justify-between h-16 sm:h-20">
-      <div class="flex items-center gap-8">
-        <Brand name={agencyName} href="/" />
+<header class="fixed inset-x-0 top-0 z-40 px-3 pt-3 sm:px-5 sm:pt-4">
+  <div
+    class="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-4 rounded-full border border-white/80 bg-white/70 pl-4 pr-2 shadow-xs backdrop-blur-xl sm:h-16 sm:pl-6"
+  >
+    <Brand name={siteName} logo={siteSettings?.logo} href="/" />
 
-        <nav aria-label="Main" class="hidden md:flex items-center gap-6">
-          {navLinks.map((link) => (
-            <a
-              href={link.href}
-              class="text-sm font-medium text-neutral-600 hover:text-neutral-900 transition-colors"
-            >
-              {link.label}
-            </a>
-          ))}
-        </nav>
-      </div>
+    <nav aria-label="Main" class="hidden items-center gap-1 lg:flex">
+      {navLinks.map((link) => (
+        <a
+          href={link.href}
+          class="rounded-full px-3.5 py-2 text-[0.9375rem] font-semibold text-neutral-600 transition-colors hover:bg-neutral-900/5 hover:text-neutral-900"
+        >
+          {link.label}
+        </a>
+      ))}
+    </nav>
 
-      <div class="flex items-center gap-3">
-        {showCmsBadge && (
-          <a
-            href={cmsHref}
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-mono font-semibold bg-neutral-100 text-neutral-700 hover:bg-neutral-200 border border-neutral-300 transition-colors"
-            title="Open Keystatic Visual CMS"
-          >
-            <StatusDot size="sm" />
-            Keystatic CMS
-          </a>
-        )}
+    <div class="flex items-center gap-2">
+      {showCmsBadge && (
+        <a
+          href={cmsHref}
+          class="hidden items-center gap-1.5 rounded-full border border-neutral-200 bg-white px-3 py-1.5 text-xs font-semibold text-neutral-700 transition-colors hover:bg-neutral-50 md:inline-flex"
+          title="Open Keystatic Visual CMS"
+        >
+          <StatusDot size="sm" />
+          CMS
+        </a>
+      )}
 
-        <Button href={ctaButton.href} size="sm" class="hidden sm:inline-flex">
-          {ctaButton.label}
-        </Button>
-      </div>
+      <Button href={ctaButton.href} size="sm" arrow class="hidden sm:inline-flex sm:h-11 sm:px-5">
+        {ctaButton.label}
+      </Button>
+
+      <button
+        type="button"
+        popovertarget="site-menu"
+        aria-label="Open menu"
+        class="grid size-10 place-items-center rounded-full border border-neutral-200 bg-white text-neutral-900 transition-colors hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 sm:size-11"
+      >
+        <svg aria-hidden="true" width="16" height="10" viewBox="0 0 16 10" fill="none">
+          <path d="M0 1h16M0 9h16" stroke="currentColor" stroke-width="1.6"></path>
+        </svg>
+      </button>
     </div>
-  </Container>
+  </div>
+
+  <div
+    id="site-menu"
+    popover
+    class="fixed inset-y-3 right-3 left-auto m-0 h-auto max-h-none w-[min(30rem,calc(100vw-1.5rem))] overflow-y-auto rounded-[2rem] border border-white bg-white/95 p-8 text-neutral-900 shadow-2xl backdrop-blur-xl backdrop:bg-neutral-950/30 backdrop:backdrop-blur-[2px] sm:inset-y-4 sm:right-4 sm:p-10"
+    data-lenis-prevent
+  >
+    <div class="flex items-center justify-between">
+      <p class="text-sm font-semibold text-neutral-500">Menu</p>
+      <button
+        type="button"
+        popovertarget="site-menu"
+        popovertargetaction="hide"
+        aria-label="Close menu"
+        class="grid size-11 place-items-center rounded-full bg-neutral-100 text-neutral-900 transition-colors hover:bg-neutral-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
+      >
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none">
+          <path d="M1 1l12 12M13 1L1 13" stroke="currentColor" stroke-width="1.6"></path>
+        </svg>
+      </button>
+    </div>
+
+    <nav aria-label="Menu" class="mt-10">
+      <ul>
+        {navLinks.map((link) => (
+          <li>
+            <a href={link.href} class={menuLink}>{link.label}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    {services.length > 0 && (
+      <div class="mt-10 border-t border-neutral-200 pt-6">
+        <p class="mb-3 text-sm font-semibold text-neutral-500">Services</p>
+        <ul class="grid grid-cols-2 gap-x-6 gap-y-2">
+          {services.map((link) => (
+            <li>
+              <a href={link.href} class={smallLink}>{link.label}</a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )}
+
+    {(email || phone) && (
+      <div class="mt-10 border-t border-neutral-200 pt-6">
+        <p class="mb-3 text-sm font-semibold text-neutral-500">Talk to us</p>
+        <ul class="space-y-2">
+          {phone && (
+            <li>
+              <a href={`tel:${phone.replace(/[^\d+]/g, '')}`} class={smallLink}>{phone}</a>
+            </li>
+          )}
+          {email && (
+            <li>
+              <a href={`mailto:${email}`} class={smallLink}>{email}</a>
+            </li>
+          )}
+        </ul>
+      </div>
+    )}
+  </div>
 </header>
+
+<script>
+  // Close the menu when one of its links is followed (same-page anchors don't navigate away).
+  const menu = document.getElementById('site-menu');
+  menu?.addEventListener('click', (event) => {
+    if ((event.target as HTMLElement).closest('a')) menu.hidePopover();
+  });
+</script>

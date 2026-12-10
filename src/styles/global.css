@@ -14,31 +14,50 @@
   --color-white: #fff;
   --color-black: #000;
 
-  /* Neutral: text, surfaces, borders (default: Tailwind slate) */
-  --color-neutral-50: oklch(98.4% 0.003 247.858);
-  --color-neutral-100: oklch(96.8% 0.007 247.896);
-  --color-neutral-200: oklch(92.9% 0.013 255.508);
-  --color-neutral-300: oklch(86.9% 0.022 252.894);
-  --color-neutral-400: oklch(70.4% 0.04 256.788);
-  --color-neutral-500: oklch(55.4% 0.046 257.417);
-  --color-neutral-600: oklch(44.6% 0.043 257.281);
-  --color-neutral-700: oklch(37.2% 0.044 257.287);
-  --color-neutral-800: oklch(27.9% 0.041 260.031);
-  --color-neutral-900: oklch(20.8% 0.042 265.755);
-  --color-neutral-950: oklch(12.9% 0.042 264.695);
+  /*
+   * Bali Builders Group palette, taken from the client's existing site (Elementor globals):
+   *   primary  #314C79 → brand-700     secondary #2494A2 → accent-600
+   *   text     #57BDA2 → accent-400    ink       #101828 → neutral-900
+   */
 
-  /* Brand: accents, highlights, featured states (default: Tailwind indigo) */
-  --color-brand-50: oklch(96.2% 0.018 272.314);
-  --color-brand-100: oklch(93% 0.034 272.788);
-  --color-brand-200: oklch(87% 0.065 274.039);
-  --color-brand-300: oklch(78.5% 0.115 274.713);
-  --color-brand-400: oklch(67.3% 0.182 276.935);
-  --color-brand-500: oklch(58.5% 0.233 277.117);
-  --color-brand-600: oklch(51.1% 0.262 276.966);
-  --color-brand-700: oklch(45.7% 0.24 277.023);
-  --color-brand-800: oklch(39.8% 0.195 277.366);
-  --color-brand-900: oklch(35.9% 0.144 278.697);
-  --color-brand-950: oklch(25.7% 0.09 281.288);
+  /* Neutral: text, surfaces, borders (cool grey, ink #101828) */
+  --color-neutral-50: #f9fafb;
+  --color-neutral-100: #f2f4f7;
+  --color-neutral-200: #eaecf0;
+  --color-neutral-300: #d0d5dd;
+  --color-neutral-400: #98a2b3;
+  --color-neutral-500: #667085;
+  --color-neutral-600: #475467;
+  --color-neutral-700: #344054;
+  --color-neutral-800: #1d2939;
+  --color-neutral-900: #101828;
+  --color-neutral-950: #0c111d;
+
+  /* Brand: BBG navy (#314C79 = brand-700). Headings accents, featured states, dark panels */
+  --color-brand-50: #f2f5fa;
+  --color-brand-100: #e3e9f3;
+  --color-brand-200: #c6d2e6;
+  --color-brand-300: #9db0d2;
+  --color-brand-400: #6e88b8;
+  --color-brand-500: #4c689d;
+  --color-brand-600: #3a5687;
+  --color-brand-700: #314c79;
+  --color-brand-800: #283e63;
+  --color-brand-900: #1f3050;
+  --color-brand-950: #141f35;
+
+  /* Accent: BBG mint → teal (#57BDA2 = accent-400, #2494A2 = accent-600). The second logo color */
+  --color-accent-50: #eef9f7;
+  --color-accent-100: #d5f0ea;
+  --color-accent-200: #ace1d5;
+  --color-accent-300: #7fcfbc;
+  --color-accent-400: #57bda2;
+  --color-accent-500: #36a8a0;
+  --color-accent-600: #2494a2;
+  --color-accent-700: #1e7884;
+  --color-accent-800: #1c606a;
+  --color-accent-900: #1a4f57;
+  --color-accent-950: #0c3238;
 
   /* Status colors */
   --color-success-50: oklch(97.9% 0.021 166.113);
@@ -76,8 +95,8 @@
   --color-danger-950: oklch(27.1% 0.105 12.094);
 
   /* Typography */
-  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-sans: 'Inter Tight', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 @layer base {
@@ -86,8 +105,8 @@
   }
 
   body {
-    @apply font-sans antialiased text-neutral-800 bg-white selection:bg-neutral-900 selection:text-white;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    @apply font-sans antialiased text-neutral-800 bg-neutral-100 selection:bg-brand-700 selection:text-white;
+    font-feature-settings: "ss01", "cv11";
   }
 }
 
@@ -135,4 +154,123 @@
   --tw-prose-invert-pre-bg: color-mix(in oklab, var(--color-black) 50%, transparent);
   --tw-prose-invert-th-borders: var(--color-neutral-600);
   --tw-prose-invert-td-borders: var(--color-neutral-700);
+}
+
+/*
+ * Motion support (see src/lib/motion.ts). Selectors are data attributes, never
+ * Tailwind classes: production builds rename those (DESIGN.md §7).
+ */
+
+/* Lenis smooth scrolling */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+.lenis [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+/*
+ * Photos that smear while the page moves: a navy and mint split whose offset follows
+ * the scroll velocity (--scroll-v, written by initSmoothScroll). At rest it is 0.
+ */
+[data-smear] {
+  --smear: calc(var(--scroll-v, 0) * 14px);
+  filter: drop-shadow(var(--smear) 0 0 color-mix(in oklab, var(--color-accent-400) 55%, transparent))
+    drop-shadow(calc(var(--smear) * -1) 0 0 color-mix(in oklab, var(--color-brand-500) 55%, transparent));
+}
+
+/* Floating hero photos drift on their own; the transform is owned by GSAP on the parent. */
+@keyframes float-drift {
+  0%,
+  100% {
+    translate: 0 0;
+    rotate: var(--tilt, 0deg);
+  }
+  50% {
+    translate: var(--drift-x, 6px) var(--drift-y, -14px);
+    rotate: calc(var(--tilt, 0deg) * -0.6);
+  }
+}
+[data-drift] {
+  animation: float-drift var(--drift-time, 9s) ease-in-out infinite;
+  animation-delay: var(--drift-delay, 0s);
+}
+
+/* The page ruler on the right edge: its marker follows the scroll position. */
+@keyframes ruler-progress {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: 0 calc(100svh - 100%);
+  }
+}
+@supports (animation-timeline: scroll()) {
+  [data-ruler-marker] {
+    animation: ruler-progress linear both;
+    animation-timeline: scroll(root block);
+  }
+}
+
+/* Intro counter overlay: hides itself even if the script never runs. */
+@keyframes intro-out {
+  to {
+    visibility: hidden;
+    opacity: 0;
+  }
+}
+[data-intro] {
+  animation: intro-out 0.4s ease 2.4s forwards;
+}
+
+/* Contact wall (sections/ContactSection.astro): each column holds two identical
+   copies of its cards and rises by exactly one copy, so the loop is seamless. */
+@keyframes wall-rise {
+  to {
+    transform: translateY(-50%);
+  }
+}
+[data-wall-track] {
+  animation: wall-rise 70s linear infinite;
+}
+
+/* Lightbox (molecules/Lightbox.astro): fade the dialog and its backdrop in and out. */
+[data-lightbox],
+[data-lightbox]::backdrop {
+  opacity: 0;
+  transition:
+    opacity 0.35s ease,
+    overlay 0.35s allow-discrete,
+    display 0.35s allow-discrete;
+}
+[data-lightbox][open],
+[data-lightbox][open]::backdrop {
+  opacity: 1;
+}
+@starting-style {
+  [data-lightbox][open],
+  [data-lightbox][open]::backdrop {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-drift],
+  [data-wall-track] {
+    animation: none;
+  }
+  [data-intro] {
+    display: none;
+  }
+  [data-smear] {
+    filter: none;
+  }
+  [data-lightbox],
+  [data-lightbox]::backdrop {
+    transition: none;
+  }
 }

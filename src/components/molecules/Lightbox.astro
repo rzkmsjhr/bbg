@@ -1,0 +1,105 @@
+---
+/**
+ * A full-screen photo viewer (native <dialog>). Any link with
+ * data-lightbox-for="<id>" opens it at that link's href; the viewer steps through
+ * the distinct hrefs of all links pointing at it, in page order.
+ *
+ * Without the script the links just open the photo, so they still work.
+ * Keys: Esc closes, ← and → step. Clicking outside the photo closes.
+ */
+interface Props {
+  id: string;
+  /** Accessible name of the viewer, e.g. "Villa photos". */
+  label: string;
+}
+
+const { id, label } = Astro.props;
+const control =
+  'grid size-12 place-items-center rounded-full bg-white/10 text-white backdrop-blur-md transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-300';
+---
+
+<dialog
+  id={id}
+  aria-label={label}
+  data-lightbox
+  class="m-0 h-dvh max-h-none border-0 w-screen max-w-none bg-transparent p-0 text-white backdrop:bg-neutral-950/90 backdrop:backdrop-blur-sm"
+>
+  <div class="grid h-full grid-rows-[auto_1fr_auto] gap-4 p-4 sm:p-8" data-lightbox-stage>
+    <div class="flex items-center justify-between">
+      <p class="text-sm font-semibold tabular-nums text-neutral-300" data-lightbox-count aria-live="polite"></p>
+      <button type="button" class={control} data-lightbox-close aria-label="Close">
+        <svg aria-hidden="true" viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
+      </button>
+    </div>
+    <div class="flex min-h-0 items-center justify-center" data-lightbox-stage>
+      <img alt="" class="h-auto max-h-full w-auto max-w-full rounded-2xl object-contain shadow-2xl" data-lightbox-img />
+    </div>
+    <div class="flex justify-center gap-2">
+      <button type="button" class={control} data-lightbox-prev aria-label="Previous photo">
+        <svg aria-hidden="true" viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6" /></svg>
+      </button>
+      <button type="button" class={control} data-lightbox-next aria-label="Next photo">
+        <svg aria-hidden="true" viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6" /></svg>
+      </button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  import { gsap, getLenis, motionAllowed } from '../../lib/motion';
+
+  for (const dialog of document.querySelectorAll<HTMLDialogElement>('dialog[data-lightbox]')) {
+    const links = [...document.querySelectorAll<HTMLAnchorElement>(`a[data-lightbox-for="${dialog.id}"]`)];
+    const photos = [...new Set(links.map((link) => link.getAttribute('href') ?? ''))].filter(Boolean);
+    const img = dialog.querySelector<HTMLImageElement>('[data-lightbox-img]');
+    const count = dialog.querySelector<HTMLElement>('[data-lightbox-count]');
+    if (!img || !count || photos.length === 0) continue;
+
+    let index = 0;
+    let request = 0;
+
+    const show = (next: number, direction = 0) => {
+      index = (next + photos.length) % photos.length;
+      const ticket = ++request;
+      count.textContent = `${index + 1} / ${photos.length}`;
+      img.alt = `Villa photo ${index + 1} of ${photos.length}`;
+      img.src = photos[index];
+      img
+        .decode()
+        .catch(() => undefined)
+        .then(() => {
+          if (ticket !== request || !motionAllowed()) return;
+          gsap.fromTo(
+            img,
+            { autoAlpha: 0, x: direction * 48, scale: direction ? 1 : 0.94 },
+            { autoAlpha: 1, x: 0, scale: 1, duration: 0.7, ease: 'expo.out' },
+          );
+        });
+      // Warm the neighbours so stepping is instant.
+      for (const step of [1, -1]) new Image().src = photos[(index + step + photos.length) % photos.length];
+    };
+
+    for (const link of links) {
+      link.addEventListener('click', (event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
+        event.preventDefault();
+        show(photos.indexOf(link.getAttribute('href') ?? ''));
+        dialog.showModal();
+        getLenis()?.stop();
+      });
+    }
+
+    dialog.addEventListener('close', () => getLenis()?.start());
+    dialog.querySelector('[data-lightbox-close]')?.addEventListener('click', () => dialog.close());
+    dialog.querySelector('[data-lightbox-prev]')?.addEventListener('click', () => show(index - 1, -1));
+    dialog.querySelector('[data-lightbox-next]')?.addEventListener('click', () => show(index + 1, 1));
+    dialog.addEventListener('click', (event) => {
+      const target = event.target as HTMLElement;
+      if (target === dialog || target.hasAttribute('data-lightbox-stage')) dialog.close();
+    });
+    dialog.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowLeft') show(index - 1, -1);
+      if (event.key === 'ArrowRight') show(index + 1, 1);
+    });
+  }
+</script>

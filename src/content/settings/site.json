@@ -1,10 +1,14 @@
 {
-  "agencyName": "Standard Agency",
-  "tagline": "Digital systems and bespoke product engineering.",
-  "contactEmail": "hello@standardagency.dev",
-  "contactPhone": "+1 (555) 234-5678",
-  "location": "San Francisco & Remote",
-  "siteDescription": "Standard Agency builds fast, Git-backed marketing sites and web platforms with Astro and Keystatic CMS.",
-  "defaultOgImage": "",
-  "socialProfiles": []
+  "agencyName": "Bali Builders Group",
+  "logo": "/images/bbg/Logo-300x98.png",
+  "logoInverse": "/images/bbg/logo-white.svg",
+  "tagline": "Building your dreams brick by brick.",
+  "contactEmail": "marketing@balibuildersgroup.com",
+  "contactPhone": "+62 821 3353 0606",
+  "location": "Jl. Raya Babakan Canggu, Canggu\nKuta Utara, Badung\nBali 80351",
+  "siteDescription": "Bali Builders Group (BBG) is an Indonesian real estate company focused on Bali. It develops, designs, builds, sources and sells villas, with over 20 years of experience in Indonesian property.",
+  "defaultOgImage": "/images/bbg/Slider_01.webp",
+  "socialProfiles": [
+    "https://www.instagram.com/balibuildersgroup/"
+  ]
 }

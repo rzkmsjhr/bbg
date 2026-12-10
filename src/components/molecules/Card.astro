@@ -6,8 +6,11 @@
  *  - outline   white panel with a border, for muted section backgrounds
  *  - muted     neutral-50 panel, for white section backgrounds
  *  - inverse   dark panel (featured items, dark callouts)
+ *  - glass     frosted glass over photos or motion, iOS style: translucent white,
+ *              a strong blur that also lifts the colours behind it, a bright rim on
+ *              the top edge, a soft diagonal sheen and a deep shadow
  *
- * Padding: none (set your own) · sm (p-6) · md (p-8) · lg (p-8 sm:p-10)
+ * Padding: none (set your own) · sm (p-6) · md (p-8) · lg (p-8 sm:p-10) · xl (large panels)
  */
 import { cn, cva, type VariantProps } from '../../lib/cn';
 
@@ -17,14 +20,20 @@ export const cardVariants = cva('', {
       outline: 'bg-white border border-neutral-200 shadow-xs',
       muted: 'bg-neutral-50 border border-neutral-200',
       inverse: 'bg-neutral-900 text-white border border-neutral-800 shadow-xl',
+      glass: [
+        'relative isolate overflow-hidden border border-white/70 bg-white/50 backdrop-blur-md backdrop-saturate-[1.6]',
+        'shadow-[inset_0_1px_0_var(--color-white),inset_0_-1px_0_color-mix(in_oklab,var(--color-white)_40%,transparent),0_40px_100px_-30px_color-mix(in_oklab,var(--color-neutral-950)_35%,transparent)]',
+        "before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:bg-linear-to-br before:from-white/70 before:via-white/0 before:to-white/30 before:content-['']",
+      ].join(' '),
     },
     padding: {
       none: '',
       sm: 'p-6',
       md: 'p-8',
       lg: 'p-8 sm:p-10',
+      xl: 'px-6 py-12 sm:px-16 sm:py-16',
     },
-    radius: { xl: 'rounded-xl', '2xl': 'rounded-2xl', '3xl': 'rounded-3xl' },
+    radius: { xl: 'rounded-xl', '2xl': 'rounded-2xl', '3xl': 'rounded-3xl', '4xl': 'rounded-[2.5rem]' },
     interactive: { true: 'transition-colors', false: '' },
   },
   compoundVariants: [
@@ -35,7 +44,7 @@ export const cardVariants = cva('', {
 });
 
 interface Props extends VariantProps<typeof cardVariants> {
-  as?: 'div' | 'article' | 'li' | 'figure';
+  as?: 'div' | 'article' | 'li' | 'figure' | 'section';
   class?: string;
 }
 

@@ -3,7 +3,7 @@
  * Atom: the outer shell of every page section. It sets the background tone,
  * the vertical rhythm, and the bottom divider, and wraps its content in a Container.
  *
- * Tones:    default (white) · muted (neutral-50) · inverse (neutral-900)
+ * Tones:    default (neutral-100, the page canvas) · muted (white) · inverse (neutral-900)
  * Spacing:  md (py-16) · lg (py-20, the default) · xl (py-20 lg:py-28)
  */
 import Container from './Container.astro';
@@ -12,8 +12,8 @@ import { cn, cva, type VariantProps } from '../../lib/cn';
 export const sectionVariants = cva('', {
   variants: {
     tone: {
-      default: 'bg-white',
-      muted: 'bg-neutral-50',
+      default: 'bg-neutral-100',
+      muted: 'bg-white',
       inverse: 'bg-neutral-900 text-white',
     },
     spacing: {
@@ -27,7 +27,7 @@ export const sectionVariants = cva('', {
     { tone: ['default', 'muted'], divider: true, class: 'border-neutral-200/80' },
     { tone: 'inverse', divider: true, class: 'border-neutral-800' },
   ],
-  defaultVariants: { tone: 'default', spacing: 'lg', divider: true },
+  defaultVariants: { tone: 'default', spacing: 'lg', divider: false },
 });
 
 interface Props extends VariantProps<typeof sectionVariants> {

@@ -81,15 +81,12 @@ Open:
 All pages are assembled from modular section blocks stored as JSON in `src/content/pages/*.json`.
 
 ### Available Standard Blocks:
-* `hero`: Split or centered hero banner with CTA buttons.
-* `services`: Grid or stacked list of agency capabilities.
-* `features`: 2/3-column card features with iconography.
-* `stats`: Light, dark, or bordered metric callouts.
-* `caseStudies`: Portfolio cards with tags, metrics, and case study links.
-* `testimonials`: Client quotes with star ratings and author badges.
-* `pricing`: Dynamic 2/3-column pricing tier cards.
-* `ctaBanner`: High-conversion lead-gen banner.
-* `richText`: Clean typography block for long-form content.
+* `hero`: Split headline with an accent word over a big background photo, floating photos, intro counter, pinned scroll-out.
+* `showcase`: A stack of photos dealt one by one into a tiled wall on scroll, then the copy.
+* `services`: Oversized service index with a sticky photo preview.
+* `projects`: Project cards in a row that pins and scrolls sideways on desktop.
+* `facts`: Counting numbers on the navy brand panel.
+* `contact`: Closing call to action over a rising wall of photos laid like vertical bricks.
 
 ### Adding a New Custom Section:
 Run the agency scaffolder:

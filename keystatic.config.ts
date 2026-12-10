@@ -13,6 +13,24 @@ const getEnvVar = (key: string): string => {
   }
 };
 
+// Images are paths (/images/villa.jpg) or full URLs. Kept as text so editors can
+// point at the client's existing media library while the site is rebuilt.
+const photo = (label: string) =>
+  fields.object(
+    {
+      src: fields.text({ label: 'Image path or URL' }),
+      alt: fields.text({ label: 'Alt text', description: 'Describe the photo. Leave empty only for pure decoration.' }),
+    },
+    { label }
+  );
+
+const photoList = (label: string, description: string) =>
+  fields.array(fields.text({ label: 'Image path or URL' }), {
+    label,
+    description,
+    itemLabel: (props) => props.value.split('/').pop() || 'Photo',
+  });
+
 const storageMode = (getEnvVar('KEYSTATIC_STORAGE_KIND') as 'local' | 'github' | 'cloud') || 'local';
 const repoOwner = getEnvVar('KEYSTATIC_REPO_OWNER');
 const repoName = getEnvVar('KEYSTATIC_REPO_NAME');
@@ -85,223 +103,108 @@ export default config({
         sections: fields.blocks(
           {
             hero: {
-              label: 'Hero Section',
+              label: 'Hero (split headline, background photo, floating photos)',
               schema: fields.object({
-                kicker: fields.text({ label: 'Kicker / Eyebrow' }),
-                title: fields.text({ label: 'Headline', validation: { isRequired: true } }),
-                highlightWord: fields.text({ label: 'Accent Phrase' }),
-                subtitle: fields.text({ label: 'Subtitle', multiline: true }),
-                layout: fields.select({
-                  label: 'Layout Variant',
-                  options: [
-                    { label: 'Split Content (Text Left, Visual Right)', value: 'split-right' },
-                    { label: 'Split Content (Visual Left, Text Right)', value: 'split-left' },
-                    { label: 'Centered Hero', value: 'centered' },
-                    { label: 'Minimal Editorial', value: 'minimal' },
-                  ],
-                  defaultValue: 'split-right',
+                kicker: fields.text({ label: 'Kicker', description: 'Small line above the headline, e.g. the company name.' }),
+                titleStart: fields.text({
+                  label: 'Headline, first half',
+                  description: 'Set large on the left, e.g. "Building your dreams".',
+                  validation: { isRequired: true },
                 }),
-                badgeText: fields.text({ label: 'Badge Text' }),
-                primaryCtaText: fields.text({ label: 'Primary CTA Text' }),
-                primaryCtaLink: fields.text({ label: 'Primary CTA Link' }),
-                secondaryCtaText: fields.text({ label: 'Secondary CTA Text' }),
-                secondaryCtaLink: fields.text({ label: 'Secondary CTA Link' }),
-                featuredMetricNumber: fields.text({ label: 'Key Metric Number (e.g. 99.4%)' }),
-                featuredMetricLabel: fields.text({ label: 'Key Metric Label' }),
+                titleEnd: fields.text({ label: 'Headline, second half', description: 'Set on the right, e.g. "brick by".' }),
+                accent: fields.text({ label: 'Accent word', description: 'Shown in brackets in the accent color after the second half, e.g. "brick".' }),
+                intro: fields.text({ label: 'Intro', multiline: true }),
+                detail: fields.text({ label: 'Second blurb', multiline: true }),
+                note: fields.text({ label: 'Small note', description: 'One short line, e.g. "Office in Canggu, Bali".' }),
+                primaryCtaText: fields.text({ label: 'Primary button text' }),
+                primaryCtaLink: fields.text({ label: 'Primary button link' }),
+                secondaryCtaText: fields.text({ label: 'Secondary button text' }),
+                secondaryCtaLink: fields.text({ label: 'Secondary button link' }),
+                background: fields.text({
+                  label: 'Background photo',
+                  description: 'Image path or URL. One large landscape photo (about 1920 × 1280) behind the whole hero, softened with the page colour so the headline stays readable. Decorative.',
+                }),
+                photos: photoList('Floating photos', 'Up to 8 photos that drift around the headline. Decorative.'),
+              }),
+            },
+            showcase: {
+              label: 'Showcase (photo stack dealt into tiles)',
+              schema: fields.object({
+                heading: fields.text({ label: 'Heading', validation: { isRequired: true } }),
+                accent: fields.text({ label: 'Accent word', description: 'Shown in brackets after the heading.' }),
+                body: fields.text({ label: 'Body', multiline: true }),
+                detail: fields.text({ label: 'Second blurb', multiline: true }),
+                ctaText: fields.text({ label: 'Button text' }),
+                ctaLink: fields.text({ label: 'Button link' }),
+                photos: photoList('Photos', '6 to 12 photos. They repeat to fill the wall. Decorative.'),
               }),
             },
             services: {
-              label: 'Services Section',
+              label: 'Services (big index list with preview)',
               schema: fields.object({
-                tagline: fields.text({ label: 'Section Tagline' }),
-                heading: fields.text({ label: 'Section Heading', validation: { isRequired: true } }),
-                description: fields.text({ label: 'Description', multiline: true }),
-                layout: fields.select({
-                  label: 'Layout Style',
-                  options: [
-                    { label: '3-Column Grid', value: 'grid-3' },
-                    { label: '2-Column Large Cards', value: 'grid-2' },
-                    { label: 'Stacked List with Deliverables', value: 'stacked' },
-                  ],
-                  defaultValue: 'grid-3',
-                }),
+                heading: fields.text({ label: 'Heading', validation: { isRequired: true } }),
+                accent: fields.text({ label: 'Accent word' }),
+                intro: fields.text({ label: 'Intro', multiline: true }),
                 items: fields.array(
                   fields.object({
-                    title: fields.text({ label: 'Service Title' }),
+                    title: fields.text({ label: 'Service name', validation: { isRequired: true } }),
                     summary: fields.text({ label: 'Summary', multiline: true }),
-                    tag: fields.text({ label: 'Category Tag' }),
-                    deliverables: fields.text({ label: 'Deliverables (comma-separated)' }),
+                    image: photo('Preview photo'),
+                    link: fields.text({ label: 'Link' }),
                   }),
-                  {
-                    label: 'Service Offerings',
-                    itemLabel: (props) => props.fields.title.value || 'Service Item',
-                  }
+                  { label: 'Services', itemLabel: (props) => props.fields.title.value || 'Service' }
                 ),
               }),
             },
-            features: {
-              label: 'Features / Capabilities',
+            projects: {
+              label: 'Projects (horizontal scroll gallery)',
               schema: fields.object({
-                tagline: fields.text({ label: 'Tagline' }),
-                heading: fields.text({ label: 'Heading' }),
-                description: fields.text({ label: 'Description', multiline: true }),
-                columns: fields.select({
-                  label: 'Columns',
-                  options: [
-                    { label: '2 Columns', value: '2' },
-                    { label: '3 Columns', value: '3' },
-                    { label: '4 Columns', value: '4' },
-                  ],
-                  defaultValue: '3',
-                }),
+                heading: fields.text({ label: 'Heading', validation: { isRequired: true } }),
+                accent: fields.text({ label: 'Accent word' }),
+                intro: fields.text({ label: 'Intro', multiline: true }),
+                ctaText: fields.text({ label: 'Button text' }),
+                ctaLink: fields.text({ label: 'Button link' }),
                 items: fields.array(
                   fields.object({
-                    title: fields.text({ label: 'Title' }),
-                    description: fields.text({ label: 'Description', multiline: true }),
-                    badge: fields.text({ label: 'Optional Badge' }),
+                    name: fields.text({ label: 'Project name', validation: { isRequired: true } }),
+                    location: fields.text({ label: 'Location' }),
+                    status: fields.text({ label: 'Status', description: 'e.g. "Completed" or "In development".' }),
+                    summary: fields.text({ label: 'Summary', multiline: true }),
+                    facts: fields.text({ label: 'Key facts', description: 'One line, e.g. "Land 2,242 m² · 3 villas".' }),
+                    image: photo('Photo'),
+                    link: fields.text({ label: 'Link' }),
                   }),
-                  {
-                    label: 'Features List',
-                    itemLabel: (props) => props.fields.title.value || 'Feature',
-                  }
+                  { label: 'Projects', itemLabel: (props) => props.fields.name.value || 'Project' }
                 ),
               }),
             },
-            stats: {
-              label: 'Stats / Key Metrics',
+            facts: {
+              label: 'Facts (big numbers on a navy panel)',
               schema: fields.object({
-                heading: fields.text({ label: 'Section Heading' }),
-                subtitle: fields.text({ label: 'Subtitle', multiline: true }),
-                layout: fields.select({
-                  label: 'Style Variant',
-                  options: [
-                    { label: 'Dark Surface Contrast', value: 'dark' },
-                    { label: 'Bordered Clean Grid', value: 'bordered' },
-                    { label: 'Minimal Flow', value: 'clean' },
-                  ],
-                  defaultValue: 'bordered',
-                }),
+                heading: fields.text({ label: 'Heading', validation: { isRequired: true } }),
+                accent: fields.text({ label: 'Accent word' }),
+                intro: fields.text({ label: 'Intro', multiline: true }),
                 items: fields.array(
                   fields.object({
-                    value: fields.text({ label: 'Value (e.g. 4.2x)' }),
-                    label: fields.text({ label: 'Metric Name' }),
-                    detail: fields.text({ label: 'Context / Note' }),
+                    value: fields.text({ label: 'Value', description: 'e.g. "20+". Digits count up on scroll.' }),
+                    label: fields.text({ label: 'Label' }),
+                    detail: fields.text({ label: 'Detail', multiline: true }),
                   }),
-                  {
-                    label: 'Metrics',
-                    itemLabel: (props) => `${props.fields.value.value}: ${props.fields.label.value}`,
-                  }
+                  { label: 'Facts', itemLabel: (props) => `${props.fields.value.value} ${props.fields.label.value}` }
                 ),
               }),
             },
-            caseStudies: {
-              label: 'Case Studies / Work',
+            contact: {
+              label: 'Contact (closing call to action over a rising photo wall)',
               schema: fields.object({
-                tagline: fields.text({ label: 'Tagline' }),
-                heading: fields.text({ label: 'Heading' }),
-                subtitle: fields.text({ label: 'Subtitle', multiline: true }),
-                items: fields.array(
-                  fields.object({
-                    client: fields.text({ label: 'Client Name' }),
-                    title: fields.text({ label: 'Project Headline' }),
-                    category: fields.text({ label: 'Category' }),
-                    outcome: fields.text({ label: 'Measurable Outcome' }),
-                    link: fields.text({ label: 'Link URL' }),
-                  }),
-                  {
-                    label: 'Projects',
-                    itemLabel: (props) => `${props.fields.client.value} - ${props.fields.title.value}`,
-                  }
-                ),
-              }),
-            },
-            testimonials: {
-              label: 'Testimonials',
-              schema: fields.object({
-                tagline: fields.text({ label: 'Tagline' }),
-                heading: fields.text({ label: 'Heading' }),
-                items: fields.array(
-                  fields.object({
-                    quote: fields.text({ label: 'Quote', multiline: true }),
-                    author: fields.text({ label: 'Author Name' }),
-                    role: fields.text({ label: 'Role' }),
-                    company: fields.text({ label: 'Company' }),
-                  }),
-                  {
-                    label: 'Client Quotes',
-                    itemLabel: (props) => `${props.fields.author.value} (${props.fields.company.value})`,
-                  }
-                ),
-              }),
-            },
-            pricing: {
-              label: 'Pricing & Packages',
-              schema: fields.object({
-                tagline: fields.text({ label: 'Tagline' }),
-                heading: fields.text({ label: 'Heading' }),
-                subtitle: fields.text({ label: 'Subtitle', multiline: true }),
-                layout: fields.select({
-                  label: 'Layout Style',
-                  options: [
-                    { label: 'Auto (Adapts to items count)', value: 'auto' },
-                    { label: '3-Column Inline Row', value: 'grid-3' },
-                    { label: 'Compact Inline Row', value: 'inline-compact' },
-                    { label: '2-Column Wide Cards', value: 'grid-2' },
-                  ],
-                  defaultValue: 'auto',
-                }),
-                items: fields.array(
-                  fields.object({
-                    name: fields.text({ label: 'Package Name' }),
-                    price: fields.text({ label: 'Price' }),
-                    period: fields.text({ label: 'Billing Period' }),
-                    description: fields.text({ label: 'Description', multiline: true }),
-                    isPopular: fields.checkbox({ label: 'Highlight as Featured' }),
-                    featuresList: fields.text({ label: 'Features (one per line)', multiline: true }),
-                    ctaLabel: fields.text({ label: 'CTA Button Text' }),
-                    ctaLink: fields.text({ label: 'CTA Link' }),
-                  }),
-                  {
-                    label: 'Plans',
-                    itemLabel: (props) => props.fields.name.value || 'Plan',
-                  }
-                ),
-              }),
-            },
-            ctaBanner: {
-              label: 'CTA Banner',
-              schema: fields.object({
-                heading: fields.text({ label: 'Headline' }),
-                subtitle: fields.text({ label: 'Supporting Pitch', multiline: true }),
-                primaryCtaText: fields.text({ label: 'Primary Button Text' }),
-                primaryCtaLink: fields.text({ label: 'Primary Button Link' }),
-                secondaryCtaText: fields.text({ label: 'Secondary Button Text' }),
-                secondaryCtaLink: fields.text({ label: 'Secondary Button Link' }),
-                position: fields.select({
-                  label: 'Style / Position',
-                  options: [
-                    { label: 'Dark High-Impact Panel', value: 'dark-panel' },
-                    { label: 'Centered Boxed', value: 'centered' },
-                    { label: 'Split Row', value: 'split' },
-                  ],
-                  defaultValue: 'dark-panel',
-                }),
-              }),
-            },
-            richText: {
-              label: 'Rich Text / Content Block',
-              schema: fields.object({
-                title: fields.text({ label: 'Block Title' }),
-                body: fields.text({ label: 'Body Content (Markdown or Text)', multiline: true }),
-                layoutWidth: fields.select({
-                  label: 'Container Width',
-                  options: [
-                    { label: 'Standard Prose (65ch)', value: 'prose' },
-                    { label: 'Wide Container', value: 'wide' },
-                    { label: 'Full Width', value: 'full' },
-                  ],
-                  defaultValue: 'prose',
-                }),
+                heading: fields.text({ label: 'Heading', validation: { isRequired: true } }),
+                accent: fields.text({ label: 'Accent word' }),
+                body: fields.text({ label: 'Body', multiline: true }),
+                primaryCtaText: fields.text({ label: 'Primary button text' }),
+                primaryCtaLink: fields.text({ label: 'Primary button link' }),
+                secondaryCtaText: fields.text({ label: 'Secondary button text' }),
+                secondaryCtaLink: fields.text({ label: 'Secondary button link' }),
+                photos: photoList('Wall photos', '6 or more photos for the rising wall behind the heading. They repeat to fill it. Decorative.'),
               }),
             },
           },
@@ -315,18 +218,20 @@ export default config({
   },
   singletons: {
     siteSettings: singleton({
-      label: 'Site & Agency Settings',
+      label: 'Site & Company Settings',
       path: 'src/content/settings/site',
       format: { data: 'json' },
       schema: {
-        agencyName: fields.text({ label: 'Agency Name', defaultValue: 'Standard Agency' }),
+        agencyName: fields.text({ label: 'Company Name', defaultValue: 'Bali Builders Group' }),
+        logo: fields.text({ label: 'Logo (on light)', description: 'Path or URL of the full-color logo.' }),
+        logoInverse: fields.text({ label: 'Logo (on dark)', description: 'Path or URL of the white logo, used in the footer.' }),
         tagline: fields.text({
           label: 'Tagline',
-          defaultValue: 'Digital systems and bespoke product engineering.',
+          defaultValue: 'Building your dreams brick by brick.',
         }),
-        contactEmail: fields.text({ label: 'Contact Email', defaultValue: 'hello@standardagency.dev' }),
-        contactPhone: fields.text({ label: 'Phone', defaultValue: '+1 (555) 234-5678' }),
-        location: fields.text({ label: 'Office Location', defaultValue: 'San Francisco & Remote' }),
+        contactEmail: fields.text({ label: 'Contact Email', defaultValue: '' }),
+        contactPhone: fields.text({ label: 'Phone', defaultValue: '', description: 'International format. Also used for the WhatsApp button.' }),
+        location: fields.text({ label: 'Office Address', defaultValue: '', multiline: true }),
         siteDescription: fields.text({
           label: 'Site Description',
           description: 'One or two sentences about the business. Used in llms.txt and Organization structured data.',
@@ -390,16 +295,27 @@ export default config({
             itemLabel: (props) => props.fields.label.value || 'Link',
           }
         ),
+        services: fields.array(
+          fields.object({
+            label: fields.text({ label: 'Label' }),
+            href: fields.text({ label: 'URL Path' }),
+          }),
+          {
+            label: 'Services Menu',
+            description: 'Listed in the menu panel and the footer.',
+            itemLabel: (props) => props.fields.label.value || 'Service',
+          }
+        ),
         ctaButton: fields.object(
           {
-            label: fields.text({ label: 'CTA Label', defaultValue: 'Start a Project' }),
+            label: fields.text({ label: 'CTA Label', defaultValue: 'Contact us' }),
             href: fields.text({ label: 'CTA URL', defaultValue: '#contact' }),
           },
           { label: 'Header CTA Button' }
         ),
         footerNotice: fields.text({
           label: 'Footer Copyright & Notice',
-          defaultValue: '© 2026 Standard Agency Framework. Built for speed and craftsmanship.',
+          defaultValue: '',
         }),
       },
     }),

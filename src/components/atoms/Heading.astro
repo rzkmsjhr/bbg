@@ -14,17 +14,22 @@ import { cn, cva, type VariantProps } from '../../lib/cn';
 export const headingVariants = cva('', {
   variants: {
     size: {
-      display: 'text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.1]',
-      '2xl': 'text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight',
-      xl: 'text-3xl sm:text-4xl font-extrabold tracking-tight',
-      lg: 'text-2xl sm:text-3xl font-extrabold tracking-tight',
-      md: 'text-xl font-bold',
-      sm: 'text-lg font-bold leading-snug',
-      xs: 'text-base font-bold',
+      // Hero H1: the oversized, tightly leaded headline.
+      mega: 'text-[clamp(3.25rem,10vw,9rem)] font-medium tracking-[-0.045em] leading-[0.88]',
+      // Oversized list entries (the services index).
+      index: 'text-[clamp(2.75rem,7.5vw,7rem)] font-medium tracking-[-0.045em] leading-[0.88]',
+      display: 'text-5xl sm:text-6xl lg:text-7xl font-medium tracking-[-0.04em] leading-[0.92]',
+      '2xl': 'text-4xl sm:text-5xl lg:text-6xl font-medium tracking-[-0.035em] leading-[0.95]',
+      xl: 'text-3xl sm:text-4xl font-medium tracking-[-0.03em] leading-[1.05]',
+      lg: 'text-2xl sm:text-3xl font-medium tracking-[-0.025em] leading-tight',
+      md: 'text-xl font-semibold tracking-tight',
+      sm: 'text-lg font-semibold tracking-tight leading-snug',
+      xs: 'text-base font-semibold',
     },
     tone: {
       default: 'text-neutral-900',
       inverse: 'text-white',
+      brand: 'text-brand-700',
       inherit: '',
     },
   },

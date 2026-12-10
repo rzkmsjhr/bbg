@@ -1,0 +1,197 @@
+---
+/**
+ * Section: showcase. Villa photos start as one stacked pile. As you scroll they are
+ * dealt off the top one by one into a tiled wall, which then tilts back while the
+ * heading rises in underneath.
+ *
+ * Without the script (or with reduced motion) it renders as a plain photo grid
+ * above the text. The script switches the section to data-mode="3d", which turns
+ * on the tall scroll track, the sticky stage and absolute card positions.
+ *
+ * Each tile is a link to the full-size photo, which the Lightbox opens in place.
+ * Photos repeat to fill the wall; only the first copy of each is in the tab order.
+ */
+import Heading from '../atoms/Heading.astro';
+import Text from '../atoms/Text.astro';
+import Accent from '../atoms/Accent.astro';
+import Button from '../atoms/Button.astro';
+import Lightbox from '../molecules/Lightbox.astro';
+import { largestVariant } from '../../lib/images';
+
+interface Props {
+  heading: string;
+  accent?: string;
+  body?: string;
+  detail?: string;
+  ctaText?: string;
+  ctaLink?: string;
+  photos?: readonly string[];
+}
+
+const { heading, accent, body, detail, ctaText, ctaLink, photos = [] } = Astro.props;
+
+// 24 cards: an 8 × 3 wall (4 × 4 from 16 cards on phones). Photos repeat to fill it.
+const CARDS = 24;
+const cards = photos.length
+  ? Array.from({ length: CARDS }, (_, i) => ({ src: photos[i % photos.length], full: largestVariant(photos[i % photos.length]), repeat: i >= photos.length }))
+  : [];
+const LIGHTBOX = 'showcase-photos';
+---
+
+<section id="about" class="group/showcase relative" data-showcase>
+  <div class="group-data-[mode=3d]/showcase:h-[560svh]" data-showcase-track>
+    <div
+      class="relative py-24 sm:py-32 group-data-[mode=3d]/showcase:sticky group-data-[mode=3d]/showcase:top-0 group-data-[mode=3d]/showcase:h-svh group-data-[mode=3d]/showcase:overflow-clip group-data-[mode=3d]/showcase:py-0"
+    >
+      {cards.length > 0 && (
+        <div
+          class="mx-auto max-w-[1440px] px-4 sm:px-8 group-data-[mode=3d]/showcase:absolute group-data-[mode=3d]/showcase:inset-0 group-data-[mode=3d]/showcase:max-w-none group-data-[mode=3d]/showcase:px-0 group-data-[mode=3d]/showcase:[perspective:1500px]"
+        >
+          <div
+            class="grid grid-cols-4 gap-2 sm:grid-cols-6 sm:gap-3 lg:grid-cols-8 group-data-[mode=3d]/showcase:absolute group-data-[mode=3d]/showcase:left-1/2 group-data-[mode=3d]/showcase:top-1/2 group-data-[mode=3d]/showcase:block group-data-[mode=3d]/showcase:size-0"
+            data-showcase-ring
+          >
+            {cards.map(({ src, full, repeat }, i) => (
+              <a
+                href={full}
+                data-lightbox-for={LIGHTBOX}
+                aria-label={repeat ? undefined : `Open villa photo ${i + 1} of ${photos.length}`}
+                aria-hidden={repeat ? 'true' : undefined}
+                tabindex={repeat ? -1 : undefined}
+                class:list={[
+                  'group/tile block aspect-[4/5] cursor-zoom-in overflow-hidden rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-600',
+                  i >= 16 && 'hidden lg:block',
+                  'group-data-[mode=3d]/showcase:absolute group-data-[mode=3d]/showcase:left-0 group-data-[mode=3d]/showcase:top-0 group-data-[mode=3d]/showcase:block group-data-[mode=3d]/showcase:w-[clamp(118px,13.5vw,240px)] group-data-[mode=3d]/showcase:overflow-visible group-data-[mode=3d]/showcase:[backface-visibility:visible]',
+                ]}
+                data-showcase-card
+              >
+                <img
+                  src={src}
+                  alt=""
+                  width="380"
+                  height="475"
+                  loading="lazy"
+                  decoding="async"
+                  class="size-full rounded-xl object-cover transition-[scale] duration-500 ease-out group-hover/tile:scale-[1.04]"
+                />
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div
+        class="relative mx-auto mt-16 grid max-w-[1440px] gap-8 px-4 sm:mt-24 sm:px-8 lg:grid-cols-12 group-data-[mode=3d]/showcase:absolute group-data-[mode=3d]/showcase:inset-x-0 group-data-[mode=3d]/showcase:bottom-0 group-data-[mode=3d]/showcase:mt-0 group-data-[mode=3d]/showcase:pb-[9svh]"
+        data-showcase-copy
+      >
+        <Heading size="display" class="lg:col-span-7">
+          {heading} <Accent word={accent} />
+        </Heading>
+        <div class="flex flex-col gap-5 lg:col-span-4 lg:col-start-9 lg:self-end">
+          {body && <Text size="blurb" tone="strong">{body}</Text>}
+          {detail && <Text size="blurb" tone="strong">{detail}</Text>}
+          {ctaText && ctaLink && (
+            <div>
+              <Button href={ctaLink} arrow>{ctaText}</Button>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  </div>
+  {cards.length > 0 && <Lightbox id={LIGHTBOX} label="Villa photos" />}
+</section>
+
+<script>
+  import { gsap, motionAllowed, ScrollTrigger } from '../../lib/motion';
+
+  const section = document.querySelector<HTMLElement>('[data-showcase]');
+
+  if (section && motionAllowed()) {
+    const ring = section.querySelector<HTMLElement>('[data-showcase-ring]');
+    const cards = gsap.utils.toArray<HTMLElement>('[data-showcase-card]', section);
+    const copy = section.querySelector<HTMLElement>('[data-showcase-copy]');
+    const track = section.querySelector<HTMLElement>('[data-showcase-track]');
+
+    if (ring && cards.length && copy && track) {
+      section.dataset.mode = '3d';
+      let ctx: gsap.Context | null = null;
+      let lastWidth = 0;
+
+      const build = () => {
+        ctx?.revert();
+        lastWidth = window.innerWidth;
+        ctx = gsap.context(() => {
+          const phone = window.innerWidth < 640;
+          const cols = phone ? 4 : 8;
+          const used = phone ? cards.slice(0, 16) : cards;
+          const n = used.length;
+          const rows = Math.ceil(n / cols);
+          const w = used[0].offsetWidth;
+          const h = w * 1.25;
+          const gap = w * 0.1;
+
+          // Scale the whole wall so the finished tiles fit the screen.
+          const wallW = cols * w + (cols - 1) * gap;
+          const wallH = rows * h + (rows - 1) * gap;
+          const fit = Math.min(1, (window.innerWidth * 0.92) / wallW, (window.innerHeight * 0.78) / wallH);
+
+          const tile = used.map((_, i) => ({
+            x: ((i % cols) - (cols - 1) / 2) * (w + gap),
+            y: (Math.floor(i / cols) - (rows - 1) / 2) * (h + gap),
+          }));
+          // Deal the outer tiles first and the middle ones last, so the pile never hides a placed tile.
+          const order = used
+            .map((_, i) => i)
+            .sort((a, b) => Math.hypot(tile[b].x, tile[b].y) - Math.hypot(tile[a].x, tile[a].y) || a - b);
+
+          gsap.set(cards.slice(n), { autoAlpha: 0 });
+          gsap.set(used, { xPercent: -50, yPercent: -50 });
+          order.forEach((i, k) => {
+            // A loose pile: each card slightly turned and nudged, first-dealt card on top.
+            gsap.set(used[i], {
+              x: (((k * 29) % 11) - 5) * w * 0.012,
+              y: (((k * 17) % 9) - 4) * w * 0.012,
+              rotation: ((k * 37) % 17) - 8,
+              scale: 1.3,
+              zIndex: 100 + n - k,
+            });
+          });
+          gsap.set(ring, { scale: fit, y: 0, rotationX: 0, rotationZ: 0 });
+          gsap.set(copy, { autoAlpha: 0, y: 80 });
+
+          const tl = gsap.timeline({
+            defaults: { ease: 'none' },
+            scrollTrigger: { trigger: track, start: 'top top', end: 'bottom bottom', scrub: 1 },
+          });
+
+          // 1. Cards leave the top of the pile one at a time and land in their tile.
+          const step = 0.3;
+          const fly = 1.1;
+          order.forEach((i, k) => {
+            const at = 0.4 + k * step;
+            tl.to(used[i], { x: tile[i].x, y: tile[i].y, rotation: 0, scale: 1, duration: fly, ease: 'power3.inOut' }, at);
+            // Once landed it drops under the pile, so the next card always comes off the top.
+            tl.set(used[i], { zIndex: k }, at + fly);
+          });
+          const dealt = 0.4 + (n - 1) * step + fly;
+
+          // 2. The finished wall tilts back and rises, and the copy comes in under it.
+          tl.to(ring, { rotationX: 38, rotationZ: -10, y: '-26svh', scale: fit * 0.95, duration: 2, ease: 'power2.inOut' }, dealt + 0.3);
+          tl.to(copy, { autoAlpha: 1, y: 0, duration: 1.2, ease: 'power2.out' }, dealt + 1.1);
+          tl.to({}, { duration: 0.6 });
+        }, section);
+        ScrollTrigger.refresh();
+      };
+
+      build();
+      let timer = 0;
+      window.addEventListener('resize', () => {
+        window.clearTimeout(timer);
+        timer = window.setTimeout(() => {
+          if (Math.abs(window.innerWidth - lastWidth) > 40) build();
+        }, 200);
+      });
+    }
+  }
+</script>

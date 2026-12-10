@@ -4,6 +4,8 @@ import Footer from '../components/organisms/Footer.astro';
 import AiAssistantBar from '../components/organisms/AiAssistantBar.astro';
 import Analytics from '../components/organisms/Analytics.astro';
 import SeoHead, { type SeoProps } from '../components/organisms/SeoHead.astro';
+import ScrollRuler from '../components/organisms/ScrollRuler.astro';
+import ContactDock from '../components/organisms/ContactDock.astro';
 import { isAiCopilotEnabled } from '../lib/ai/env';
 import '../styles/global.css';
 
@@ -13,12 +15,18 @@ interface Props extends Partial<SeoProps> {
    * Leave it out on pages that aren't a `pages` entry (blog, 404): the Copilot bar is hidden there.
    */
   pageSlug?: string;
+  /**
+   * Let the first section run under the floating header (pages that start with a hero).
+   * Other pages get top padding so the header never covers their content.
+   */
+  flush?: boolean;
 }
 
 const {
-  title = 'Standard Agency Framework | Astro + Keystatic',
-  description = 'Production-ready agency standardization framework built with Astro, Keystatic CMS, Tailwind CSS, and Gemini AI Copilot.',
+  title = 'Bali Builders Group',
+  description = 'Bali Builders Group develops, designs, builds, sources and sells villas in Bali.',
   pageSlug,
+  flush = false,
   language = 'en',
   ...seo
 } = Astro.props;
@@ -27,7 +35,7 @@ const showAi = isAiCopilotEnabled() && !!pageSlug;
 ---
 
 <!doctype html>
-<html lang={language} class="scroll-smooth">
+<html lang={language}>
   <head>
     <meta charset="UTF-8" />
     <Analytics />
@@ -42,16 +50,27 @@ const showAi = isAiCopilotEnabled() && !!pageSlug;
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@200..800&display=swap"
       rel="stylesheet"
     />
   </head>
   <body class="min-h-screen flex flex-col">
     <Header />
-    <main class="flex-grow">
+    <main class:list={['flex-grow', !flush && 'pt-24 sm:pt-28']}>
       <slot />
     </main>
     <Footer />
+    <ScrollRuler />
+    <ContactDock />
     {showAi && <AiAssistantBar pageSlug={pageSlug} />}
+
+    <script>
+      import { initCounters, initReveals, initSmoothScroll, initSplitHeadings } from '../lib/motion';
+
+      initSmoothScroll();
+      initSplitHeadings();
+      initReveals();
+      initCounters();
+    </script>
   </body>
 </html>

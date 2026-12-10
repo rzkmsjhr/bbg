@@ -19,8 +19,9 @@ The design rules for every site built from this starter. The tokens are defined 
 
 | Scale | Utility prefix | Default | Use for |
 |---|---|---|---|
-| Neutral | `neutral-50` to `neutral-950` | Tailwind slate | Text, surfaces, borders, dark panels |
-| Brand | `brand-50` to `brand-950` | Tailwind indigo | Accents, highlighted words, featured states, links on dark |
+| Neutral | `neutral-50` to `neutral-950` | Cool grey, ink `#101828` (BBG) | Text, surfaces, borders, dark panels. `neutral-100` is the page canvas |
+| Brand | `brand-50` to `brand-950` | BBG navy, `#314C79` = `brand-700` | Featured states, the facts panel, button hover |
+| Accent | `accent-50` to `accent-950` | BBG mint to teal, `#57BDA2` = `accent-400`, `#2494A2` = `accent-600` | The bracketed accent word in headlines, focus rings, links on dark |
 | Success | `success-*` | Tailwind emerald | Status dots, positive states |
 | Warning | `warning-*` | Tailwind amber | Warnings, "action needed" notices |
 | Danger | `danger-*` | Tailwind rose | Errors, destructive states |
@@ -37,18 +38,18 @@ The design rules for every site built from this starter. The tokens are defined 
 | Subtle text, labels | `neutral-500` / `neutral-400` | `neutral-400` / `neutral-500` |
 | Surface | `white`, `neutral-50` | `neutral-900`, `neutral-800` |
 | Border | `neutral-200` (`/80` for section dividers) | `neutral-800` |
-| Accent | `brand-600` | `brand-400` |
+| Accent | `accent-600` (large text) / `accent-700` (small text) | `accent-300` |
 
 **Re-theming a client project.** Replace the `--color-brand-*` values in `global.css` with the client's brand scale (generate 50–950 from the main brand color). Change `--color-neutral-*` only if the brand calls for a warmer or cooler grey. Components need no edits.
 
-**Contrast.** Body text has to reach WCAG AA (4.5:1). On white, `neutral-500` is the lightest shade allowed for text. `neutral-400` on white is below AA, so keep it for non-essential decoration. Known gap: the demo index numbers ("01") and the `LabeledValue` labels use `neutral-400`. Switch them to `neutral-500` when a client needs strict AA.
+**Contrast.** Body text has to reach WCAG AA (4.5:1). On white, `neutral-500` is the lightest shade allowed for text. `neutral-400` on white is below AA, so keep it for non-essential decoration. `accent-600` reaches only 3:1 on the canvas, so use it for text 24px and up (the `Accent` atom in headlines). Small accent text uses `accent-700`. On the navy panel, body text is `brand-100` (`Text tone="on-brand"`).
 
 ### Typography
 
 | Token | Value | Use |
 |---|---|---|
-| `font-sans` | Plus Jakarta Sans → system UI | Everything (set on `<body>`) |
-| `font-mono` | JetBrains Mono → system mono | Numbers, indexes, technical labels, code |
+| `font-sans` | Inter Tight (variable, 200–800) → system UI | Everything (set on `<body>`) |
+| `font-mono` | System mono | Code only |
 
 Fonts load from Google Fonts in `src/layouts/Layout.astro`. To change a font, update both the `<link>` there and the token.
 
@@ -58,17 +59,19 @@ The `Heading` atom (`src/components/atoms/Heading.astro`) provides these sizes:
 
 | `size` | Classes | Typical use |
 |---|---|---|
-| `display` | `text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-[1.1]` | Hero H1 |
-| `2xl` | `text-3xl sm:text-4xl lg:text-5xl font-extrabold leading-tight` | Minimal hero H1, dark CTA panel |
-| `xl` | `text-3xl sm:text-4xl font-extrabold` | Section H2 (default) |
-| `lg` | `text-2xl sm:text-3xl font-extrabold` | Compact section H2 (stats, split CTA, rich text) |
-| `md` | `text-xl font-bold` | Card H3 (services) |
-| `sm` | `text-lg font-bold leading-snug` | Card H3 (case studies, pricing) |
-| `xs` | `text-base font-bold` | Small card H3 (features) |
+| `mega` | `clamp(3.25rem, 10vw, 9rem)`, medium, leading 0.88 | Hero H1 |
+| `index` | `clamp(2.75rem, 7.5vw, 7rem)`, medium, leading 0.88 | Oversized list entries (services index H3) |
+| `display` | `text-5xl sm:text-6xl lg:text-7xl font-medium leading-[0.92]` | Section H2 |
+| `2xl` | `text-4xl sm:text-5xl lg:text-6xl font-medium leading-[0.95]` | H2 on a panel (facts) |
+| `xl` | `text-3xl sm:text-4xl font-medium` | Compact section H2 |
+| `lg` | `text-2xl sm:text-3xl font-medium` | Card H3 (projects) |
+| `md` | `text-xl font-semibold` | Small card H3 |
+| `sm` | `text-lg font-semibold leading-snug` | Small card H3 |
+| `xs` | `text-base font-semibold` | Smallest H3 |
 
-All heading sizes use `tracking-tight` where they are extrabold.
+Big sizes are medium weight with negative tracking (−0.025em to −0.045em), so large type reads tight and editorial. A headline can end in a bracketed accent word: `{heading} <Accent word="brick" />`.
 
-The `Text` atom provides body sizes: `lead` (`text-lg`, the intro under a section heading), `body` (`text-base`), `sm` (cards), and `xs` (meta). Its tones are `muted` (default, `neutral-600`), `default`, `subtle`, `inverse`, and `inverse-muted`.
+The `Text` atom provides body sizes: `lead` (`text-lg`), `blurb` (16px semibold, tight leading: the short copy set beside big headlines), `body` (`text-base`), `sm` (cards), and `xs` (meta). Its tones are `muted` (default, `neutral-600`), `strong` (`neutral-900`), `default`, `subtle`, `inverse`, `inverse-muted`, and `on-brand`.
 
 ### Spacing, layout, shape
 
@@ -76,12 +79,12 @@ The `Text` atom provides body sizes: `lead` (`text-lg`, the intro under a sectio
 |---|---|
 | Page width | `Container`: `max-w-7xl` (page) · `max-w-5xl` (wide) · `max-w-3xl` (prose) |
 | Gutters | `px-4 sm:px-6 lg:px-8`, from `Container` only |
-| Section rhythm | `Section`: `py-16` (md) · `py-20` (lg, default) · `py-20 lg:py-28` (xl, hero) |
+| Section rhythm | `py-28 sm:py-40` for the homepage sections; `Section`: `py-16` (md) · `py-20` (lg, default) · `py-20 lg:py-28` (xl) |
 | Section header → content | `mb-14` |
 | Grid gaps | `gap-8` for card grids, `gap-6` for dense grids |
-| Radius | `rounded-lg` buttons · `rounded-xl` cards · `rounded-2xl` feature cards and panels · `rounded-3xl` hero-scale panels · `rounded-full` pills, dots, avatars |
+| Radius | `rounded-full` buttons, header, pills · `rounded-lg`/`rounded-xl` photos · `rounded-[1.75rem]` cards · `rounded-[2rem]` and up for panels |
 | Shadow | `shadow-xs` resting cards · `shadow-md` hover lift · `shadow-xl` dark panels |
-| Section divider | `border-b border-neutral-200/80`, applied by `Section` |
+| Section divider | None by default (`Section divider` opts in) |
 
 ### Breakpoints
 
@@ -116,13 +119,14 @@ src/components/
 
 | Atom | Purpose |
 |---|---|
-| `Button` | CTA link. Variants: `primary`, `secondary`, `inverse`, `inverse-muted`, `brand`, `link`. Sizes: `sm`, `md`. `block` gives full width. |
+| `Button` | Pill CTA link. Variants: `primary`, `secondary`, `inverse`, `inverse-muted`, `brand`, `glass`, `link`. Sizes: `sm`, `md`, `lg`. `block` gives full width, `arrow` adds a →. |
+| `Accent` | The bracketed accent word that ends a big headline: `(brick)`. `tone` is `default` or `inverse`. |
 | `Heading` | `as` (any element, default `h2`) × `size` (see type scale) × `tone` (`default`, `inverse`, `inherit`). |
 | `Text` | Body copy. `as` (any element, default `p`) × `size` × `tone`. |
 | `Eyebrow` | Uppercase kicker above a heading. Always a `<p>`. |
 | `Badge` | `tag`, `label`, `status` (with dot), `brand`. |
 | `StatusDot` | Decorative status dot (`success`, `warning`, `danger`), optional ring. |
-| `LogoMark` | Square monogram. Replace with the client's SVG logo. |
+| `LogoMark` | Square monogram, the fallback when Site Settings has no logo. |
 | `Container` | Width plus gutters. |
 | `Section` | Section shell: tone (`default`, `muted`, `inverse`), spacing, divider, container. |
 | `Prose` | Typography for CMS-generated HTML (blog post bodies), built on `@tailwindcss/typography`. `size` (`lg`, `base`) × `tone` (`default`, `inverse`). Its colors come from the `prose-tokens` utility in `global.css`, so re-theming the tokens re-themes posts. Adjust the look with `prose-*:` modifiers in the atom, not custom CSS. |
@@ -130,15 +134,15 @@ src/components/
 | Molecule | Purpose |
 |---|---|
 | `SectionHeader` | Eyebrow, heading, and description. Renders nothing when all are empty. |
-| `CtaGroup` | Primary and secondary buttons. `tone="dark"` switches to the inverse variants. |
-| `Card` | Panel. `outline`, `muted`, `inverse` × padding × radius, plus `interactive` hover. |
-| `StatItem` | Big value, label, and detail. |
-| `LabeledValue` | Small uppercase label above a value ("Scope", "Key Outcome"). |
-| `Brand` | Logo mark plus site name. |
+| `Card` | Panel. `outline`, `muted`, `inverse`, `glass` (frosted iOS-style glass for use over photos or motion) × padding (up to `xl`) × radius (up to `4xl`), plus `interactive` hover. |
+| `Brand` | The logo image from Site Settings (`logo`, `logoInverse`), or the monogram plus name. |
+| `Lightbox` | Full-screen photo viewer (native `<dialog>`). Links with `data-lightbox-for="<id>"` open it; they still open the photo without JS. Pair with `largestVariant()` from `src/lib/images.ts` for the sharpest local copy. |
 | `PostCard` | Blog teaser, the whole card is one link. `featured` for the wide version, `as` for the heading level. |
 | `PostMeta` | Date · reading time · author line. |
 
-Organisms: `Header`, `Footer`, `AiAssistantBar`, `SeoHead`, `Analytics`, and `BlogIndex` (category filters, featured post, and post grid for `/blog/` and its category pages).
+Organisms: `Header` (floating pill, popover menu), `Footer`, `ScrollRuler` (tick ruler on the right edge), `ContactDock` (WhatsApp button), `AiAssistantBar`, `SeoHead`, `Analytics`, and `BlogIndex` (category filters, featured post, and post grid for `/blog/` and its category pages).
+
+Sections: `hero`, `showcase`, `services`, `projects`, `facts`, `contact`.
 
 ### Typography: `Heading`, `Text`, `Eyebrow`
 
@@ -227,7 +231,19 @@ Production builds rename Tailwind classes to short names (`md:grid-cols-3` → a
 
 ---
 
-## 8. Checklist for a new section
+## 8. Motion
+
+The motion layer lives in `src/lib/motion.ts`: Lenis smooth scrolling driven by GSAP's ticker, with ScrollTrigger registered once. Sections import `gsap` and `ScrollTrigger` from there, never from the packages directly.
+
+- **Static first.** Every section renders a complete layout without JavaScript. Scripts switch a section into its animated mode with a data attribute (`data-mode="3d"`, `data-mode="pin"`, `data-pinned`), and the animated layout is written as `group-data-[mode=…]` classes. Hidden "from" states are set by the script, never in the markup.
+- **Reduced motion.** Check `motionAllowed()` (or a `gsap.matchMedia` query) before any movement. With reduced motion there is no smooth scroll, pinning, dealing, drift, orbit, flips, or intro.
+- **Helpers.** `data-reveal` (fade up on enter, `data-reveal-delay`), `data-split` (headline words rise from a mask), `data-count` (numbers count up), `data-smear` (the photo gets a navy and mint split that follows scroll speed), `data-drift` (CSS float).
+- **Literal classes.** Tailwind only generates classes it can read in the source, so never build a class name from a template string.
+- **Separate layers.** A scrubbed scroll tween and an entrance or pointer tween never animate the same property on the same element. Nest a wrapper per motion source.
+
+---
+
+## 9. Checklist for a new section
 
 1. `npm run make:section <name>` (the template already uses `Section`, `SectionHeader`, `Card`, `Heading`, and `Text`).
 2. Register it in `keystatic.config.ts`, `SectionRenderer.astro`, and `src/lib/ai/prompt.ts` (see `AGENTS.md`).

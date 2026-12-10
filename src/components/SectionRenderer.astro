@@ -1,13 +1,10 @@
 ---
 import HeroSection from './sections/HeroSection.astro';
+import ShowcaseSection from './sections/ShowcaseSection.astro';
 import ServicesSection from './sections/ServicesSection.astro';
-import FeaturesSection from './sections/FeaturesSection.astro';
-import StatsSection from './sections/StatsSection.astro';
-import CaseStudiesSection from './sections/CaseStudiesSection.astro';
-import TestimonialsSection from './sections/TestimonialsSection.astro';
-import PricingSection from './sections/PricingSection.astro';
-import CtaSection from './sections/CtaSection.astro';
-import RichTextSection from './sections/RichTextSection.astro';
+import ProjectsSection from './sections/ProjectsSection.astro';
+import FactsSection from './sections/FactsSection.astro';
+import ContactSection from './sections/ContactSection.astro';
 
 interface Props {
   section: {
@@ -17,32 +14,19 @@ interface Props {
   index?: number;
 }
 
-const { section, index } = Astro.props;
+const { section } = Astro.props;
 
-const knownSections = [
-  'hero',
-  'services',
-  'features',
-  'stats',
-  'caseStudies',
-  'testimonials',
-  'pricing',
-  'ctaBanner',
-  'richText',
-];
+const knownSections = ['hero', 'showcase', 'services', 'projects', 'facts', 'contact'];
 
 const isUnknown = !knownSections.includes(section.discriminant);
 ---
 
 {section.discriminant === 'hero' && <HeroSection {...section.value} />}
+{section.discriminant === 'showcase' && <ShowcaseSection {...section.value} />}
 {section.discriminant === 'services' && <ServicesSection {...section.value} />}
-{section.discriminant === 'features' && <FeaturesSection {...section.value} />}
-{section.discriminant === 'stats' && <StatsSection {...section.value} />}
-{section.discriminant === 'caseStudies' && <CaseStudiesSection {...section.value} />}
-{section.discriminant === 'testimonials' && <TestimonialsSection {...section.value} />}
-{section.discriminant === 'pricing' && <PricingSection {...section.value} />}
-{section.discriminant === 'ctaBanner' && <CtaSection {...section.value} />}
-{section.discriminant === 'richText' && <RichTextSection {...section.value} />}
+{section.discriminant === 'projects' && <ProjectsSection {...section.value} />}
+{section.discriminant === 'facts' && <FactsSection {...section.value} />}
+{section.discriminant === 'contact' && <ContactSection {...section.value} />}
 
 {isUnknown && import.meta.env.DEV && (
   <div class="my-6 max-w-4xl mx-auto p-6 rounded-xl border-2 border-dashed border-warning-300 bg-warning-50/50 text-neutral-800 text-center">

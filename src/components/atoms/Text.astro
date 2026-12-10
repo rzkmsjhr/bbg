@@ -2,8 +2,8 @@
 /**
  * Atom: body copy. Use it for every paragraph that isn't a heading.
  *
- * Sizes:  lead (intro under a section heading) · body · sm · xs
- * Tones:  muted (default) · default · subtle · inverse · inverse-muted
+ * Sizes:  lead (intro under a section heading) · blurb (short dense copy beside big type) · body · sm · xs
+ * Tones:  muted (default) · strong · default · subtle · inverse · inverse-muted · on-brand
  *
  * `as` takes any element (li, label, figcaption, time, dd, a…), with that element's
  * attributes typed and passed through: <Text as="time" datetime="2026-11-18" size="sm">
@@ -15,16 +15,21 @@ export const textVariants = cva('', {
   variants: {
     size: {
       lead: 'text-lg leading-relaxed',
+      // Short, dense blurbs set off-grid next to big headlines (hero, section intros).
+      blurb: 'text-base font-semibold tracking-[-0.01em] leading-[1.15]',
       body: 'text-base leading-relaxed',
       sm: 'text-sm leading-relaxed',
       xs: 'text-xs',
     },
     tone: {
+      strong: 'text-neutral-900',
       default: 'text-neutral-700',
       muted: 'text-neutral-600',
       subtle: 'text-neutral-500',
       inverse: 'text-white',
       'inverse-muted': 'text-neutral-400',
+      // Body text on the navy brand panel (brand-700): AA contrast.
+      'on-brand': 'text-brand-100',
     },
   },
   defaultVariants: { size: 'body', tone: 'muted' },

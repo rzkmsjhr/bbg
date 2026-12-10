@@ -1,76 +1,113 @@
 ---
+/**
+ * Organism: the ink footer. Tagline and link columns on top, the white logo set
+ * across the full width underneath, copyright and credit at the bottom.
+ * Column titles are <p>, not headings (DESIGN.md §4).
+ */
 import { getNavigation, getSiteSettings } from '../../lib/keystatic';
 import { isAiCopilotEnabled } from '../../lib/ai/env';
 import { cmsEntryPath, cmsMode } from '../../lib/security/cms';
 import Container from '../atoms/Container.astro';
-import Brand from '../molecules/Brand.astro';
 
 const navigation = await getNavigation();
+const siteSettings = await getSiteSettings();
 // CMS links show only on Copilot-enabled deployments, and only when the CMS is reachable.
 const showCmsLink = isAiCopilotEnabled() && cmsMode() !== 'disabled';
 const cmsHref = cmsEntryPath();
-const siteSettings = await getSiteSettings();
 
-const agencyName = siteSettings?.agencyName || 'Standard Agency';
-const tagline = siteSettings?.tagline || 'Digital systems and bespoke product engineering.';
-const contactEmail = siteSettings?.contactEmail || 'hello@standardagency.dev';
-const location = siteSettings?.location || 'San Francisco & Remote';
-const footerNotice =
-  navigation?.footerNotice ||
-  `© ${new Date().getFullYear()} ${agencyName}. Built with Astro, Keystatic & Gemini.`;
+const siteName = siteSettings?.agencyName || 'Bali Builders Group';
+const tagline = siteSettings?.tagline;
+const email = siteSettings?.contactEmail;
+const phone = siteSettings?.contactPhone;
+const address = siteSettings?.location;
+const social = (siteSettings?.socialProfiles ?? []).filter((url): url is string => !!url);
+const links = navigation?.links ?? [];
+const services = navigation?.services ?? [];
+const footerNotice = navigation?.footerNotice || `© ${new Date().getFullYear()} ${siteName}`;
+
+const title = 'mb-4 text-sm font-semibold text-neutral-500';
+const link = 'text-[0.9375rem] font-semibold text-neutral-300 transition-colors hover:text-white';
+const socialLabel = (url: string) => {
+  const host = new URL(url).hostname.replace(/^www\./, '');
+  const handle = new URL(url).pathname.replace(/\//g, '');
+  return host.startsWith('instagram') && handle ? `@${handle}` : host;
+};
 ---
 
-<footer class="bg-neutral-900 text-neutral-300 py-16 border-t border-neutral-800">
-  <Container>
-    <div class="grid grid-cols-1 md:grid-cols-12 gap-12 pb-12 border-b border-neutral-800">
-      <div class="md:col-span-6">
-        <div class="mb-4">
-          <Brand name={agencyName} size="sm" tone="inverse" />
-        </div>
-        <p class="text-sm text-neutral-400 max-w-sm leading-relaxed mb-6">
-          {tagline}
-        </p>
-        <div class="space-y-1 text-xs text-neutral-400 font-mono">
-          <p>Location: <span class="text-neutral-300">{location}</span></p>
-          <p>Inquiries: <a href={`mailto:${contactEmail}`} class="text-brand-400 hover:underline">{contactEmail}</a></p>
-        </div>
+<footer class="bg-neutral-950 text-neutral-300">
+  <Container class="max-w-[1440px] pt-20 pb-24 sm:pt-24 sm:pb-28">
+    <div class="grid grid-cols-1 gap-14 lg:grid-cols-12">
+      <div class="lg:col-span-5">
+        {tagline && (
+          <p class="max-w-md text-3xl font-medium tracking-[-0.035em] leading-[1.02] text-white sm:text-4xl">{tagline}</p>
+        )}
+        {email && (
+          <a href={`mailto:${email}`} class="mt-6 inline-block text-[0.9375rem] font-semibold text-accent-300 hover:text-accent-200">
+            {email}
+          </a>
+        )}
       </div>
 
-      <nav aria-label="Footer" class="md:col-span-3">
-        <p class="text-xs font-mono uppercase tracking-wider text-neutral-400 mb-4 font-bold">Navigation</p>
-        <ul class="space-y-2.5 text-sm">
-          <li><a href="/#services" class="hover:text-white transition-colors">Services</a></li>
-          <li><a href="/#work" class="hover:text-white transition-colors">Client Work</a></li>
-          <li><a href="/blog/" class="hover:text-white transition-colors">Blog</a></li>
-          <li><a href="/#pricing" class="hover:text-white transition-colors">Pricing & Scope</a></li>
-          <li><a href="/#contact" class="hover:text-white transition-colors">Contact</a></li>
-        </ul>
-      </nav>
+      <div class="grid grid-cols-2 gap-10 sm:grid-cols-3 lg:col-span-7">
+        <nav aria-label="Footer">
+          <p class={title}>Company</p>
+          <ul class="space-y-2.5">
+            {links.map((l) => (
+              <li><a href={l.href} class={link}>{l.label}</a></li>
+            ))}
+          </ul>
+        </nav>
 
-      <div class="md:col-span-3">
-        <p class="text-xs font-mono uppercase tracking-wider text-neutral-400 mb-4 font-bold">Platform Architecture</p>
-        <ul class="space-y-2 text-xs font-mono text-neutral-400">
-          <li>&bull; Astro 7 Static / SSR</li>
-          <li>&bull; Keystatic Git CMS</li>
-          <li>&bull; Tailwind CSS v4</li>
-          <li>&bull; Google Gemini 2.5 SDK</li>
-          {showCmsLink && (
-            <li class="pt-2">
-              <a href={cmsHref} class="text-success-400 hover:underline font-semibold">
-                &rarr; Open CMS Admin
-              </a>
-            </li>
-          )}
-        </ul>
+        {services.length > 0 && (
+          <nav aria-label="Services">
+            <p class={title}>Services</p>
+            <ul class="space-y-2.5">
+              {services.map((l) => (
+                <li><a href={l.href} class={link}>{l.label}</a></li>
+              ))}
+            </ul>
+          </nav>
+        )}
+
+        <div class="col-span-2 sm:col-span-1">
+          <p class={title}>Office</p>
+          {address && <address class="whitespace-pre-line text-[0.9375rem] font-semibold not-italic leading-snug text-neutral-300">{address}</address>}
+          <ul class="mt-4 space-y-2.5">
+            {phone && (
+              <li><a href={`tel:${phone.replace(/[^\d+]/g, '')}`} class={link}>{phone}</a></li>
+            )}
+            {social.map((url) => (
+              <li><a href={url} class={link} rel="me noopener" target="_blank">{socialLabel(url)}</a></li>
+            ))}
+          </ul>
+        </div>
       </div>
     </div>
 
-    <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-neutral-500 font-mono">
+    {siteSettings?.logoInverse ? (
+      <img
+        src={siteSettings.logoInverse}
+        alt=""
+        aria-hidden="true"
+        width="261"
+        height="85"
+        loading="lazy"
+        decoding="async"
+        class="mt-24 h-auto w-full select-none sm:w-[62%]"
+      />
+    ) : (
+      <p aria-hidden="true" class="mt-24 whitespace-nowrap text-[10vw] font-medium leading-[0.8] tracking-[-0.05em] text-white">
+        {siteName}
+      </p>
+    )}
+
+    <div class="mt-12 flex flex-col gap-3 border-t border-neutral-800 pt-6 text-sm font-semibold text-neutral-500 sm:flex-row sm:items-center sm:justify-between">
       <p>{footerNotice}</p>
-      <div class="flex items-center gap-4">
-        <span>Git-Backed CMS</span>
-        <span>&bull;</span>
-        <span>Gemini AI Copilot Ready</span>
+      <div class="flex items-center gap-5">
+        {showCmsLink && (
+          <a href={cmsHref} class="text-accent-300 hover:text-accent-200">Open CMS</a>
+        )}
+        <p>Website by <a href="https://madeindonesia.com/" class="text-neutral-300 hover:text-white">MadeIndonesia</a></p>
       </div>
     </div>
   </Container>

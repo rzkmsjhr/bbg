@@ -1,0 +1,66 @@
+---
+/**
+ * Section: facts. Big numbers on the BBG navy panel. Values with digits count up
+ * when they scroll into view ([data-count], src/lib/motion.ts); "20+" keeps its "+".
+ * Values are <p>, not headings (DESIGN.md §4).
+ */
+import Heading from '../atoms/Heading.astro';
+import Text from '../atoms/Text.astro';
+import Accent from '../atoms/Accent.astro';
+
+interface Item {
+  value?: string;
+  label?: string;
+  detail?: string;
+}
+
+interface Props {
+  heading: string;
+  accent?: string;
+  intro?: string;
+  items?: readonly Item[];
+}
+
+const { heading, accent, intro, items = [] } = Astro.props;
+---
+
+<section class="px-3 py-10 sm:px-5 sm:py-16">
+  <div class="relative mx-auto max-w-[1440px] overflow-clip rounded-[2rem] bg-brand-700 px-6 py-16 text-white sm:rounded-[2.5rem] sm:px-12 sm:py-24">
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute -right-40 -top-40 size-[36rem] rounded-full bg-[radial-gradient(closest-side,var(--color-accent-500),transparent)] opacity-40"
+    ></div>
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute -bottom-56 -left-32 size-[30rem] rounded-full bg-[radial-gradient(closest-side,var(--color-brand-400),transparent)] opacity-30"
+    ></div>
+
+    <div class="relative grid gap-8 lg:grid-cols-12">
+      <Heading size="2xl" tone="inverse" class="lg:col-span-8" data-split>
+        {heading} <Accent word={accent} tone="inverse" />
+      </Heading>
+      {intro && (
+        <Text size="blurb" tone="on-brand" class="max-w-sm lg:col-span-3 lg:col-start-10 lg:self-end" data-reveal>
+          {intro}
+        </Text>
+      )}
+    </div>
+
+    <div class="relative mt-16 grid gap-x-8 gap-y-12 border-t border-white/15 pt-10 sm:mt-24 sm:grid-cols-2 lg:grid-cols-4">
+      {items.map((item, i) => (
+        <div data-reveal data-reveal-delay={String(i * 0.08)}>
+          {item.value && (
+            <p
+              class="text-[clamp(3.5rem,7vw,6.5rem)] font-medium leading-none tracking-[-0.05em] tabular-nums text-white"
+              data-count
+            >
+              {item.value}
+            </p>
+          )}
+          {item.label && <p class="mt-5 text-lg font-semibold tracking-tight text-white">{item.label}</p>}
+          {item.detail && <Text size="sm" tone="on-brand" class="mt-2 max-w-[18rem]">{item.detail}</Text>}
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

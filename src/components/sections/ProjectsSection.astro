@@ -1,0 +1,166 @@
+---
+/**
+ * Section: projects. A row of project cards. On large screens with motion allowed
+ * the section pins and vertical scrolling moves the row sideways (data-mode="pin"),
+ * with each photo drifting inside its frame. Otherwise the row is a native
+ * horizontal scroller with snap points.
+ */
+import Heading from '../atoms/Heading.astro';
+import Text from '../atoms/Text.astro';
+import Accent from '../atoms/Accent.astro';
+import Button from '../atoms/Button.astro';
+
+interface Item {
+  name: string;
+  location?: string;
+  status?: string;
+  summary?: string;
+  facts?: string;
+  image?: { src?: string; alt?: string };
+  link?: string;
+}
+
+interface Props {
+  heading: string;
+  accent?: string;
+  intro?: string;
+  ctaText?: string;
+  ctaLink?: string;
+  items?: readonly Item[];
+}
+
+const { heading, accent, intro, ctaText, ctaLink, items = [] } = Astro.props;
+---
+
+<section id="projects" class="group/projects relative" data-projects>
+  <div data-projects-track>
+    <div
+      class="flex flex-col justify-center py-24 sm:py-32 group-data-[mode=pin]/projects:sticky group-data-[mode=pin]/projects:top-0 group-data-[mode=pin]/projects:h-svh group-data-[mode=pin]/projects:overflow-clip group-data-[mode=pin]/projects:py-0 group-data-[mode=pin]/projects:pt-20"
+    >
+      <div class="mx-auto grid w-full max-w-[1440px] gap-6 px-4 sm:px-8 lg:grid-cols-12 lg:items-end">
+        <Heading size="display" class="lg:col-span-7" data-split>
+          {heading} <Accent word={accent} />
+        </Heading>
+        <div class="flex flex-col items-start gap-5 lg:col-span-4 lg:col-start-9">
+          {intro && <Text size="blurb" tone="strong" class="max-w-sm">{intro}</Text>}
+          {ctaText && ctaLink && <Button href={ctaLink} variant="secondary" arrow>{ctaText}</Button>}
+        </div>
+      </div>
+
+      <ul
+        class="mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-6 [scrollbar-width:none] sm:mt-14 sm:gap-5 sm:px-8 group-data-[mode=pin]/projects:w-max group-data-[mode=pin]/projects:snap-none group-data-[mode=pin]/projects:overflow-visible lg:px-[max(2rem,calc((100vw-1440px)/2+2rem))]"
+        data-projects-rail
+        aria-label="Projects"
+      >
+        {items.map((item) => {
+          const Tag = item.link ? 'a' : 'div';
+          return (
+            <li class="w-[84vw] shrink-0 snap-start sm:w-[58vw] lg:w-[min(40vw,68svh)]">
+              <Tag
+                href={item.link}
+                class="group/card flex h-full flex-col rounded-[1.75rem] bg-white p-2.5 shadow-xs transition-shadow hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
+              >
+                <div class="relative aspect-[16/10] overflow-hidden rounded-[1.25rem] bg-neutral-200">
+                  {item.image?.src && (
+                    <img
+                      src={item.image.src}
+                      alt={item.image.alt ?? ''}
+                      width="1024"
+                      height="640"
+                      loading="lazy"
+                      decoding="async"
+                      data-projects-img
+                      class="size-full scale-[1.14] object-cover transition-[scale] duration-700 ease-out group-hover/card:scale-[1.2]"
+                    />
+                  )}
+                  {item.status && (
+                    <span class="absolute left-3 top-3 rounded-full bg-white/80 px-3 py-1.5 text-xs font-semibold text-neutral-900 backdrop-blur-md">
+                      {item.status}
+                    </span>
+                  )}
+                </div>
+                <div class="flex flex-1 flex-col gap-3 px-3 pb-3 pt-5">
+                  <div class="flex items-start justify-between gap-4">
+                    <div>
+                      <Heading as="h3" size="lg">{item.name}</Heading>
+                      {item.location && <Text size="sm" tone="subtle" class="mt-1 font-semibold">{item.location}</Text>}
+                    </div>
+                    {item.link && (
+                      <span
+                        aria-hidden="true"
+                        class="grid size-10 shrink-0 place-items-center rounded-full bg-neutral-100 text-neutral-900 transition-colors group-hover/card:bg-neutral-900 group-hover/card:text-white"
+                      >
+                        &rarr;
+                      </span>
+                    )}
+                  </div>
+                  {item.summary && <Text size="sm" class="max-w-md">{item.summary}</Text>}
+                  {item.facts && <Text size="sm" tone="default" class="mt-auto pt-1 font-semibold text-accent-700">{item.facts}</Text>}
+                </div>
+              </Tag>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { gsap, ScrollTrigger } from '../../lib/motion';
+
+  const section = document.querySelector<HTMLElement>('[data-projects]');
+  const track = section?.querySelector<HTMLElement>('[data-projects-track]');
+  const rail = section?.querySelector<HTMLElement>('[data-projects-rail]');
+
+  if (section && track && rail) {
+    const mm = gsap.matchMedia();
+    mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
+      section.dataset.mode = 'pin';
+      const distance = () => Math.max(0, rail.scrollWidth - window.innerWidth);
+      const sizeTrack = () => {
+        track.style.height = `${distance() + window.innerHeight}px`;
+      };
+      sizeTrack();
+      ScrollTrigger.addEventListener('refreshInit', sizeTrack);
+
+      const slide = gsap.to(rail, {
+        x: () => -distance(),
+        ease: 'none',
+        scrollTrigger: {
+          trigger: track,
+          start: 'top top',
+          end: 'bottom bottom',
+          scrub: 0.6,
+          invalidateOnRefresh: true,
+        },
+      });
+
+      // Each photo drifts against the slide inside its frame.
+      gsap.utils.toArray<HTMLElement>('[data-projects-img]', rail).forEach((img) => {
+        gsap.fromTo(
+          img,
+          { xPercent: 6 },
+          {
+            xPercent: -6,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: img,
+              containerAnimation: slide,
+              start: 'left right',
+              end: 'right left',
+              scrub: true,
+            },
+          }
+        );
+      });
+
+      ScrollTrigger.refresh();
+      return () => {
+        ScrollTrigger.removeEventListener('refreshInit', sizeTrack);
+        track.style.height = '';
+        delete section.dataset.mode;
+      };
+    });
+  }
+</script>
