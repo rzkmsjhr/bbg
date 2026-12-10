@@ -237,6 +237,10 @@ html.lenis body {
 [data-wall-track] {
   animation: wall-rise 70s linear infinite;
 }
+/* Set by ContactSection while the wall is off screen. */
+[data-wall][data-paused] [data-wall-track] {
+  animation-play-state: paused;
+}
 
 /* Lightbox (molecules/Lightbox.astro): fade the dialog and its backdrop in and out. */
 [data-lightbox],

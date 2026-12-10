@@ -227,6 +227,7 @@ Production builds rename Tailwind classes to short names (`md:grid-cols-3` → a
 
 - Don't target Tailwind classes from CSS files or `querySelector`. Use an `id`, a `data-*` attribute, or a semantic class that Tailwind doesn't style.
 - Classes that appear in a script (e.g. `el.classList.add('hidden')`) are detected and kept automatically.
+- Never put a quote mark inside a class (`content-['']`, `font-['Inter']`). The obfuscator skips the whole `class` attribute but still renames those classes in the CSS, so the element loses every style. The build prints a warning when it finds one. `before:` and `after:` classes already set an empty `content`.
 - To debug a renamed class, look it up in `dist/class-map.json`, or build with `OBFUSCATE_CLASSES=false`.
 
 ---

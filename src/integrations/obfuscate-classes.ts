@@ -36,6 +36,10 @@ import {
 
 const SCRIPT_OR_STYLE = /<(script|style)\b([^>]*)>([\s\S]*?)<\/\1>/gi;
 const DATA_SCRIPT = /type=["']?application\/(ld\+)?json/i;
+// The package skips any class attribute whose value holds a quote mark (its pattern is
+// `(["'])([^"']*?)\1`), but still renames those classes in the CSS, so the element
+// loses all its styles. Such attributes are reported at build time.
+const QUOTED_CLASS_ATTR = /\bclass\s*=\s*(?:"([^"]*['][^"]*)"|'([^']*["][^']*)')/gi;
 
 function walk(dir: string, ext: string, out: string[] = []): string[] {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -112,6 +116,7 @@ export default function obfuscateClasses(opts: ObfuscateClassesOptions): AstroIn
         const used = new Map<string, number>();
         const styled = new Set<string>();
         const scriptWords = new Set<string>();
+        const quotedClasses = new Set<string>();
         const collectCss = (text: string) => extractFromCss(text, '').forEach((c) => styled.add(c));
         css.forEach(collectCss);
         for (const [file, page] of html) {
@@ -119,6 +124,9 @@ export default function obfuscateClasses(opts: ObfuscateClassesOptions): AstroIn
             page,
             (markup) => {
               extractFromHtml(markup, file).forEach((c) => used.set(c, (used.get(c) ?? 0) + 1));
+              for (const m of markup.matchAll(QUOTED_CLASS_ATTR)) {
+                (m[1] ?? m[2]).split(/\s+/).filter((c) => /["']/.test(c)).forEach((c) => quotedClasses.add(c));
+              }
               return markup;
             },
             (style) => (collectCss(style), style),
@@ -126,6 +134,13 @@ export default function obfuscateClasses(opts: ObfuscateClassesOptions): AstroIn
               // JSON-LD and other data blocks never touch the DOM, so their words can't be class hooks.
               if (!DATA_SCRIPT.test(attrs)) js.split(/[^\w:\/\[\]\.\-!%#()&]+/).forEach((w) => scriptWords.add(w));
             },
+          );
+        }
+
+        if (quotedClasses.size) {
+          logger.warn(
+            `Class attributes containing ${[...quotedClasses].join(' ')} are left unrenamed while their CSS is renamed, ` +
+              `so those elements lose their styles. Remove the quote marks from these classes.`,
           );
         }
 

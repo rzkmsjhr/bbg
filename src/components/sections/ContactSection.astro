@@ -8,8 +8,9 @@
  * The copy sits on a rectangular glass panel (Card variant="glass") that frosts the
  * wall moving behind it.
  *
- * With motion allowed, a card now and then flips over to a different photo. With
- * reduced motion the wall stands still. Phones show 3 columns, tablets 4, desktops 6.
+ * With motion allowed, a card now and then flips over to a different photo, and the
+ * wall pauses while it is off screen. With reduced motion the wall stands still.
+ * Phones show 3 columns, tablets 4, desktops 6.
  */
 import Heading from '../atoms/Heading.astro';
 import Text from '../atoms/Text.astro';
@@ -49,7 +50,7 @@ const external = (href?: string) => !!href && /^https?:/.test(href);
   {columns.length > 0 && (
     <div aria-hidden="true" class="pointer-events-none absolute inset-0" data-wall data-photos={JSON.stringify(photos)}>
       <div
-        class="absolute inset-0 grid grid-cols-3 gap-4 px-4 sm:grid-cols-4 lg:grid-cols-6 [mask-image:linear-gradient(to_bottom,transparent,black_14%,black_86%,transparent)]"
+        class="absolute inset-0 grid grid-cols-3 gap-4 px-4 sm:grid-cols-4 lg:grid-cols-6"
       >
         {columns.map((cards, c) => (
           <div class:list={['min-w-0', c % 2 === 1 && '-mt-[calc(75%+0.5rem)]', hideBelow(c)]}>
@@ -77,6 +78,10 @@ const external = (href?: string) => !!href && /^https?:/.test(href);
           </div>
         ))}
       </div>
+      {/* Top and bottom fades in the page color. Cheaper than a mask-image on the moving
+          wall, which made the browser redraw the whole wall offscreen on every frame. */}
+      <div class="absolute inset-x-0 top-0 h-[14%] bg-linear-to-b from-neutral-100 to-transparent"></div>
+      <div class="absolute inset-x-0 bottom-0 h-[14%] bg-linear-to-t from-neutral-100 to-transparent"></div>
     </div>
   )}
 
@@ -147,6 +152,7 @@ const external = (href?: string) => !!href && /^https?:/.test(href);
       end: 'bottom top',
       onToggle: (self) => {
         running = self.isActive;
+        wall.toggleAttribute('data-paused', !running);
         next?.kill();
         if (running) next = gsap.delayedCall(0.6, flip);
       },

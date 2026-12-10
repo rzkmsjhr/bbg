@@ -24,19 +24,23 @@ export function motionAllowed(): boolean {
 let lenis: Lenis | null = null;
 
 /**
- * Starts smooth scrolling once per page. Also publishes the scroll velocity as the
- * `--scroll-v` custom property on <html> (−1…1), which `[data-smear]` photos use
- * for their brand-colored motion split.
+ * Starts smooth scrolling once per page. Also publishes the scroll velocity (−1…1) as
+ * the `--scroll-v` custom property, which `[data-smear]` photos use for their
+ * brand-colored motion split.
  *
  * The raw velocity jumps from frame to frame (every wheel tick), which made the
  * split flash on and off. It is eased toward its target and decays to 0, so the
  * split swells and fades smoothly.
+ *
+ * The value is written on the smear photos themselves, never on <html>: a custom
+ * property on the root is inherited by every element, so each write made the
+ * browser recompute styles for the whole page on every frame of scrolling.
  */
 export function initSmoothScroll(): Lenis | null {
   if (lenis || !motionAllowed()) return lenis;
 
   lenis = new Lenis({ lerp: 0.09, anchors: { offset: -24 }, autoRaf: false });
-  const root = document.documentElement;
+  const smears = [...document.querySelectorAll<HTMLElement>('[data-smear]')];
   let target = 0;
   let current = 0;
 
@@ -47,12 +51,14 @@ export function initSmoothScroll(): Lenis | null {
 
   gsap.ticker.add((time) => {
     lenis?.raf(time * 1000);
+    if (!smears.length) return;
     target *= 0.9;
     const next = current + (target - current) * 0.12;
     const settled = Math.abs(next) < 0.002;
     if (settled && current === 0) return;
     current = settled ? 0 : next;
-    root.style.setProperty('--scroll-v', current.toFixed(3));
+    const value = current.toFixed(3);
+    for (const el of smears) el.style.setProperty('--scroll-v', value);
   });
   gsap.ticker.lagSmoothing(0);
   return lenis;
