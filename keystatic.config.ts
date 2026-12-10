@@ -1,5 +1,6 @@
 import { config, fields, collection, singleton } from '@keystatic/core';
 import { blogSingleton, postsCollection } from './src/lib/cms/blog-schema';
+import { INTERESTS, inquirySingleton, projectsCollection, servicesCollection } from './src/lib/cms/projects-schema';
 
 // Safe check for process.env in both browser and node environments
 const getEnvVar = (key: string): string => {
@@ -140,42 +141,21 @@ export default config({
               }),
             },
             services: {
-              label: 'Services (big index list with preview)',
+              label: 'Services (land-to-keys index, from the Services collection)',
               schema: fields.object({
                 heading: fields.text({ label: 'Heading', validation: { isRequired: true } }),
                 accent: fields.text({ label: 'Accent word' }),
                 intro: fields.text({ label: 'Intro', multiline: true }),
-                items: fields.array(
-                  fields.object({
-                    title: fields.text({ label: 'Service name', validation: { isRequired: true } }),
-                    summary: fields.text({ label: 'Summary', multiline: true }),
-                    image: photo('Preview photo'),
-                    link: fields.text({ label: 'Link' }),
-                  }),
-                  { label: 'Services', itemLabel: (props) => props.fields.title.value || 'Service' }
-                ),
               }),
             },
             projects: {
-              label: 'Projects (horizontal scroll gallery)',
+              label: 'Projects (horizontal gallery of the projects marked "Show on the homepage")',
               schema: fields.object({
                 heading: fields.text({ label: 'Heading', validation: { isRequired: true } }),
                 accent: fields.text({ label: 'Accent word' }),
                 intro: fields.text({ label: 'Intro', multiline: true }),
                 ctaText: fields.text({ label: 'Button text' }),
                 ctaLink: fields.text({ label: 'Button link' }),
-                items: fields.array(
-                  fields.object({
-                    name: fields.text({ label: 'Project name', validation: { isRequired: true } }),
-                    location: fields.text({ label: 'Location' }),
-                    status: fields.text({ label: 'Status', description: 'e.g. "Completed" or "In development".' }),
-                    summary: fields.text({ label: 'Summary', multiline: true }),
-                    facts: fields.text({ label: 'Key facts', description: 'One line, e.g. "Land 2,242 m² · 3 villas".' }),
-                    image: photo('Photo'),
-                    link: fields.text({ label: 'Link' }),
-                  }),
-                  { label: 'Projects', itemLabel: (props) => props.fields.name.value || 'Project' }
-                ),
               }),
             },
             facts: {
@@ -192,6 +172,94 @@ export default config({
                   }),
                   { label: 'Facts', itemLabel: (props) => `${props.fields.value.value} ${props.fields.label.value}` }
                 ),
+              }),
+            },
+            pageHero: {
+              label: 'Page header (inner pages: big heading, intro, optional photo)',
+              schema: fields.object({
+                eyebrow: fields.text({ label: 'Eyebrow', description: 'Small line above the heading, e.g. "About us".' }),
+                heading: fields.text({ label: 'Heading', validation: { isRequired: true } }),
+                accent: fields.text({ label: 'Accent word' }),
+                intro: fields.text({ label: 'Intro', multiline: true }),
+                ctaText: fields.text({ label: 'Button text' }),
+                ctaLink: fields.text({ label: 'Button link' }),
+                image: photo('Photo'),
+              }),
+            },
+            story: {
+              label: 'Story (heading, paragraphs and a photo)',
+              schema: fields.object({
+                heading: fields.text({ label: 'Heading', validation: { isRequired: true } }),
+                accent: fields.text({ label: 'Accent word' }),
+                body: fields.text({ label: 'Text', description: 'Separate paragraphs with an empty line.', multiline: true }),
+                image: photo('Photo'),
+                imageSide: fields.select({
+                  label: 'Photo side',
+                  options: [
+                    { label: 'Right', value: 'right' },
+                    { label: 'Left', value: 'left' },
+                  ],
+                  defaultValue: 'right',
+                }),
+                ctaText: fields.text({ label: 'Button text' }),
+                ctaLink: fields.text({ label: 'Button link' }),
+              }),
+            },
+            steps: {
+              label: 'Steps (numbered process, e.g. the buying guide)',
+              schema: fields.object({
+                heading: fields.text({ label: 'Heading', validation: { isRequired: true } }),
+                accent: fields.text({ label: 'Accent word' }),
+                intro: fields.text({ label: 'Intro', multiline: true }),
+                items: fields.array(
+                  fields.object({
+                    title: fields.text({ label: 'Step title', validation: { isRequired: true } }),
+                    text: fields.text({ label: 'Text', description: 'Separate paragraphs with an empty line.', multiline: true }),
+                    note: fields.text({ label: 'Small note', description: 'Optional, e.g. who handles this step.' }),
+                    link: fields.text({ label: 'Link', description: 'Optional, e.g. the matching service page.' }),
+                  }),
+                  { label: 'Steps', itemLabel: (props) => props.fields.title.value || 'Step' }
+                ),
+              }),
+            },
+            faq: {
+              label: 'FAQ (questions that open on click; also sent to search engines)',
+              schema: fields.object({
+                heading: fields.text({ label: 'Heading', validation: { isRequired: true } }),
+                accent: fields.text({ label: 'Accent word' }),
+                intro: fields.text({ label: 'Intro', multiline: true }),
+                items: fields.array(
+                  fields.object({
+                    question: fields.text({ label: 'Question', validation: { isRequired: true } }),
+                    answer: fields.text({ label: 'Answer', description: 'Separate paragraphs with an empty line.', multiline: true }),
+                  }),
+                  { label: 'Questions', itemLabel: (props) => props.fields.question.value || 'Question' }
+                ),
+              }),
+            },
+            projectIndex: {
+              label: 'Project index (all projects with a status filter)',
+              schema: fields.object({
+                heading: fields.text({ label: 'Heading', validation: { isRequired: true } }),
+                accent: fields.text({ label: 'Accent word' }),
+                intro: fields.text({ label: 'Intro', multiline: true }),
+              }),
+            },
+            inquiry: {
+              label: 'Inquiry form (interest, budget, contact details; WhatsApp as the fast alternative)',
+              schema: fields.object({
+                heading: fields.text({ label: 'Heading', validation: { isRequired: true } }),
+                accent: fields.text({ label: 'Accent word' }),
+                intro: fields.text({ label: 'Intro', multiline: true }),
+                interest: fields.select({
+                  label: 'Preselected interest',
+                  options: [{ label: 'Let the visitor choose', value: '' }, ...INTERESTS],
+                  defaultValue: '',
+                }),
+                showDetails: fields.checkbox({
+                  label: 'Show office, email and WhatsApp next to the form',
+                  defaultValue: true,
+                }),
               }),
             },
             contact: {
@@ -215,6 +283,8 @@ export default config({
       },
     }),
     posts: postsCollection,
+    projects: projectsCollection,
+    services: servicesCollection,
   },
   singletons: {
     siteSettings: singleton({
@@ -280,6 +350,7 @@ export default config({
       },
     }),
     blog: blogSingleton,
+    inquiry: inquirySingleton,
     navigation: singleton({
       label: 'Header & Footer Navigation',
       path: 'src/content/settings/navigation',

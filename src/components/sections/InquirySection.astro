@@ -1,0 +1,79 @@
+---
+/**
+ * Section: inquiry. The page's one clear next step: heading and intro with the
+ * direct lines (WhatsApp, email, office) on the left, the inquiry form on the
+ * right. Project and service pages render it directly with `project` set, so the
+ * inquiry says what it is about.
+ */
+import Heading from '../atoms/Heading.astro';
+import Text from '../atoms/Text.astro';
+import Accent from '../atoms/Accent.astro';
+import Button from '../atoms/Button.astro';
+import InquiryForm from '../organisms/InquiryForm.astro';
+import { getSiteSettings } from '../../lib/keystatic';
+import { whatsappUrl } from '../../lib/whatsapp';
+
+interface Props {
+  heading: string;
+  accent?: string;
+  intro?: string;
+  interest?: 'buy' | 'build' | 'invest' | '';
+  showDetails?: boolean;
+  /** Set by project and service pages; not a CMS field. */
+  project?: string;
+  /** Heading level: h2 normally, h1 when the form is the page (Contact). */
+  as?: 'h1' | 'h2';
+}
+
+const { heading, accent, intro, interest = '', showDetails = true, project, as = 'h2' } = Astro.props;
+const site = await getSiteSettings();
+const wa = whatsappUrl(site?.contactPhone, project ? `Hi BBG, I'd like to know more about ${project}.` : undefined);
+const area = project ? 'project-inquiry' : 'inquiry-section';
+const detail = 'text-xs font-bold uppercase tracking-widest text-neutral-500';
+---
+
+<section id="inquiry" class="scroll-mt-24 py-24 sm:py-32" data-track-area={area} data-project={project || undefined}>
+  <div class="mx-auto grid max-w-[1440px] gap-12 px-4 sm:px-8 lg:grid-cols-12 lg:gap-8">
+    <div class="lg:col-span-5">
+      <div class="lg:sticky lg:top-32">
+        <Heading as={as} size={as === 'h1' ? 'mega' : 'display'} data-split>
+          {heading} <Accent word={accent} />
+        </Heading>
+        {intro && <Text size="blurb" tone="strong" class="mt-8 max-w-sm">{intro}</Text>}
+
+        {showDetails && (
+          <dl class="mt-10 grid gap-6 border-t border-neutral-300 pt-8 sm:grid-cols-2 lg:grid-cols-1">
+            {wa && (
+              <div class="grid gap-3">
+                <dt class={detail}>Fastest</dt>
+                <dd>
+                  <Button href={wa} variant="secondary" target="_blank" rel="noopener" arrow>
+                    WhatsApp {site?.contactPhone}
+                  </Button>
+                </dd>
+              </div>
+            )}
+            {site?.contactEmail && (
+              <div class="grid gap-1">
+                <dt class={detail}>Email</dt>
+                <dd>
+                  <a href={`mailto:${site.contactEmail}`} class="text-lg font-semibold text-neutral-900 underline-offset-4 hover:underline">
+                    {site.contactEmail}
+                  </a>
+                </dd>
+              </div>
+            )}
+            {site?.location && (
+              <div class="grid gap-1">
+                <dt class={detail}>Office</dt>
+                <dd class="whitespace-pre-line text-base text-neutral-700">{site.location}</dd>
+              </div>
+            )}
+          </dl>
+        )}
+      </div>
+    </div>
+
+    <InquiryForm project={project} interest={interest} area={area} class="lg:col-span-6 lg:col-start-7" />
+  </div>
+</section>

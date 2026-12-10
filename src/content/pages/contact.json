@@ -1,0 +1,22 @@
+{
+  "title": "Contact Bali Builders Group",
+  "description": "Send Bali Builders Group your inquiry: buy, build or invest, with your budget. Or message us on WhatsApp. Office on Jl. Raya Babakan, Canggu.",
+  "seo": {
+    "schemaType": "ContactPage",
+    "ogImage": "/images/bbg/Slider_01-1536x1024.webp",
+    "noindex": false,
+    "faqs": []
+  },
+  "sections": [
+    {
+      "discriminant": "inquiry",
+      "value": {
+        "heading": "Tell us what you are",
+        "accent": "looking for",
+        "intro": "Buy, build or invest: share what you want and your budget, and we get back to you. In a hurry? WhatsApp is the fastest.",
+        "interest": "",
+        "showDetails": true
+      }
+    }
+  ]
+}

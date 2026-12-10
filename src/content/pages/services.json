@@ -1,0 +1,45 @@
+{
+  "title": "Services: from land to keys",
+  "description": "Development, sourcing, architecture, construction and selling by one in-house team. Hire Bali Builders Group for one step or for all of them.",
+  "seo": {
+    "schemaType": "WebPage",
+    "ogImage": "/images/bbg/Slider_03-1536x1024.webp",
+    "noindex": false,
+    "faqs": []
+  },
+  "sections": [
+    {
+      "discriminant": "pageHero",
+      "value": {
+        "eyebrow": "Services",
+        "heading": "From land to",
+        "accent": "keys",
+        "intro": "Architects, civil engineers, surveyors and a construction crew in one company. Hire us for one step, or for all of them.",
+        "ctaText": "Talk to us",
+        "ctaLink": "#inquiry",
+        "image": {
+          "src": "/images/bbg/Slider_03-1536x1024.webp",
+          "alt": "Living area of a BBG villa"
+        }
+      }
+    },
+    {
+      "discriminant": "services",
+      "value": {
+        "heading": "One team for every",
+        "accent": "step",
+        "intro": "In the order a villa needs them. Each service has its own page."
+      }
+    },
+    {
+      "discriminant": "inquiry",
+      "value": {
+        "heading": "Tell us about your",
+        "accent": "plans",
+        "intro": "Buying, building or investing: say what you want and your budget, and we take it from there.",
+        "interest": "",
+        "showDetails": true
+      }
+    }
+  ]
+}

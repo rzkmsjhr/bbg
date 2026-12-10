@@ -1,0 +1,30 @@
+{
+  "title": "Projects in Bali",
+  "description": "Villa developments by Bali Builders Group in Bingin, Uluwatu and Babakan, Canggu, and villas we designed and built. See the facts and photos, and ask about any project.",
+  "seo": {
+    "schemaType": "CollectionPage",
+    "ogImage": "/images/bbg/Outyard-Villa-Chava-1536x1024.jpg",
+    "noindex": false,
+    "faqs": []
+  },
+  "sections": [
+    {
+      "discriminant": "projectIndex",
+      "value": {
+        "heading": "Our",
+        "accent": "projects",
+        "intro": "Villa developments in Bingin and Canggu, and single villas we designed and built. Open a project for its facts and photos."
+      }
+    },
+    {
+      "discriminant": "inquiry",
+      "value": {
+        "heading": "Not sure which one",
+        "accent": "fits?",
+        "intro": "Tell us what you want and your budget, and we will tell you what is available.",
+        "interest": "",
+        "showDetails": true
+      }
+    }
+  ]
+}

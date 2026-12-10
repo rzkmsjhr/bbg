@@ -6,6 +6,8 @@
 import { getAllPages, getSiteSettings } from '../keystatic';
 import { getAllPosts, postMarkdown } from '../blog';
 import { absoluteUrl } from '../site';
+import { getProjects, getServices } from '../projects';
+import { markdocText } from '../markdoc';
 
 type Value = Record<string, unknown>;
 
@@ -86,6 +88,18 @@ export async function buildLlmsTxt(site: URL | undefined): Promise<string> {
     const desc = entry.description ? `: ${oneLine(entry.description)}` : '';
     lines.push(`- [${oneLine(entry.title)}](${absoluteUrl(pagePath(slug), site)})${desc}`);
   }
+  const [projects, services] = await Promise.all([getProjects(), getServices()]);
+  if (services.length) {
+    lines.push('', '## Services', '');
+    for (const s of services) lines.push(`- [${oneLine(s.title)}](${absoluteUrl(s.url, site)})${s.summary ? `: ${oneLine(s.summary)}` : ''}`);
+  }
+  if (projects.length) {
+    lines.push('', '## Projects', '');
+    for (const p of projects) {
+      const meta = [p.statusLabel, p.location, p.summary].filter(Boolean).map((v) => oneLine(v!)).join(' · ');
+      lines.push(`- [${oneLine(p.name)}](${absoluteUrl(p.url, site)}): ${meta}`);
+    }
+  }
   const posts = await indexablePosts();
   if (posts.length) {
     lines.push('', '## Blog', '');
@@ -93,7 +107,7 @@ export async function buildLlmsTxt(site: URL | undefined): Promise<string> {
       lines.push(`- [${oneLine(post.title)}](${absoluteUrl(post.url, site)}): ${oneLine(post.excerpt)}`);
     }
   }
-  lines.push('', '## Optional', '', `- [Full page content](${absoluteUrl('/llms-full.txt', site)}): every page and post as markdown`);
+  lines.push('', '## Optional', '', `- [Full page content](${absoluteUrl('/llms-full.txt', site)}): every page, service, project and post as markdown`);
   return lines.join('\n') + '\n';
 }
 
@@ -111,6 +125,20 @@ export async function buildLlmsFullTxt(site: URL | undefined): Promise<string> {
       const md = sectionToMarkdown(section);
       if (md) out.push(md, '');
     }
+  }
+  for (const s of await getServices()) {
+    out.push('---', '', `# ${oneLine(s.title)}`, '', `URL: ${absoluteUrl(s.url, site)}`, '');
+    if (s.summary) out.push(s.summary, '');
+    for (const i of s.includes) if (i.title) out.push(`- **${oneLine(i.title)}**${i.text ? `: ${oneLine(i.text)}` : ''}`);
+    out.push('', await markdocText(s.body), '');
+  }
+  for (const p of await getProjects()) {
+    out.push('---', '', `# ${oneLine(p.name)}`, '', `URL: ${absoluteUrl(p.url, site)}`, `Status: ${p.statusLabel}`);
+    if (p.location) out.push(`Location: ${p.location}`);
+    for (const f of p.facts) if (f.label && f.value) out.push(`${oneLine(f.label)}: ${oneLine(f.value)}`);
+    out.push('');
+    if (p.summary) out.push(p.summary, '');
+    out.push(await markdocText(p.description), '');
   }
   for (const post of await indexablePosts()) {
     out.push('---', '', `# ${oneLine(post.title)}`, '', `URL: ${absoluteUrl(post.url, site)}`);

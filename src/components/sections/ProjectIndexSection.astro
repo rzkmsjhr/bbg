@@ -1,0 +1,99 @@
+---
+/**
+ * Section: project index. Every project from Keystatic → Projects as a card grid,
+ * with a status filter (only statuses that some project has). The filter keeps
+ * its choice in the URL (?status=for-sale), so a filtered list can be shared, e.g.
+ * from an Instagram bio. Without script every project shows and the filter is hidden.
+ */
+import Heading from '../atoms/Heading.astro';
+import Text from '../atoms/Text.astro';
+import Accent from '../atoms/Accent.astro';
+import ProjectCard from '../molecules/ProjectCard.astro';
+import { getProjects, usedStatuses } from '../../lib/projects';
+
+interface Props {
+  heading: string;
+  accent?: string;
+  intro?: string;
+  /** h1 when the section opens the page (set by SectionRenderer). */
+  as?: 'h1' | 'h2';
+}
+
+const { heading, accent, intro, as = 'h2' } = Astro.props;
+const projects = await getProjects();
+const statuses = usedStatuses(projects);
+const pill =
+  'inline-flex h-11 items-center gap-2 rounded-full border border-neutral-300 bg-white px-4 text-sm font-semibold text-neutral-700 transition-colors hover:border-neutral-500 aria-pressed:border-neutral-900 aria-pressed:bg-neutral-900 aria-pressed:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500';
+const count = 'tabular-nums opacity-60';
+---
+
+<section class="pb-24 pt-8 sm:pb-32" data-project-index>
+  <div class="mx-auto max-w-[1440px] px-4 sm:px-8">
+    <div class="grid gap-8 lg:grid-cols-12 lg:items-end">
+      <Heading as={as} size={as === 'h1' ? 'mega' : 'display'} class="lg:col-span-7" data-split>
+        {heading} <Accent word={accent} />
+      </Heading>
+      {intro && <Text size="blurb" tone="strong" class="max-w-sm lg:col-span-4 lg:col-start-9">{intro}</Text>}
+    </div>
+
+    {statuses.length > 1 && (
+      <div role="group" aria-label="Filter by status" class="mt-10 flex flex-wrap gap-2 sm:mt-14" hidden data-project-filter>
+        <button type="button" class={pill} aria-pressed="true" data-filter="">
+          All <span class={count}>{projects.length}</span>
+        </button>
+        {statuses.map((s) => (
+          <button type="button" class={pill} aria-pressed="false" data-filter={s.value}>
+            {s.label} <span class={count}>{projects.filter((p) => p.status === s.value).length}</span>
+          </button>
+        ))}
+      </div>
+    )}
+
+    {projects.length > 0 ? (
+      <ul class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3" data-project-list>
+        {projects.map((project) => (
+          <li data-status={project.status}>
+            <ProjectCard project={project} as="h3" />
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <Text size="lead" class="mt-10">New projects are on their way. Ask us what is coming up.</Text>
+    )}
+    <p class="sr-only" aria-live="polite" data-project-count></p>
+  </div>
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-project-index]');
+  const filter = root?.querySelector<HTMLElement>('[data-project-filter]');
+
+  if (root && filter) {
+    const buttons = [...filter.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+    const items = [...root.querySelectorAll<HTMLElement>('[data-project-list] > li')];
+    const live = root.querySelector<HTMLElement>('[data-project-count]');
+    const valid = new Set(buttons.map((b) => b.dataset.filter));
+
+    const apply = (status: string, push: boolean) => {
+      if (!valid.has(status)) status = '';
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === status)));
+      let shown = 0;
+      for (const item of items) {
+        const match = !status || item.dataset.status === status;
+        item.hidden = !match;
+        if (match) shown++;
+      }
+      if (live) live.textContent = `${shown} project${shown === 1 ? '' : 's'} shown`;
+      if (push) {
+        const url = new URL(location.href);
+        if (status) url.searchParams.set('status', status);
+        else url.searchParams.delete('status');
+        history.replaceState(null, '', url);
+      }
+    };
+
+    filter.hidden = false;
+    buttons.forEach((b) => b.addEventListener('click', () => apply(b.dataset.filter ?? '', true)));
+    apply(new URLSearchParams(location.search).get('status') ?? '', false);
+  }
+</script>

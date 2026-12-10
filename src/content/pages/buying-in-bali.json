@@ -1,0 +1,99 @@
+{
+  "title": "Buying in Bali: how it works",
+  "description": "How buying or building a villa in Bali with Bali Builders Group works, step by step: from your first message to the plot, the design, the build and the keys.",
+  "seo": {
+    "schemaType": "WebPage",
+    "ogImage": "/images/bbg/Slider_01-1536x1024.webp",
+    "noindex": true,
+    "faqs": []
+  },
+  "sections": [
+    {
+      "discriminant": "pageHero",
+      "value": {
+        "eyebrow": "Buying in Bali",
+        "heading": "How buying with BBG",
+        "accent": "works",
+        "intro": "From your first message to the keys, step by step. Every buyer is different, so ownership, costs and timing are things we go through with you personally.",
+        "ctaText": "Start with step 1",
+        "ctaLink": "#inquiry",
+        "image": {
+          "src": "",
+          "alt": ""
+        }
+      }
+    },
+    {
+      "discriminant": "steps",
+      "value": {
+        "heading": "Step by",
+        "accent": "step",
+        "intro": "You can join at any step: buy a finished villa, or start from the land.",
+        "items": [
+          {
+            "title": "Tell us what you are looking for",
+            "text": "Buy a finished villa, build on a plot, or invest. Send us what you want and your budget through the form or on WhatsApp.",
+            "note": "Takes two minutes",
+            "link": "#inquiry"
+          },
+          {
+            "title": "Choose the area and the plot",
+            "text": "Which area suits you? What is a fair price? Does the legal status of the land check out? Our sourcing team helps you answer these questions.",
+            "note": "",
+            "link": "/services/sourcing/"
+          },
+          {
+            "title": "Design the villa",
+            "text": "Our architects design the exterior and interior, our civil engineers make the technical drawings, and our surveyors measure the land.",
+            "note": "",
+            "link": "/services/architecture/"
+          },
+          {
+            "title": "Build",
+            "text": "Our own construction crew builds the villa, so you do not have to manage a contractor from abroad.",
+            "note": "",
+            "link": "/services/construction/"
+          },
+          {
+            "title": "Receive the keys",
+            "text": "We hand over your finished villa. If you ever want to sell it, we can help with that too.",
+            "note": "",
+            "link": "/services/selling/"
+          }
+        ]
+      }
+    },
+    {
+      "discriminant": "faq",
+      "value": {
+        "heading": "Questions buyers",
+        "accent": "ask",
+        "intro": "The answers depend on your situation, so we give them for yours.",
+        "items": [
+          {
+            "question": "Can I own property in Bali as a foreigner?",
+            "answer": "There are different ways to hold property in Indonesia, and which one fits depends on your situation. Ask us and we explain the options that apply to you before you commit to anything."
+          },
+          {
+            "question": "How long does building a villa take?",
+            "answer": "It depends on the plot and the villa. Tell us your plans and we will give you a timeline for your project."
+          },
+          {
+            "question": "What does a villa cost?",
+            "answer": "It depends on the project, the plot and the villa. Tell us your budget in the form and we will tell you what fits."
+          }
+        ]
+      }
+    },
+    {
+      "discriminant": "inquiry",
+      "value": {
+        "heading": "Start with",
+        "accent": "step 1",
+        "intro": "What do you want, and what is your budget? That is all we need to begin.",
+        "interest": "",
+        "showDetails": true
+      }
+    }
+  ]
+}

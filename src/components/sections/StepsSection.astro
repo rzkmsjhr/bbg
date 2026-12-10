@@ -1,0 +1,58 @@
+---
+/**
+ * Section: steps. A numbered process (the buying guide, land to keys). Heading and
+ * intro stay pinned on the left on large screens while the steps scroll past on the
+ * right; each step has a title, text, an optional note and an optional link.
+ */
+import Heading from '../atoms/Heading.astro';
+import Text from '../atoms/Text.astro';
+import Accent from '../atoms/Accent.astro';
+import Button from '../atoms/Button.astro';
+
+interface Step {
+  title: string;
+  text?: string;
+  note?: string;
+  link?: string;
+}
+
+interface Props {
+  heading: string;
+  accent?: string;
+  intro?: string;
+  items?: readonly Step[];
+}
+
+const { heading, accent, intro, items = [] } = Astro.props;
+const pad = (n: number) => String(n).padStart(2, '0');
+const paragraphs = (text = '') => text.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+---
+
+<section class="py-24 sm:py-32">
+  <div class="mx-auto grid max-w-[1440px] gap-12 px-4 sm:px-8 lg:grid-cols-12 lg:gap-8">
+    <div class="lg:col-span-5">
+      <div class="lg:sticky lg:top-32">
+        <Heading size="display" data-split>
+          {heading} <Accent word={accent} />
+        </Heading>
+        {intro && <Text size="blurb" tone="strong" class="mt-8 max-w-sm" data-reveal>{intro}</Text>}
+      </div>
+    </div>
+
+    <ol class="grid gap-4 lg:col-span-6 lg:col-start-7">
+      {items.map((step, i) => (
+        <li class="grid grid-cols-[3rem_1fr] gap-x-4 rounded-[1.75rem] bg-white p-6 shadow-xs sm:grid-cols-[4rem_1fr] sm:p-8" data-reveal>
+          <span class="pt-1 text-sm font-semibold tabular-nums text-accent-700">{pad(i + 1)}</span>
+          <div>
+            <Heading as="h3" size="md">{step.title}</Heading>
+            <div class="mt-3 grid gap-3">
+              {paragraphs(step.text).map((p) => <Text>{p}</Text>)}
+            </div>
+            {step.note && <Text size="sm" tone="subtle" class="mt-4 font-semibold">{step.note}</Text>}
+            {step.link && <Button href={step.link} variant="link" arrow class="mt-4">Learn more</Button>}
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>

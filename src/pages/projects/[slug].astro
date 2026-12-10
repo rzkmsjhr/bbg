@@ -1,0 +1,189 @@
+---
+/**
+ * One page per project (Keystatic → Projects). Mobile first, in the order a
+ * visitor from Instagram needs it: status, name and key facts at a glance, a way
+ * to ask, the photos, the story, and at the end an inquiry that already knows
+ * which project it is about.
+ */
+import { getImage } from 'astro:assets';
+import Layout from '../../layouts/Layout.astro';
+import Heading from '../../components/atoms/Heading.astro';
+import Text from '../../components/atoms/Text.astro';
+import Button from '../../components/atoms/Button.astro';
+import Prose from '../../components/atoms/Prose.astro';
+import Photo from '../../components/molecules/Photo.astro';
+import ProjectCard from '../../components/molecules/ProjectCard.astro';
+import Lightbox from '../../components/molecules/Lightbox.astro';
+import InquirySection from '../../components/sections/InquirySection.astro';
+import { getProject, getProjects, PROJECTS_PATH } from '../../lib/projects';
+import { getSiteSettings } from '../../lib/keystatic';
+import { renderMarkdoc } from '../../lib/markdoc';
+import { socialImage, type PhotoSource } from '../../lib/media';
+import { absoluteUrl } from '../../lib/site';
+import { whatsappUrl } from '../../lib/whatsapp';
+
+// Ignored when the route renders on demand (ENABLE_AI_COPILOT="true"; see astro.config.mjs).
+export async function getStaticPaths() {
+  const projects = await getProjects();
+  return projects.map((p) => ({ params: { slug: p.slug } }));
+}
+
+const project = await getProject(Astro.params.slug!);
+if (!project) return Astro.rewrite('/404');
+
+const [html, all, site] = await Promise.all([renderMarkdoc(project.description), getProjects(), getSiteSettings()]);
+const others = all.filter((p) => p.slug !== project.slug).slice(0, 3);
+const facts = project.facts.filter((f) => f.label && f.value);
+const highlights = project.highlights.filter(Boolean);
+const wa = whatsappUrl(site?.contactPhone, `Hi BBG, I'd like to know more about ${project.name}.`);
+
+// Full-size versions for the lightbox (it opens hrefs, so they need real files).
+const large = async (src: PhotoSource) =>
+  typeof src === 'string' ? src : (await getImage({ src, width: Math.min(src.width, 2000), format: 'webp' })).src;
+const photos = await Promise.all(project.photos.map(async (p) => ({ ...p, full: await large(p.src) })));
+const shareImage = await socialImage(project.coverSrc);
+
+const LIGHTBOX = 'project-photos';
+const pageTitle = `${project.name}${project.location ? `, ${project.location}` : ''}`;
+---
+
+<Layout
+  title={pageTitle}
+  description={project.summary || undefined}
+  image={shareImage}
+  breadcrumbs={[
+    { name: 'Projects', url: absoluteUrl(PROJECTS_PATH, Astro.site) },
+    { name: project.name, url: absoluteUrl(project.url, Astro.site) },
+  ]}
+>
+  <article data-project={project.name}>
+    <header class="pb-10 pt-10 sm:pt-14">
+      <div class="mx-auto max-w-[1440px] px-4 sm:px-8">
+        <nav aria-label="Breadcrumb" class="mb-8 text-sm font-semibold text-neutral-500">
+          <a href={PROJECTS_PATH} class="text-neutral-700 hover:text-neutral-900">Projects</a>
+          <span aria-hidden="true" class="mx-2">/</span>
+          <span aria-current="page">{project.name}</span>
+        </nav>
+
+        <div class="grid gap-10 lg:grid-cols-12 lg:items-end">
+          <div class="lg:col-span-7">
+            <p class="mb-5 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold text-neutral-900 shadow-xs">
+              <span aria-hidden="true" class="size-2 rounded-full bg-accent-500"></span>
+              {project.statusLabel}
+            </p>
+            <Heading as="h1" size="mega" data-split>{project.name}</Heading>
+            {project.location && <Text size="lead" tone="strong" class="mt-5 font-semibold">{project.location}</Text>}
+            {project.summary && <Text size="lead" class="mt-4 max-w-xl">{project.summary}</Text>}
+          </div>
+
+          <div class="lg:col-span-5" data-track-area="project-header">
+            {facts.length > 0 && (
+              <dl class="grid grid-cols-2 gap-px overflow-hidden rounded-[1.75rem] bg-neutral-200 shadow-xs">
+                {facts.map((f) => (
+                  <div class="bg-white p-5">
+                    <dt class="text-xs font-bold uppercase tracking-widest text-neutral-500">{f.label}</dt>
+                    <dd class="mt-1.5 text-lg font-semibold text-neutral-900">{f.value}</dd>
+                  </div>
+                ))}
+                {facts.length % 2 === 1 && <div class="bg-white" aria-hidden="true"></div>}
+              </dl>
+            )}
+            <div class="mt-4 flex flex-col gap-3 sm:flex-row">
+              <Button href="#inquiry" size="lg" arrow class="sm:flex-1">Ask about this project</Button>
+              {wa && (
+                <Button href={wa} variant="secondary" size="lg" target="_blank" rel="noopener" class="sm:flex-1">
+                  WhatsApp us
+                </Button>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    {photos.length > 0 && (
+      <section aria-label="Photos" class="mx-auto max-w-[1440px] px-4 sm:px-8">
+        <div class="grid gap-3 sm:grid-cols-4 sm:grid-rows-2">
+          {photos.slice(0, 5).map((photo, i) => (
+            <a
+              href={photo.full}
+              data-lightbox-for={LIGHTBOX}
+              aria-label={`Open photo ${i + 1} of ${photos.length}: ${photo.alt}`}
+              class:list={[
+                'group/photo relative block cursor-zoom-in overflow-hidden rounded-[1.25rem] bg-neutral-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-600',
+                i === 0 ? 'aspect-[4/3] sm:col-span-2 sm:row-span-2 sm:aspect-auto' : 'hidden aspect-[4/3] sm:block',
+              ]}
+            >
+              <Photo
+                src={photo.src}
+                alt={photo.alt}
+                sizes={i === 0 ? '(min-width: 640px) 50vw, 92vw' : '25vw'}
+                loading={i === 0 ? 'eager' : 'lazy'}
+                fetchpriority={i === 0 ? 'high' : undefined}
+                class="size-full object-cover transition-[scale] duration-700 ease-out group-hover/photo:scale-[1.04]"
+              />
+              {i === 0 && photos.length > 1 && (
+                <span class="absolute bottom-3 right-3 rounded-full bg-white/85 px-4 py-2 text-sm font-semibold text-neutral-900 backdrop-blur-md">
+                  {photos.length} photos
+                </span>
+              )}
+            </a>
+          ))}
+          {/* The rest stay reachable in the lightbox. */}
+          {photos.slice(5).map((photo) => (
+            <a href={photo.full} data-lightbox-for={LIGHTBOX} hidden tabindex="-1" aria-hidden="true"></a>
+          ))}
+        </div>
+        <Lightbox id={LIGHTBOX} label={`${project.name} photos`} />
+      </section>
+    )}
+
+    {(html || highlights.length > 0) && (
+      <section class="py-20 sm:py-28">
+        <div class="mx-auto grid max-w-[1440px] gap-12 px-4 sm:px-8 lg:grid-cols-12 lg:gap-8">
+          {highlights.length > 0 && (
+            <div class="lg:col-span-4">
+              <Heading as="h2" size="xl">Highlights</Heading>
+              <ul class="mt-6 grid gap-3">
+                {highlights.map((h) => (
+                  <li class="flex gap-3 text-base font-semibold text-neutral-800">
+                    <span aria-hidden="true" class="mt-2 size-1.5 shrink-0 rounded-full bg-accent-500"></span>
+                    {h}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {html && (
+            <div class:list={['max-w-2xl', highlights.length > 0 ? 'lg:col-span-7 lg:col-start-6' : 'lg:col-span-8']}>
+              <Prose html={html} size="lg" />
+            </div>
+          )}
+        </div>
+      </section>
+    )}
+  </article>
+
+  <InquirySection
+    heading={`Interested in ${project.name}?`}
+    intro="Tell us what you are looking for and your budget, and our team will come back to you about this project."
+    interest={project.inquiryInterest || 'buy'}
+    project={project.name}
+  />
+
+  {others.length > 0 && (
+    <section class="pb-24 sm:pb-32">
+      <div class="mx-auto max-w-[1440px] px-4 sm:px-8">
+        <div class="flex items-end justify-between gap-6">
+          <Heading as="h2" size="xl">More projects</Heading>
+          <Button href={PROJECTS_PATH} variant="link" arrow>All projects</Button>
+        </div>
+        <ul class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {others.map((p) => (
+            <li><ProjectCard project={p} /></li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+</Layout>

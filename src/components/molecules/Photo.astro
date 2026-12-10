@@ -1,0 +1,43 @@
+---
+/**
+ * Molecule: a responsive photo. Uploaded assets (ImageMetadata from src/lib/media.ts)
+ * render as one <img> with a WebP srcset in several widths, resized at build time,
+ * so phones download small files. Plain paths and URLs render as a normal <img>.
+ *
+ * WebP only (no AVIF, no PNG/JPEG fallback): every browser in use reads it, and a
+ * <picture> with fallbacks made the build several times larger and slower.
+ *
+ * `sizes` is required for assets: say how wide the photo is shown, e.g.
+ * "(min-width: 1024px) 33vw, 100vw".
+ */
+import type { HTMLAttributes } from 'astro/types';
+import { Image } from 'astro:assets';
+import type { PhotoSource } from '../../lib/media';
+
+interface Props extends Omit<HTMLAttributes<'img'>, 'src' | 'alt' | 'width' | 'height'> {
+  src: PhotoSource;
+  alt: string;
+  sizes: string;
+  /** Widths to generate. Those wider than the original are skipped. */
+  widths?: number[];
+}
+
+const { src, alt, sizes, widths = [480, 768, 1080, 1600], loading = 'lazy', ...rest } = Astro.props;
+const usable = typeof src === 'string' ? [] : widths.filter((w) => w <= src.width);
+---
+
+{typeof src === 'string' ? (
+  <img src={src} alt={alt} loading={loading} decoding="async" {...rest} />
+) : (
+  <Image
+    src={src}
+    alt={alt}
+    widths={usable.length ? usable : [src.width]}
+    sizes={sizes}
+    format="webp"
+    quality={78}
+    loading={loading}
+    decoding="async"
+    {...rest}
+  />
+)}

@@ -1,0 +1,146 @@
+---
+/**
+ * One page per service (Keystatic → Services). Where the service sits between
+ * land and keys, what is included, the body text, the next service in the journey,
+ * and an inquiry that knows which service it is about.
+ */
+import Layout from '../../layouts/Layout.astro';
+import Eyebrow from '../../components/atoms/Eyebrow.astro';
+import Heading from '../../components/atoms/Heading.astro';
+import Text from '../../components/atoms/Text.astro';
+import Button from '../../components/atoms/Button.astro';
+import Prose from '../../components/atoms/Prose.astro';
+import Photo from '../../components/molecules/Photo.astro';
+import PhotoGallery from '../../components/molecules/PhotoGallery.astro';
+import InquirySection from '../../components/sections/InquirySection.astro';
+import { getService, getServices, SERVICES_PATH } from '../../lib/projects';
+import { renderMarkdoc } from '../../lib/markdoc';
+import { socialImage } from '../../lib/media';
+import { absoluteUrl } from '../../lib/site';
+
+// Ignored when the route renders on demand (ENABLE_AI_COPILOT="true"; see astro.config.mjs).
+export async function getStaticPaths() {
+  const services = await getServices();
+  return services.map((s) => ({ params: { slug: s.slug } }));
+}
+
+const service = await getService(Astro.params.slug!);
+if (!service) return Astro.rewrite('/404');
+
+const [html, all] = await Promise.all([renderMarkdoc(service.body), getServices()]);
+const index = all.findIndex((s) => s.slug === service.slug);
+const next = all[(index + 1) % all.length];
+const shareImage = await socialImage(service.coverSrc);
+const includes = service.includes.filter((i) => i.title);
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<Layout
+  title={service.title}
+  description={service.summary || undefined}
+  image={shareImage}
+  breadcrumbs={[
+    { name: 'Services', url: absoluteUrl(SERVICES_PATH, Astro.site) },
+    { name: service.title, url: absoluteUrl(service.url, Astro.site) },
+  ]}
+>
+  <article>
+    <header class="pb-16 pt-10 sm:pb-20 sm:pt-14">
+      <div class="mx-auto max-w-[1440px] px-4 sm:px-8">
+        <nav aria-label="Breadcrumb" class="mb-8 text-sm font-semibold text-neutral-500">
+          <a href={SERVICES_PATH} class="text-neutral-700 hover:text-neutral-900">Services</a>
+          <span aria-hidden="true" class="mx-2">/</span>
+          <span aria-current="page">{service.title}</span>
+        </nav>
+        <div class="grid gap-8 lg:grid-cols-12 lg:items-end">
+          <div class="lg:col-span-8">
+            <Eyebrow class="mb-5">
+              {pad(index + 1)} / {pad(all.length)}{service.stage && <> · {service.stage}</>}
+            </Eyebrow>
+            <Heading as="h1" size="mega" data-split>{service.title}</Heading>
+          </div>
+          <div class="flex flex-col items-start gap-6 lg:col-span-4 lg:pb-3">
+            {service.summary && <Text size="blurb" tone="strong" class="max-w-sm">{service.summary}</Text>}
+            <Button href="#inquiry" arrow>Talk to us about this</Button>
+          </div>
+        </div>
+        {service.coverSrc && (
+          <div class="mt-12 overflow-hidden rounded-[2rem] bg-neutral-200 sm:mt-16">
+            <Photo
+              src={service.coverSrc}
+              alt={service.coverAlt || ''}
+              sizes="(min-width: 1440px) 1376px, 96vw"
+              loading="eager"
+              fetchpriority="high"
+              class="aspect-[4/3] w-full object-cover sm:aspect-[21/9]"
+            />
+          </div>
+        )}
+      </div>
+    </header>
+
+    {includes.length > 0 && (
+      <section class="pb-20 sm:pb-28">
+        <div class="mx-auto max-w-[1440px] px-4 sm:px-8">
+          <Heading as="h2" size="xl">What is included</Heading>
+          <ul class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {includes.map((item) => (
+              <li class="rounded-[1.75rem] bg-white p-6 shadow-xs sm:p-8">
+                <Heading as="h3" size="md">{item.title}</Heading>
+                {item.text && <Text class="mt-3">{item.text}</Text>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )}
+
+    {service.photos.length > 0 && (
+      <section class="pb-20 sm:pb-28">
+        <div class="mx-auto max-w-[1440px] px-4 sm:px-8">
+          <Heading as="h2" size="xl" class="mb-8">In pictures</Heading>
+          <PhotoGallery photos={service.photos} id="service-photos" label={`${service.title} photos`} />
+        </div>
+      </section>
+    )}
+
+    {html && (
+      <section class="pb-20 sm:pb-28">
+        <div class="mx-auto max-w-[1440px] px-4 sm:px-8">
+          <div class="max-w-2xl lg:ml-[calc(41.66%+1rem)]">
+            <Prose html={html} size="lg" />
+          </div>
+        </div>
+      </section>
+    )}
+  </article>
+
+  <InquirySection
+    heading="Tell us about your plans"
+    intro="What you want and your budget is all we need to start. Our team gets back to you with the next steps."
+    interest={service.inquiryInterest || ''}
+    project={service.title}
+  />
+
+  {next && next.slug !== service.slug && (
+    <section class="pb-24 sm:pb-32">
+      <div class="mx-auto max-w-[1440px] px-4 sm:px-8">
+        <a
+          href={next.url}
+          class="group/next flex items-end justify-between gap-6 rounded-[2rem] bg-neutral-900 p-8 text-white transition-colors hover:bg-brand-800 sm:p-12"
+        >
+          <div>
+            <p class="text-xs font-bold uppercase tracking-widest text-neutral-400">Next in the journey</p>
+            <p class="mt-3 text-4xl font-medium tracking-[-0.04em] sm:text-6xl">{next.title}</p>
+          </div>
+          <span
+            aria-hidden="true"
+            class="grid size-14 shrink-0 place-items-center rounded-full bg-white text-2xl text-neutral-900 transition-transform duration-500 group-hover/next:-rotate-45"
+          >
+            &rarr;
+          </span>
+        </a>
+      </div>
+    </section>
+  )}
+</Layout>

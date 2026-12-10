@@ -1,0 +1,57 @@
+---
+/**
+ * Molecule: a grid of photo thumbnails that open full size in the Lightbox.
+ * `limit` shows only the first photos; the rest stay reachable in the viewer.
+ * Lightbox links need real files, so each photo gets a 2000px WebP for the viewer.
+ */
+import { getImage } from 'astro:assets';
+import Lightbox from './Lightbox.astro';
+import Photo from './Photo.astro';
+import type { PhotoSource } from '../../lib/media';
+
+interface Props {
+  photos: ReadonlyArray<{ src: PhotoSource; alt: string }>;
+  /** Unique per page. */
+  id: string;
+  /** Accessible name of the viewer, e.g. "Construction photos". */
+  label: string;
+  limit?: number;
+}
+
+const { photos, id, label, limit = photos.length } = Astro.props;
+const items = await Promise.all(
+  photos.map(async (p) => ({
+    ...p,
+    full:
+      typeof p.src === 'string'
+        ? p.src
+        : (await getImage({ src: p.src, width: Math.min(p.src.width, 2000), format: 'webp' })).src,
+  })),
+);
+---
+
+{items.length > 0 && (
+  <>
+    <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+      {items.map((photo, i) => (
+        <li hidden={i >= limit}>
+          <a
+            href={photo.full}
+            data-lightbox-for={id}
+            aria-label={`Open photo ${i + 1} of ${items.length}: ${photo.alt}`}
+            class="group/photo block aspect-[4/3] cursor-zoom-in overflow-hidden rounded-[1.25rem] bg-neutral-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-600"
+          >
+            <Photo
+              src={photo.src}
+              alt={photo.alt}
+              sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
+              widths={[480, 768, 1080]}
+              class="size-full object-cover transition-[scale] duration-700 ease-out group-hover/photo:scale-[1.04]"
+            />
+          </a>
+        </li>
+      ))}
+    </ul>
+    <Lightbox id={id} label={label} />
+  </>
+)}

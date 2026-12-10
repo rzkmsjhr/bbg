@@ -1,6 +1,7 @@
 ---
 /**
- * Atom: a call-to-action link styled as a pill button.
+ * Atom: a call-to-action link styled as a pill button. Without `href` it renders a
+ * real <button> (default type "button"), e.g. a form's submit button.
  *
  * Variants:
  *  - primary        ink fill, for light backgrounds (the default)
@@ -58,19 +59,34 @@ export const buttonVariants = cva(
 
 export type ButtonVariant = NonNullable<VariantProps<typeof buttonVariants>['variant']>;
 
-interface Props extends Omit<HTMLAttributes<'a'>, 'href'>, VariantProps<typeof buttonVariants> {
-  href: string;
+interface Props extends Omit<HTMLAttributes<'a'>, 'href' | 'type'>, VariantProps<typeof buttonVariants> {
+  /** Leave out to render a <button>. */
+  href?: string;
+  type?: 'button' | 'submit';
+  disabled?: boolean;
   arrow?: boolean;
 }
 
-const { href, variant, size, block, arrow = false, class: className, ...rest } = Astro.props;
+const { href, type = 'button', disabled, variant, size, block, arrow = false, class: className, ...rest } = Astro.props;
+const classes = cn(buttonVariants({ variant, size, block }), 'disabled:cursor-wait disabled:opacity-60', className);
 ---
 
-<a href={href} class={cn(buttonVariants({ variant, size, block }), className)} {...rest}>
-  <slot />
-  {arrow && (
-    <span aria-hidden="true" class="transition-transform duration-300 group-hover/button:translate-x-0.5">
-      &rarr;
-    </span>
-  )}
-</a>
+{href ? (
+  <a href={href} class={classes} {...rest}>
+    <slot />
+    {arrow && (
+      <span aria-hidden="true" class="transition-transform duration-300 group-hover/button:translate-x-0.5">
+        &rarr;
+      </span>
+    )}
+  </a>
+) : (
+  <button type={type} disabled={disabled} class={classes} {...(rest as Record<string, unknown>)}>
+    <slot />
+    {arrow && (
+      <span aria-hidden="true" class="transition-transform duration-300 group-hover/button:translate-x-0.5">
+        &rarr;
+      </span>
+    )}
+  </button>
+)}

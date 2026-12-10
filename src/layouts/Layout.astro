@@ -66,7 +66,9 @@ const showAi = isAiCopilotEnabled() && !!pageSlug;
 
     <script>
       import { initCounters, initReveals, initSmoothScroll, initSplitHeadings } from '../lib/motion';
+      import { initTracking } from '../lib/track';
 
+      initTracking();
       initSmoothScroll();
       initSplitHeadings();
       initReveals();

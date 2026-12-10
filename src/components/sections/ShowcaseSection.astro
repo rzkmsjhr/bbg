@@ -135,6 +135,9 @@ const LIGHTBOX = 'showcase-photos';
           const wallW = cols * w + (cols - 1) * gap;
           const wallH = rows * h + (rows - 1) * gap;
           const fit = Math.min(1, (window.innerWidth * 0.92) / wallW, (window.innerHeight * 0.78) / wallH);
+          // The pile starts at 1.3× a tile. Phone tiles are tiny, so there the pile is sized
+          // to about half the screen width instead, then shrinks as each card is dealt.
+          const pile = phone ? Math.max(1.3, (window.innerWidth * 0.5) / (w * fit)) : 1.3;
 
           const tile = used.map((_, i) => ({
             x: ((i % cols) - (cols - 1) / 2) * (w + gap),
@@ -153,7 +156,7 @@ const LIGHTBOX = 'showcase-photos';
               x: (((k * 29) % 11) - 5) * w * 0.012,
               y: (((k * 17) % 9) - 4) * w * 0.012,
               rotation: ((k * 37) % 17) - 8,
-              scale: 1.3,
+              scale: pile,
               zIndex: 100 + n - k,
             });
           });

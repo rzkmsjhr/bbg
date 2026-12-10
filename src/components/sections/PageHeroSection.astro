@@ -1,0 +1,61 @@
+---
+/**
+ * Section: page header for inner pages (About, Buying in Bali, Contact, the
+ * projects and services overviews). Eyebrow, the page H1 with its accent word, a
+ * short intro and an optional button, then an optional wide photo.
+ * Use once, first on the page.
+ */
+import Eyebrow from '../atoms/Eyebrow.astro';
+import Heading from '../atoms/Heading.astro';
+import Text from '../atoms/Text.astro';
+import Accent from '../atoms/Accent.astro';
+import Button from '../atoms/Button.astro';
+import Photo from '../molecules/Photo.astro';
+import { photoSource } from '../../lib/media';
+import type { PhotoSource } from '../../lib/media';
+
+interface Props {
+  eyebrow?: string;
+  heading: string;
+  accent?: string;
+  intro?: string;
+  ctaText?: string;
+  ctaLink?: string;
+  image?: { src?: string | PhotoSource; alt?: string };
+}
+
+const { eyebrow, heading, accent, intro, ctaText, ctaLink, image } = Astro.props;
+const src = typeof image?.src === 'string' ? photoSource(image.src) : image?.src;
+---
+
+<section class="pb-16 pt-12 sm:pb-24 sm:pt-16" data-page-hero>
+  <div class="mx-auto max-w-[1440px] px-4 sm:px-8">
+    <div class="grid gap-8 lg:grid-cols-12 lg:items-end">
+      <div class="lg:col-span-8">
+        {eyebrow && <Eyebrow class="mb-5">{eyebrow}</Eyebrow>}
+        <Heading as="h1" size="mega" data-split>
+          {heading} <Accent word={accent} />
+        </Heading>
+      </div>
+      {(intro || (ctaText && ctaLink)) && (
+        <div class="flex flex-col items-start gap-6 lg:col-span-4 lg:pb-3" data-reveal>
+          {intro && <Text size="blurb" tone="strong" class="max-w-sm">{intro}</Text>}
+          {ctaText && ctaLink && <Button href={ctaLink} arrow>{ctaText}</Button>}
+        </div>
+      )}
+    </div>
+
+    {src && (
+      <div class="mt-12 overflow-hidden rounded-[2rem] bg-neutral-200 sm:mt-16" data-reveal>
+        <Photo
+          src={src}
+          alt={image?.alt ?? ''}
+          sizes="(min-width: 1440px) 1376px, 96vw"
+          loading="eager"
+          fetchpriority="high"
+          class="aspect-[4/5] w-full object-cover sm:aspect-[21/9]"
+        />
+      </div>
+    )}
+  </div>
+</section>

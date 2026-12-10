@@ -1,3 +1,64 @@
 {
-  "rules": []
+  "rules": [
+    {
+      "from": "/bingin-sentosa-i/",
+      "to": "/projects/bingin-sentosa-i/",
+      "permanent": true
+    },
+    {
+      "from": "/bingin-sentosa-ii/",
+      "to": "/projects/bingin-sentosa-ii/",
+      "permanent": true
+    },
+    {
+      "from": "/the-icons-at-babakan/",
+      "to": "/projects/the-icons-at-babakan/",
+      "permanent": true
+    },
+    {
+      "from": "/villa-sentosa-seminyak/",
+      "to": "/projects/villa-sentosa-seminyak/",
+      "permanent": true
+    },
+    {
+      "from": "/villa-lovina/",
+      "to": "/projects/villa-lovina/",
+      "permanent": true
+    },
+    {
+      "from": "/bbg-development/",
+      "to": "/services/development/",
+      "permanent": true
+    },
+    {
+      "from": "/bbg-construction/",
+      "to": "/services/construction/",
+      "permanent": true
+    },
+    {
+      "from": "/bbg-architectural/",
+      "to": "/services/architecture/",
+      "permanent": true
+    },
+    {
+      "from": "/bbg-sourcing/",
+      "to": "/services/sourcing/",
+      "permanent": true
+    },
+    {
+      "from": "/bbg-selling/",
+      "to": "/services/selling/",
+      "permanent": true
+    },
+    {
+      "from": "/contact-us/",
+      "to": "/contact/",
+      "permanent": true
+    },
+    {
+      "from": "/category/uncategorized/",
+      "to": "/",
+      "permanent": true
+    }
+  ]
 }

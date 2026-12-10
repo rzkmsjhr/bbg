@@ -1,0 +1,38 @@
+---
+/**
+ * Atom: a form control. `as` picks input, select or textarea; all share one look:
+ * white field, hairline border, accent focus ring, 48px tall (good tap target).
+ * Labels live in the form (organisms/InquiryForm.astro), tied by id.
+ *
+ * `choiceVariants` styles a radio as a pill (the label wraps a visually hidden radio).
+ */
+import type { HTMLAttributes } from 'astro/types';
+import { cn, cva } from '../../lib/cn';
+
+export const controlVariants = cva(
+  'w-full rounded-2xl border border-neutral-300 bg-white px-4 text-base text-neutral-900 transition-colors placeholder:text-neutral-400 hover:border-neutral-400 focus:border-accent-600 focus:outline-none focus:ring-2 focus:ring-accent-500/30 user-invalid:border-danger-500',
+  {
+    variants: {
+      as: {
+        input: 'h-12',
+        select: 'h-12 appearance-none bg-[url(/images/ui/chevron.svg)] bg-[length:1rem] bg-[right_1rem_center] bg-no-repeat pr-10',
+        textarea: 'min-h-28 py-3 leading-relaxed',
+      },
+    },
+    defaultVariants: { as: 'input' },
+  },
+);
+
+export const choiceVariants = cva(
+  'relative inline-flex h-12 cursor-pointer items-center justify-center rounded-full border border-neutral-300 bg-white px-5 text-[0.9375rem] font-semibold text-neutral-800 transition-colors hover:border-neutral-500 has-checked:border-neutral-900 has-checked:bg-neutral-900 has-checked:text-white has-focus-visible:ring-2 has-focus-visible:ring-accent-500 has-focus-visible:ring-offset-2',
+);
+
+type Props = (HTMLAttributes<'input'> | HTMLAttributes<'select'> | HTMLAttributes<'textarea'>) & {
+  as?: 'input' | 'select' | 'textarea';
+};
+
+const { as = 'input', class: className, ...rest } = Astro.props as Props & { class?: string };
+const Tag = as;
+---
+
+<Tag class={cn(controlVariants({ as }), className)} {...(rest as Record<string, unknown>)}><slot /></Tag>

@@ -1,0 +1,52 @@
+---
+/**
+ * Section: story. A heading, a few paragraphs and a photo side by side (the photo
+ * side is set in the CMS). Paragraphs are separated by an empty line in the text.
+ */
+import Heading from '../atoms/Heading.astro';
+import Text from '../atoms/Text.astro';
+import Accent from '../atoms/Accent.astro';
+import Button from '../atoms/Button.astro';
+import Photo from '../molecules/Photo.astro';
+import { photoSource } from '../../lib/media';
+import { cn } from '../../lib/cn';
+
+interface Props {
+  heading: string;
+  accent?: string;
+  body?: string;
+  image?: { src?: string; alt?: string };
+  imageSide?: 'left' | 'right';
+  ctaText?: string;
+  ctaLink?: string;
+}
+
+const { heading, accent, body = '', image, imageSide = 'right', ctaText, ctaLink } = Astro.props;
+const paragraphs = body.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+const src = photoSource(image?.src);
+---
+
+<section class="py-24 sm:py-32">
+  <div class="mx-auto grid max-w-[1440px] gap-12 px-4 sm:px-8 lg:grid-cols-12 lg:items-center lg:gap-8">
+    <div class={cn('lg:col-span-6', src && imageSide === 'left' && 'lg:order-2 lg:col-start-7')}>
+      <Heading size="display" data-split>
+        {heading} <Accent word={accent} />
+      </Heading>
+      <div class="mt-8 grid max-w-xl gap-5" data-reveal>
+        {paragraphs.map((p) => <Text size="lead">{p}</Text>)}
+      </div>
+      {ctaText && ctaLink && <Button href={ctaLink} variant="secondary" arrow class="mt-10">{ctaText}</Button>}
+    </div>
+    {src && (
+      <div
+        class={cn(
+          'overflow-hidden rounded-[2rem] bg-neutral-200 lg:col-span-5',
+          imageSide === 'left' ? 'lg:order-1 lg:col-start-1' : 'lg:col-start-8',
+        )}
+        data-reveal
+      >
+        <Photo src={src} alt={image?.alt ?? ''} sizes="(min-width: 1024px) 40vw, 92vw" class="aspect-[4/5] w-full object-cover" />
+      </div>
+    )}
+  </div>
+</section>

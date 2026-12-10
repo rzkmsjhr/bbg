@@ -1,0 +1,236 @@
+---
+/**
+ * Organism: the inquiry form. Every page leads here (the brief). It asks what the
+ * visitor wants (buy, build, invest) and a rough budget, both required, then name,
+ * email and optional phone and message. On a project or service page it knows the
+ * subject (`project`), shows it, and sends it along.
+ *
+ * Sends JSON to /api/inquiry (src/lib/inquiry.ts): the Node route on dev and
+ * staging, the Cloudflare Worker in production. On success it fires the GA4
+ * `generate_lead` event (src/lib/track.ts). If delivery fails or isn't set up, the
+ * visitor gets a WhatsApp link prefilled with their answers, so no lead is lost.
+ *
+ * Labels and budget ranges come from Keystatic → Inquiry Form. The form needs
+ * script to post; without it, the WhatsApp link next to it is the way in.
+ */
+import Heading from '../atoms/Heading.astro';
+import Text from '../atoms/Text.astro';
+import Button from '../atoms/Button.astro';
+import Input, { choiceVariants } from '../atoms/Input.astro';
+import Turnstile from '../atoms/Turnstile.astro';
+import { getInquirySettings } from '../../lib/projects';
+import { INTERESTS } from '../../lib/cms/projects-schema';
+import { getSiteSettings } from '../../lib/keystatic';
+import { whatsappUrl } from '../../lib/whatsapp';
+import { cn } from '../../lib/cn';
+
+interface Props {
+  /** Project or service the inquiry is about. */
+  project?: string;
+  /** Preselected interest. */
+  interest?: 'buy' | 'build' | 'invest' | '';
+  /** Name for analytics: where the form sits, e.g. "contact-page", "project". */
+  area?: string;
+  /** Unique per page when a page has two forms. */
+  id?: string;
+  class?: string;
+}
+
+const { project, interest = '', area = 'inquiry', id = 'inquiry-form', class: className } = Astro.props;
+const settings = await getInquirySettings();
+const site = await getSiteSettings();
+
+const labels = { buy: 'Buy a villa', build: 'Build on my land', invest: 'Invest', ...settings?.interests };
+const budgets = settings?.budgets?.filter(Boolean).length ? settings.budgets.filter(Boolean) : ['Not sure yet'];
+const wa = whatsappUrl(site?.contactPhone, project ? `Hi BBG, I'd like to know more about ${project}.` : undefined);
+const label = 'mb-2 block text-sm font-semibold text-neutral-900';
+---
+
+<div
+  class={cn('rounded-[1.75rem] bg-white p-5 shadow-xs sm:p-8', className)}
+  data-inquiry
+  data-track-area={area}
+  data-project={project || undefined}
+  data-whatsapp={site?.contactPhone ? whatsappUrl(site.contactPhone) : undefined}
+>
+  <form id={id} novalidate data-inquiry-form class="grid gap-6">
+    {project && (
+      <p class="inline-flex w-fit items-center gap-2 rounded-full bg-accent-50 px-4 py-2 text-sm font-semibold text-accent-800">
+        <span aria-hidden="true" class="size-1.5 rounded-full bg-accent-500"></span>
+        About: {project}
+      </p>
+    )}
+    <input type="hidden" name="project" value={project ?? ''} />
+
+    <fieldset>
+      <legend class={label}>I want to</legend>
+      <div class="flex flex-wrap gap-2">
+        {INTERESTS.map((option) => (
+          <label class={choiceVariants()}>
+            <input
+              type="radio"
+              name="interest"
+              value={option.value}
+              required
+              checked={interest === option.value}
+              class="sr-only"
+            />
+            {labels[option.value] || option.label}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+
+    <div>
+      <label for={`${id}-budget`} class={label}>Budget</label>
+      <Input as="select" id={`${id}-budget`} name="budget" required>
+        <option value="" disabled selected>Choose a range</option>
+        {budgets.map((b) => <option value={b}>{b}</option>)}
+      </Input>
+    </div>
+
+    <div class="grid gap-6 sm:grid-cols-2">
+      <div>
+        <label for={`${id}-name`} class={label}>Name</label>
+        <Input id={`${id}-name`} name="name" autocomplete="name" required maxlength={120} />
+      </div>
+      <div>
+        <label for={`${id}-email`} class={label}>Email</label>
+        <Input id={`${id}-email`} name="email" type="email" autocomplete="email" required maxlength={200} />
+      </div>
+    </div>
+
+    <div>
+      <label for={`${id}-phone`} class={label}>WhatsApp or phone <span class="font-normal text-neutral-500">(optional)</span></label>
+      <Input id={`${id}-phone`} name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength={40} />
+    </div>
+
+    <div>
+      <label for={`${id}-message`} class={label}>Message <span class="font-normal text-neutral-500">(optional)</span></label>
+      <Input
+        as="textarea"
+        id={`${id}-message`}
+        name="message"
+        rows={4}
+        maxlength={3000}
+        placeholder="Area, timeline, number of bedrooms, anything that helps."
+      />
+    </div>
+
+    {/* Honeypot: hidden from people and screen readers; bots fill it. */}
+    <div aria-hidden="true" class="absolute -left-[9999px] size-px overflow-hidden">
+      <label for={`${id}-website`}>Website</label>
+      <input id={`${id}-website`} name="website" tabindex="-1" autocomplete="off" />
+    </div>
+
+    <Turnstile />
+
+    <div class="grid gap-4">
+      <Button type="submit" size="lg" block arrow data-inquiry-submit>Send inquiry</Button>
+      <div hidden class="rounded-2xl bg-danger-50 px-4 py-3 text-sm font-semibold text-danger-700" role="alert" data-inquiry-error>
+        <p data-inquiry-error-text></p>
+        <a hidden target="_blank" rel="noopener" class="mt-1 inline-block underline underline-offset-4" data-inquiry-wa>
+          Send it on WhatsApp instead &rarr;
+        </a>
+      </div>
+      {settings?.privacyNote && <Text size="xs" tone="subtle">{settings.privacyNote}</Text>}
+    </div>
+  </form>
+
+  <div hidden data-inquiry-done tabindex="-1" class="grid gap-4 py-6 text-center focus:outline-none">
+    <span aria-hidden="true" class="mx-auto grid size-14 place-items-center rounded-full bg-accent-100 text-2xl text-accent-700">
+      &check;
+    </span>
+    <Heading as="p" size="lg">{settings?.successTitle || 'Thank you, we have your message'}</Heading>
+    {settings?.successText && <Text class="mx-auto max-w-sm">{settings.successText}</Text>}
+    {wa && (
+      <Button href={wa} variant="secondary" target="_blank" rel="noopener" class="mx-auto">
+        Message us on WhatsApp
+      </Button>
+    )}
+  </div>
+</div>
+
+<script>
+  import { track, visitSource } from '../../lib/track';
+
+  type Turnstile = { reset: () => void };
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-inquiry]')) {
+    const form = root.querySelector<HTMLFormElement>('[data-inquiry-form]')!;
+    const done = root.querySelector<HTMLElement>('[data-inquiry-done]')!;
+    const error = root.querySelector<HTMLElement>('[data-inquiry-error]')!;
+    const submit = root.querySelector<HTMLButtonElement>('[data-inquiry-submit]')!;
+
+    const errorText = root.querySelector<HTMLElement>('[data-inquiry-error-text]')!;
+    const errorLink = root.querySelector<HTMLAnchorElement>('[data-inquiry-wa]')!;
+
+    const showError = (message: string, answers: Record<string, string>) => {
+      errorText.textContent = message;
+      const phone = root.dataset.whatsapp;
+      if (phone) {
+        // Prefill WhatsApp with what they already typed, so nothing is lost.
+        const lines = [
+          'Hi BBG,',
+          answers.project && `About: ${answers.project}`,
+          answers.interest && `I want to: ${answers.interest}`,
+          answers.budget && `Budget: ${answers.budget}`,
+          answers.message,
+        ].filter(Boolean);
+        errorLink.href = `${phone}?text=${encodeURIComponent(lines.join('\n'))}`;
+      }
+      errorLink.hidden = !phone;
+      error.hidden = false;
+    };
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      error.hidden = true;
+      if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+      }
+
+      const data = new FormData(form);
+      const answers: Record<string, string> = {};
+      for (const key of ['interest', 'budget', 'name', 'email', 'phone', 'message', 'project', 'website']) {
+        const value = String(data.get(key) ?? '').trim();
+        if (value) answers[key] = value;
+      }
+      const token = data.get('cf-turnstile-response');
+
+      submit.disabled = true;
+      try {
+        const res = await fetch('/api/inquiry', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            ...answers,
+            page: location.pathname,
+            source: visitSource() || undefined,
+            ...(token ? { turnstileToken: String(token) } : {}),
+          }),
+        });
+        const body = (await res.json().catch(() => ({}))) as { error?: string };
+        if (!res.ok) {
+          showError(body.error || 'Your message could not be sent. Please try again, or message us on WhatsApp.', answers);
+          return;
+        }
+        track('generate_lead', {
+          interest: answers.interest,
+          budget: answers.budget,
+          project: answers.project,
+          form_location: root.dataset.trackArea,
+        });
+        form.hidden = true;
+        done.hidden = false;
+        done.focus();
+      } catch {
+        showError('No connection. Please try again, or message us on WhatsApp.', answers);
+      } finally {
+        submit.disabled = false;
+        (window as unknown as { turnstile?: Turnstile }).turnstile?.reset();
+      }
+    });
+  }
+</script>

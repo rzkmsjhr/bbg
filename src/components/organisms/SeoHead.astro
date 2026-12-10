@@ -55,6 +55,8 @@ const site = Astro.site;
 const canonical = absoluteUrl(Astro.url.pathname, site);
 const home = absoluteUrl('/', site);
 const isHome = Astro.url.pathname === '/' || Astro.url.pathname === '';
+// Browser tab and search result title: the page title plus the brand, unless it already has it.
+const documentTitle = title.toLowerCase().includes(siteName.toLowerCase()) ? title : `${title} | ${siteName}`;
 
 const shareImage = image || settings?.defaultOgImage || '';
 const shareImageUrl = shareImage ? absoluteUrl(shareImage, site) : undefined;
@@ -95,7 +97,7 @@ const jsonLd = graph([
 ]);
 ---
 
-<title>{title}</title>
+<title>{documentTitle}</title>
 {description && <meta name="description" content={description} />}
 <link rel="canonical" href={canonical} />
 <meta name="robots" content={robots} />

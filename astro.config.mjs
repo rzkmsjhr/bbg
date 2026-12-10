@@ -182,6 +182,12 @@ export default defineConfig({
       CMS_PATH: envField.string({ context: 'server', access: 'secret', optional: true }),
       PUBLIC_TURNSTILE_SITE_KEY: envField.string({ context: 'client', access: 'public', optional: true }),
       TURNSTILE_SECRET_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
+      // Inquiry form delivery (docs/INQUIRIES.md). Production on Cloudflare reads the
+      // same names as Worker secrets.
+      RESEND_API_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
+      INQUIRY_TO: envField.string({ context: 'server', access: 'secret', optional: true }),
+      INQUIRY_FROM: envField.string({ context: 'server', access: 'secret', optional: true }),
+      INQUIRY_WEBHOOK_URL: envField.string({ context: 'server', access: 'secret', optional: true, url: true }),
     },
   },
   vite: {

@@ -5,6 +5,7 @@
  * Column titles are <p>, not headings (DESIGN.md §4).
  */
 import { getNavigation, getSiteSettings } from '../../lib/keystatic';
+import { getServices } from '../../lib/projects';
 import { isAiCopilotEnabled } from '../../lib/ai/env';
 import { cmsEntryPath, cmsMode } from '../../lib/security/cms';
 import Container from '../atoms/Container.astro';
@@ -22,7 +23,11 @@ const phone = siteSettings?.contactPhone;
 const address = siteSettings?.location;
 const social = (siteSettings?.socialProfiles ?? []).filter((url): url is string => !!url);
 const links = navigation?.links ?? [];
-const services = navigation?.services ?? [];
+// Services come from Keystatic → Services, so a new service shows up in the menus by itself.
+const serviceEntries = await getServices();
+const services = serviceEntries.length
+  ? serviceEntries.map((s) => ({ label: s.title, href: s.url }))
+  : (navigation?.services ?? []);
 const footerNotice = navigation?.footerNotice || `© ${new Date().getFullYear()} ${siteName}`;
 
 const title = 'mb-4 text-sm font-semibold text-neutral-500';
@@ -93,7 +98,7 @@ const socialLabel = (url: string) => {
         height="85"
         loading="lazy"
         decoding="async"
-        class="mt-24 h-auto w-full select-none sm:w-[62%]"
+        class="mt-16 h-auto w-full select-none sm:mt-24 sm:w-[62%]"
       />
     ) : (
       <p aria-hidden="true" class="mt-24 whitespace-nowrap text-[10vw] font-medium leading-[0.8] tracking-[-0.05em] text-white">
@@ -101,7 +106,7 @@ const socialLabel = (url: string) => {
       </p>
     )}
 
-    <div class="mt-12 flex flex-col gap-3 border-t border-neutral-800 pt-6 text-sm font-semibold text-neutral-500 sm:flex-row sm:items-center sm:justify-between">
+    <div class="mt-10 flex flex-col gap-3 border-t border-neutral-800 pt-6 sm:mt-12 text-sm font-semibold text-neutral-500 sm:flex-row sm:items-center sm:justify-between">
       <p>{footerNotice}</p>
       <div class="flex items-center gap-5">
         {showCmsLink && (

@@ -1,7 +1,7 @@
 ---
 /**
  * Section: hero. A split headline (first half top left, second half lower right
- * ending in the bracketed accent word) over one big background photo, villa photos
+ * ending in the bracketed accent word; on phones the halves stack as one headline) over one big background photo, villa photos
  * floating around it, and three short blurbs stepped across the bottom.
  *
  * The background photo sits under a wash of the page colour, so the headline keeps
@@ -58,13 +58,13 @@ const settings = await getSiteSettings();
 // Photos past the eighth are ignored. Only slots with a `phone` position show below 640px.
 type Slot = { x: number; y: number; w: number; tilt: number; depth: number; shape: string; phone?: [number, number] };
 const slots: Slot[] = [
-  { x: 67, y: 13, w: 15, tilt: -5, depth: 0.6, shape: 'aspect-[3/2]', phone: [58, 9] },
+  { x: 67, y: 13, w: 15, tilt: -5, depth: 0.6, shape: 'aspect-[3/2]' },
   { x: 85, y: 17, w: 12, tilt: 6, depth: 1, shape: 'aspect-[4/5]' },
   { x: 70, y: 35, w: 11, tilt: -7, depth: 0.45, shape: 'aspect-[4/3]' },
-  { x: 44, y: 36, w: 12, tilt: 4, depth: 0.8, shape: 'aspect-[3/2]', phone: [62, 46] },
-  { x: 3, y: 50, w: 14, tilt: -8, depth: 1.2, shape: 'aspect-[4/3]', phone: [4, 53] },
+  { x: 44, y: 36, w: 12, tilt: 4, depth: 0.8, shape: 'aspect-[3/2]', phone: [60, 42] },
+  { x: 3, y: 50, w: 14, tilt: -8, depth: 1.2, shape: 'aspect-[4/3]', phone: [5, 46] },
   { x: 21, y: 53, w: 10, tilt: 5, depth: 0.5, shape: 'aspect-[4/5]' },
-  { x: 1, y: 77, w: 12, tilt: 7, depth: 0.9, shape: 'aspect-[3/2]', phone: [38, 58] },
+  { x: 1, y: 77, w: 12, tilt: 7, depth: 0.9, shape: 'aspect-[3/2]', phone: [36, 54] },
   { x: 88, y: 72, w: 11, tilt: -6, depth: 1.1, shape: 'aspect-[4/5]' },
 ];
 const placed = photos.slice(0, slots.length).map((src, i) => ({ src, ...slots[i] }));
@@ -138,10 +138,10 @@ const blurb = 'max-w-[22rem]';
     <div class="relative z-10 mx-auto flex h-full max-w-[1440px] flex-col px-4 pb-24 pt-28 sm:px-8 sm:pb-10 sm:pt-32">
       {kicker && <p class="mb-4 text-sm font-semibold text-neutral-600" data-hero-fade>{kicker}</p>}
 
-      <Heading as="h1" size="mega" class="flex flex-col gap-[clamp(1.5rem,9svh,7rem)]">
+      <Heading as="h1" size="mega" class="flex flex-col gap-1 sm:gap-[clamp(1.5rem,9svh,7rem)]">
         <span class="block max-w-[6.2em]" data-hero-line="start">{titleStart}</span>{' '}
         {(titleEnd || accent) && (
-          <span class="block self-end text-right" data-hero-line="end">
+          <span class="block sm:self-end sm:text-right" data-hero-line="end">
             {titleEnd} <Accent word={accent} />
           </span>
         )}

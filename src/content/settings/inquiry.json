@@ -1,0 +1,17 @@
+{
+  "interests": {
+    "buy": "Buy a villa",
+    "build": "Build on my land",
+    "invest": "Invest"
+  },
+  "budgets": [
+    "Under USD 250,000",
+    "USD 250,000 – 500,000",
+    "USD 500,000 – 1,000,000",
+    "Over USD 1,000,000",
+    "Not sure yet"
+  ],
+  "successTitle": "Thank you, we have your message",
+  "successText": "Someone from our team will get back to you by email or WhatsApp. If it is urgent, message us on WhatsApp now.",
+  "privacyNote": "We use your details only to answer your inquiry."
+}

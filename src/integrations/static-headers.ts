@@ -7,6 +7,10 @@
  * static output (dist/client/_headers), which Cloudflare Workers static assets read
  * (see wrangler.jsonc). On other hosts, convert _headers.json to the host's format
  * (`vercel.json` headers) or put the same headers on the reverse proxy.
+ *
+ * And it writes the Keystatic redirects (Settings → Redirects, loaded into Astro's
+ * `redirects` in astro.config.mjs) as a `_redirects` file, so Cloudflare answers old
+ * URLs with a real 301 instead of Astro's meta-refresh page.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -38,11 +42,13 @@ function toPathname(file: string): string {
 
 export default function staticSecurityHeaders(opts: { production: boolean; https: boolean }): AstroIntegration {
   let outDir: URL;
+  let redirects: Record<string, string | { status?: number; destination: string }> = {};
   return {
     name: 'agency:static-security-headers',
     hooks: {
       'astro:config:done': ({ config }) => {
         outDir = config.outDir;
+        redirects = config.redirects as typeof redirects;
       },
       'astro:build:done': ({ dir, logger }) => {
         const clientDir = fileURLToPath(dir);
@@ -78,6 +84,22 @@ export default function staticSecurityHeaders(opts: { production: boolean; https
         const lines = ['/*', ...headers.map(({ key, value }) => `  ${key}: ${value}`), ''];
         lines.push('/_astro/*', '  Cache-Control: public, max-age=31536000, immutable', '');
         fs.writeFileSync(path.join(clientDir, '_headers'), lines.join('\n'));
+
+        // Both spellings of each old URL (with and without the trailing slash). Astro's
+        // [...rest] and [param] patterns become Cloudflare's * / :splat and :param.
+        const toCloudflare = (p: string) =>
+          p.replace(/\[\.\.\.[^\]]+\]/g, '*').replace(/\[([^\]]+)\]/g, ':$1');
+        const toTarget = (p: string) => p.replace(/\[\.\.\.[^\]]+\]/g, ':splat').replace(/\[([^\]]+)\]/g, ':$1');
+        const rules = Object.entries(redirects).flatMap(([rawFrom, rule]) => {
+          const from = toCloudflare(rawFrom);
+          const to = toTarget(typeof rule === 'string' ? rule : rule.destination);
+          const status = typeof rule === 'string' ? 301 : (rule.status ?? 301);
+          const bare = from.length > 1 ? from.replace(/\/+$/, '') : from;
+          const froms = bare === '/' || bare.endsWith('*') || /\.[a-z0-9]+$/i.test(bare) ? [bare] : [bare, `${bare}/`];
+          return froms.map((f) => `${f} ${to} ${status}`);
+        });
+        fs.writeFileSync(path.join(clientDir, '_redirects'), rules.length ? `${rules.join('\n')}\n` : '');
+        if (rules.length) logger.info(`Wrote ${rules.length} redirect rules to _redirects`);
       },
     },
   };

@@ -5,6 +5,7 @@
  * and closes (Esc, click outside) without any script.
  */
 import { getNavigation, getSiteSettings } from '../../lib/keystatic';
+import { getServices } from '../../lib/projects';
 import { isAiCopilotEnabled } from '../../lib/ai/env';
 import { cmsEntryPath, cmsMode } from '../../lib/security/cms';
 import Button from '../atoms/Button.astro';
@@ -19,8 +20,15 @@ const cmsHref = cmsEntryPath();
 
 const siteName = siteSettings?.agencyName || 'Bali Builders Group';
 const navLinks = navigation?.links ?? [];
-const services = navigation?.services ?? [];
-const ctaButton = navigation?.ctaButton?.label ? navigation.ctaButton : { label: 'Contact us', href: '/#contact' };
+// Services come from Keystatic → Services, so a new service shows up in the menus by itself.
+const serviceEntries = await getServices();
+const services = serviceEntries.length
+  ? serviceEntries.map((s) => ({ label: s.title, href: s.url }))
+  : (navigation?.services ?? []);
+const ctaButton = navigation?.ctaButton?.label ? navigation.ctaButton : { label: 'Contact us', href: '/contact/' };
+// The current section of the site, for aria-current on the main links.
+const here = Astro.url.pathname;
+const isCurrent = (href: string) => href.startsWith('/') && !href.includes('#') && href !== '/' && here.startsWith(href);
 const email = siteSettings?.contactEmail;
 const phone = siteSettings?.contactPhone;
 
@@ -39,7 +47,8 @@ const smallLink = 'text-base font-semibold text-neutral-600 transition-colors ho
       {navLinks.map((link) => (
         <a
           href={link.href}
-          class="rounded-full px-3.5 py-2 text-[0.9375rem] font-semibold text-neutral-600 transition-colors hover:bg-neutral-900/5 hover:text-neutral-900"
+          aria-current={isCurrent(link.href) ? 'page' : undefined}
+          class="rounded-full px-3.5 py-2 text-[0.9375rem] font-semibold text-neutral-600 transition-colors hover:bg-neutral-900/5 hover:text-neutral-900 aria-[current=page]:bg-neutral-900/5 aria-[current=page]:text-neutral-900"
         >
           {link.label}
         </a>

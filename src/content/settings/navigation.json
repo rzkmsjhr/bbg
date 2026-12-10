@@ -1,47 +1,30 @@
 {
   "links": [
     {
+      "label": "Projects",
+      "href": "/projects/"
+    },
+    {
+      "label": "Services",
+      "href": "/services/"
+    },
+    {
+      "label": "Buying in Bali",
+      "href": "/buying-in-bali/"
+    },
+    {
       "label": "About us",
       "href": "/about-us/"
     },
     {
-      "label": "Services",
-      "href": "/#services"
-    },
-    {
-      "label": "Projects",
-      "href": "/#projects"
-    },
-    {
       "label": "Contact",
-      "href": "/#contact"
+      "href": "/contact/"
     }
   ],
-  "services": [
-    {
-      "label": "Development",
-      "href": "/bbg-development/"
-    },
-    {
-      "label": "Construction",
-      "href": "/bbg-construction/"
-    },
-    {
-      "label": "Architectural",
-      "href": "/bbg-architectural/"
-    },
-    {
-      "label": "Sourcing",
-      "href": "/bbg-sourcing/"
-    },
-    {
-      "label": "Selling",
-      "href": "/bbg-selling/"
-    }
-  ],
+  "services": [],
   "ctaButton": {
-    "label": "Contact us",
-    "href": "/#contact"
+    "label": "Send an inquiry",
+    "href": "/contact/"
   },
   "footerNotice": "© 2026 Bali Builders Group"
 }

@@ -6,6 +6,8 @@
 | [`../AGENTS.md`](../AGENTS.md) | Rules for AI coding agents (Claude Code, Cursor, Copilot, and others). The single source of truth for agent behaviour. |
 | [`../DESIGN.md`](../DESIGN.md) | Design standard: tokens, type scale, atomic components, heading and accessibility rules. |
 | [`SEO.md`](SEO.md) | SEO and GEO: env vars, sitemap, robots, JSON-LD, llms.txt, redirects, GA4, CookieYes, Search Console, launch checklist. |
+| [`INQUIRIES.md`](INQUIRIES.md) | The inquiry form: how leads are delivered (Resend, webhook), Cloudflare secrets, editing budgets, GA4 lead and WhatsApp events. |
+| [`CONTENT.md`](CONTENT.md) | For the BBG team: adding projects and services, editing pages, photos, redirects. What still needs PM input. |
 | [`BLOG.md`](BLOG.md) | The example blog: the Keystatic posts collection, routes, drafts, RSS, and article SEO. |
 | [`SECURITY.md`](SECURITY.md) | Security: CMS gate on live sites, API hardening, Turnstile, security headers and CSP, secret scanning and CI. |
 | [`AGENCY_STANDARDS.md`](AGENCY_STANDARDS.md) | Team SOP: Git branching, staging vs. production, the section workflow, multi-page rules, and client handoff. |

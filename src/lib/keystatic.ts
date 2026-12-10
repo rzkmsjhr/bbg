@@ -75,6 +75,10 @@ export function pageSeoProps(page: PageEntry) {
     image: seo?.ogImage || undefined,
     noindex: seo?.noindex ?? false,
     schemaType: seo?.schemaType ?? 'WebPage',
-    faqs: (seo?.faqs ?? []).map((f) => ({ question: f.question, answer: f.answer })),
+    // SEO FAQs plus the questions of any FAQ section on the page.
+    faqs: [
+      ...(seo?.faqs ?? []),
+      ...page.sections.flatMap((s) => (s.discriminant === 'faq' ? s.value.items : [])),
+    ].map((f) => ({ question: f.question, answer: f.answer })),
   };
 }

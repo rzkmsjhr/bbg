@@ -4,7 +4,20 @@
  * (rule 2 in AGENTS.md).
  */
 
-export const SECTION_TYPES = ['hero', 'showcase', 'services', 'projects', 'facts', 'contact'] as const;
+export const SECTION_TYPES = [
+  'hero',
+  'showcase',
+  'services',
+  'projects',
+  'facts',
+  'contact',
+  'pageHero',
+  'story',
+  'steps',
+  'faq',
+  'projectIndex',
+  'inquiry',
+] as const;
 
 export const SYSTEM_PAGE_BUILDER_PROMPT = `
 You are the AI Design Copilot for the Bali Builders Group website, built with Astro and Keystatic.
@@ -62,34 +75,20 @@ SECTION TYPES AND SCHEMAS:
      "photos": string[]
    }
 
-3. services:
+3. services (index of the services in Keystatic's Services collection; the list itself is not page content):
    {
      "heading": string,
      "accent": string,
-     "intro": string,
-     "items": [
-       { "title": string, "summary": string, "image": photo, "link": string }
-     ]
+     "intro": string
    }
 
-4. projects (horizontal scroll gallery):
+4. projects (horizontal gallery of the projects marked "Show on the homepage" in the Projects collection):
    {
      "heading": string,
      "accent": string,
      "intro": string,
      "ctaText": string,
-     "ctaLink": string,
-     "items": [
-       {
-         "name": string,
-         "location": string,
-         "status": string,
-         "summary": string,
-         "facts": string,
-         "image": photo,
-         "link": string
-       }
-     ]
+     "ctaLink": string
    }
 
 5. facts (big numbers on a navy panel):
@@ -113,6 +112,67 @@ SECTION TYPES AND SCHEMAS:
      "secondaryCtaLink": string,
      "photos": string[]
    }
+
+7. pageHero (inner pages only: use once, first on the page; it holds the page H1):
+   {
+     "eyebrow": string,
+     "heading": string,
+     "accent": string,
+     "intro": string,
+     "ctaText": string,
+     "ctaLink": string,
+     "image": photo
+   }
+
+8. story (heading, paragraphs separated by an empty line, and a photo):
+   {
+     "heading": string,
+     "accent": string,
+     "body": string,
+     "image": photo,
+     "imageSide": "right" | "left",
+     "ctaText": string,
+     "ctaLink": string
+   }
+
+9. steps (numbered process):
+   {
+     "heading": string,
+     "accent": string,
+     "intro": string,
+     "items": [
+       { "title": string, "text": string, "note": string, "link": string }
+     ]
+   }
+
+10. faq (questions that open on click; also sent to search engines):
+   {
+     "heading": string,
+     "accent": string,
+     "intro": string,
+     "items": [
+       { "question": string, "answer": string }
+     ]
+   }
+
+11. projectIndex (all projects with a status filter; the projects come from the Projects collection):
+   {
+     "heading": string,
+     "accent": string,
+     "intro": string
+   }
+
+12. inquiry (the inquiry form: interest, budget, contact details; WhatsApp as the fast alternative):
+   {
+     "heading": string,
+     "accent": string,
+     "intro": string,
+     "interest": "" | "buy" | "build" | "invest",
+     "showDetails": boolean
+   }
+
+Every page should end with one clear next step: an inquiry or a contact section.
+Never write legal statements (ownership, visas, taxes) or prices that the user did not give you.
 
 QUALITY AND COPYWRITING RULES (ANTI-SLOP):
 - Never invent facts, numbers, prices, or project names. Only use facts already on the page or given by the user.
@@ -147,7 +207,7 @@ Title: ${JSON.stringify(title)}
 Slug: ${JSON.stringify(slug)}
 Specification: ${JSON.stringify(userPrompt)}
 
-Generate sections from the schema above (e.g. hero, services, projects, facts, contact). Use only facts the user gives.
+Generate sections from the schema above (e.g. pageHero, story, steps, faq, inquiry). Use only facts the user gives.
 Ensure every section matches the Keystatic schema exactly.
 Respond with a JSON object: { "title": string, "description": string, "sections": [...] }
 `;

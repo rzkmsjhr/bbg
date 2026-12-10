@@ -1,6 +1,7 @@
 ---
 /**
- * Section: services. An index of oversized service names. The one crossing the
+ * Section: services. An index of oversized service names, from Keystatic →
+ * Services in land-to-keys order, each linking to its service page. The one crossing the
  * middle of the screen turns ink and its photo shows in the sticky preview on the
  * right (desktop). On small screens each entry shows its own photo.
  *
@@ -9,22 +10,23 @@
 import Heading from '../atoms/Heading.astro';
 import Text from '../atoms/Text.astro';
 import Accent from '../atoms/Accent.astro';
-
-interface Item {
-  title: string;
-  summary?: string;
-  image?: { src?: string; alt?: string };
-  link?: string;
-}
+import Photo from '../molecules/Photo.astro';
+import { getServices } from '../../lib/projects';
 
 interface Props {
   heading: string;
   accent?: string;
   intro?: string;
-  items?: readonly Item[];
 }
 
-const { heading, accent, intro, items = [] } = Astro.props;
+const { heading, accent, intro } = Astro.props;
+const items = (await getServices()).map((s) => ({
+  title: s.title,
+  stage: s.stage,
+  summary: s.summary,
+  image: s.coverSrc ? { src: s.coverSrc, alt: s.coverAlt } : undefined,
+  link: s.url,
+}));
 const pad = (n: number) => String(n).padStart(2, '0');
 ---
 
@@ -73,19 +75,18 @@ const pad = (n: number) => String(n).padStart(2, '0');
                       </span>
                     )}
                   </Heading>
+                  {item.stage && <p class="mt-3 text-sm font-semibold text-accent-700">{item.stage}</p>}
                   {item.summary && (
                     <Text size="blurb" tone="default" class="mt-4 max-w-xl">
                       {item.summary}
                     </Text>
                   )}
                   {item.image?.src && (
-                    <img
+                    <Photo
                       src={item.image.src}
                       alt={item.image.alt ?? ''}
-                      width="768"
-                      height="512"
-                      loading="lazy"
-                      decoding="async"
+                      sizes="(min-width: 640px) 80vw, 92vw"
+                      widths={[480, 768, 1080]}
                       class="mt-6 aspect-[3/2] w-full rounded-2xl object-cover lg:hidden"
                     />
                   )}
@@ -100,13 +101,11 @@ const pad = (n: number) => String(n).padStart(2, '0');
         <div class="sticky top-[18svh] aspect-[4/5] overflow-hidden rounded-[1.75rem] bg-neutral-200">
           {items.map((item, i) =>
             item.image?.src ? (
-              <img
+              <Photo
                 src={item.image.src}
                 alt=""
-                width="768"
-                height="960"
-                loading="lazy"
-                decoding="async"
+                sizes="33vw"
+                widths={[480, 768, 1080]}
                 data-service-preview
                 data-active={i === 0 ? 'true' : 'false'}
                 class="absolute inset-0 size-full scale-110 object-cover opacity-0 transition-[opacity,scale] duration-700 ease-out data-[active=true]:scale-100 data-[active=true]:opacity-100"

@@ -1,13 +1,22 @@
-// Cloudflare deployment: serves the prerendered site in dist/client as static assets
-// (no Worker script). Having this file also stops `wrangler deploy` from auto-adding
-// @astrojs/cloudflare, which can't read the Keystatic content files while prerendering.
-// Security headers come from dist/client/_headers, written by src/integrations/static-headers.ts.
-// The AI Copilot, Keystatic and /api routes need the Node server and are not deployed here.
+// Cloudflare deployment: serves the prerendered site in dist/client as static assets.
+// Files are served first; worker/index.ts only runs for requests that match no file
+// (POST /api/inquiry, the inquiry form; everything else falls through to the 404 page).
+// Having this file also stops `wrangler deploy` from auto-adding @astrojs/cloudflare,
+// which can't read the Keystatic content files while prerendering.
+// Security headers and redirects come from dist/client/_headers and _redirects, written
+// at build time by src/integrations/static-headers.ts.
+// The AI Copilot and Keystatic need the Node server and are not deployed here.
+// Inquiry secrets (RESEND_API_KEY, INQUIRY_TO, INQUIRY_FROM, INQUIRY_WEBHOOK_URL,
+// TURNSTILE_SECRET_KEY): Cloudflare → Settings → Variables and Secrets. docs/INQUIRIES.md.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "bbg",
   "compatibility_date": "2026-12-01",
+  // Buffer, used by the shared request helpers in src/lib/security/http.ts.
+  "compatibility_flags": ["nodejs_compat"],
+  "main": "worker/index.ts",
   "assets": {
+    "binding": "ASSETS",
     "directory": "./dist/client",
     "not_found_handling": "404-page",
     "html_handling": "auto-trailing-slash"

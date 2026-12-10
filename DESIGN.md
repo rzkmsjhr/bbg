@@ -129,6 +129,7 @@ src/components/
 | `LogoMark` | Square monogram, the fallback when Site Settings has no logo. |
 | `Container` | Width plus gutters. |
 | `Section` | Section shell: tone (`default`, `muted`, `inverse`), spacing, divider, container. |
+| `Input` | Form controls. `controlVariants` styles `input`, `select` (chevron from `/images/ui/chevron.svg`) and `textarea`; `choiceVariants` styles a pill radio or checkbox label (`has-checked:` state). |
 | `Prose` | Typography for CMS-generated HTML (blog post bodies), built on `@tailwindcss/typography`. `size` (`lg`, `base`) × `tone` (`default`, `inverse`). Its colors come from the `prose-tokens` utility in `global.css`, so re-theming the tokens re-themes posts. Adjust the look with `prose-*:` modifiers in the atom, not custom CSS. |
 
 | Molecule | Purpose |
@@ -139,10 +140,15 @@ src/components/
 | `Lightbox` | Full-screen photo viewer (native `<dialog>`). Links with `data-lightbox-for="<id>"` open it; they still open the photo without JS. Pair with `largestVariant()` from `src/lib/images.ts` for the sharpest local copy. |
 | `PostCard` | Blog teaser, the whole card is one link. `featured` for the wide version, `as` for the heading level. |
 | `PostMeta` | Date · reading time · author line. |
+| `Photo` | Responsive photo. Keystatic image paths go through `photoSource()` (`src/lib/media.ts`) and render as a WebP `srcset` resized at build time; plain paths render as `<img>`. `sizes` is required. |
+| `PhotoGallery` | Thumbnail grid that opens the `Lightbox`. `limit` shows the first N and a "+N" tile. |
+| `ProjectCard` | Project teaser: cover, status pill, name, location, summary, first three key facts. The whole card is one link. `as` sets the heading level. |
 
-Organisms: `Header` (floating pill, popover menu), `Footer`, `ScrollRuler` (tick ruler on the right edge), `ContactDock` (WhatsApp button), `AiAssistantBar`, `SeoHead`, `Analytics`, and `BlogIndex` (category filters, featured post, and post grid for `/blog/` and its category pages).
+Organisms: `Header` (floating pill, popover menu), `Footer`, `InquiryForm` (interest, budget and contact fields posting to `/api/inquiry`, with the WhatsApp fallback; see `docs/INQUIRIES.md`), `ScrollRuler` (tick ruler on the right edge), `ContactDock` (WhatsApp button), `AiAssistantBar`, `SeoHead`, `Analytics`, and `BlogIndex` (category filters, featured post, and post grid for `/blog/` and its category pages).
 
-Sections: `hero`, `showcase`, `services`, `projects`, `facts`, `contact`.
+Sections: `hero`, `showcase`, `services`, `projects`, `facts`, `contact`, `pageHero` (H1 and intro for inner pages), `story` (text beside a photo), `steps` (numbered process), `faq` (native `<details>`, also feeds the FAQ structured data), `projectIndex` (all projects with the status filter), `inquiry` (the inquiry form with contact details). `projectIndex` and `inquiry` render an `<h1>` when they are a page's first section.
+
+Project and service detail pages (`src/pages/projects/[slug].astro`, `src/pages/services/[slug].astro`) are built from the `projects` and `services` collections (`src/lib/projects.ts`), not from page JSON. Every one ends with the `inquiry` section, preset to that project or service.
 
 ### Typography: `Heading`, `Text`, `Eyebrow`
 
