@@ -56,16 +56,17 @@ const settings = await getSiteSettings();
 // and shape. The slots sit in the open space around the three headline lines and the
 // bottom blurbs, never behind the letters, so the headline keeps full contrast.
 // Photos past the eighth are ignored. Only slots with a `phone` position show below 640px.
-type Slot = { x: number; y: number; w: number; tilt: number; depth: number; shape: string; phone?: [number, number] };
+// `tablet` covers 640–1023px, where the text stacks: 'hide', or 'portrait' to show only upright.
+type Slot = { x: number; y: number; w: number; tilt: number; depth: number; shape: string; phone?: [number, number]; tablet?: 'hide' | 'portrait' };
 const slots: Slot[] = [
   { x: 67, y: 13, w: 15, tilt: -5, depth: 0.6, shape: 'aspect-[3/2]' },
   { x: 85, y: 17, w: 12, tilt: 6, depth: 1, shape: 'aspect-[4/5]' },
-  { x: 70, y: 35, w: 11, tilt: -7, depth: 0.45, shape: 'aspect-[4/3]' },
-  { x: 44, y: 36, w: 12, tilt: 4, depth: 0.8, shape: 'aspect-[3/2]', phone: [60, 42] },
-  { x: 3, y: 50, w: 14, tilt: -8, depth: 1.2, shape: 'aspect-[4/3]', phone: [5, 46] },
-  { x: 21, y: 53, w: 10, tilt: 5, depth: 0.5, shape: 'aspect-[4/5]' },
-  { x: 1, y: 77, w: 12, tilt: 7, depth: 0.9, shape: 'aspect-[3/2]', phone: [36, 54] },
-  { x: 88, y: 72, w: 11, tilt: -6, depth: 1.1, shape: 'aspect-[4/5]' },
+  { x: 70, y: 35, w: 11, tilt: -7, depth: 0.45, shape: 'aspect-[4/3]', tablet: 'hide' },
+  { x: 44, y: 36, w: 12, tilt: 4, depth: 0.8, shape: 'aspect-[3/2]', phone: [60, 42], tablet: 'hide' },
+  { x: 3, y: 50, w: 14, tilt: -8, depth: 1.2, shape: 'aspect-[4/3]', phone: [5, 46], tablet: 'portrait' },
+  { x: 21, y: 47, w: 9, tilt: 5, depth: 0.5, shape: 'aspect-[4/5]', tablet: 'portrait' },
+  { x: 1, y: 77, w: 12, tilt: 7, depth: 0.9, shape: 'aspect-[3/2]', phone: [36, 50], tablet: 'hide' },
+  { x: 92, y: 72, w: 11, tilt: -6, depth: 1.1, shape: 'aspect-[4/5]' },
 ];
 const placed = photos.slice(0, slots.length).map((src, i) => ({ src, ...slots[i] }));
 const blurb = 'max-w-[22rem]';
@@ -85,7 +86,10 @@ const blurb = 'max-w-[22rem]';
     </div>
   </div>
 
-  <div class="sticky top-0 h-[100svh] min-h-[640px] overflow-clip" data-hero-stage>
+  {/* One screen tall: the headline, gaps and photos scale with the height as well as the
+      width. If the content still can't fit (a phone on its side), the stage grows and
+      the script leaves the hero unpinned, so nothing is cut off. */}
+  <div class="sticky top-0 min-h-[100svh] overflow-clip" data-hero-stage>
     {background && (
       <div aria-hidden="true" class="absolute inset-0" data-hero-backdrop>
         <img
@@ -109,8 +113,10 @@ const blurb = 'max-w-[22rem]';
           class:list={[
             'absolute left-(--mx) top-(--my) will-change-transform sm:left-(--x) sm:top-(--y)',
             !p.phone && 'hidden sm:block',
+            p.tablet === 'hide' && 'sm:max-lg:hidden',
+            p.tablet === 'portrait' && 'sm:max-lg:landscape:hidden',
           ]}
-          style={`--x:${p.x}%;--y:${p.y}%;--mx:${p.phone?.[0] ?? p.x}%;--my:${p.phone?.[1] ?? p.y}%;width:clamp(118px,min(${p.w}vw,${p.w * 14.4}px),360px)`}
+          style={`--x:${p.x}%;--y:${p.y}%;--mx:${p.phone?.[0] ?? p.x}%;--my:${p.phone?.[1] ?? p.y}%;width:clamp(${p.phone ? 118 : 96}px,min(${p.w}vw,${p.w * 14.4}px,${p.w * 1.7}svh),360px)`}
           data-hero-photo
           data-depth={p.depth}
         >
@@ -135,10 +141,10 @@ const blurb = 'max-w-[22rem]';
       ))}
     </div>
 
-    <div class="relative z-10 mx-auto flex h-full max-w-[1440px] flex-col px-4 pb-24 pt-28 sm:px-8 sm:pb-10 sm:pt-32">
-      {kicker && <p class="mb-4 text-sm font-semibold text-neutral-600" data-hero-fade>{kicker}</p>}
+    <div class="relative z-10 mx-auto flex min-h-[100svh] max-w-[1440px] flex-col px-4 pb-24 pt-28 sm:px-8 lg:pb-[clamp(1.5rem,4svh,2.5rem)] sm:pt-[clamp(6rem,14svh,8rem)]">
+      {kicker && <p class="mb-4 text-sm font-semibold text-neutral-600 sm:mb-[clamp(0.5rem,1.8svh,1rem)]" data-hero-fade>{kicker}</p>}
 
-      <Heading as="h1" size="mega" class="flex flex-col gap-1 sm:gap-[clamp(1.5rem,9svh,7rem)]">
+      <Heading as="h1" size="mega" class="flex flex-col gap-1 sm:gap-[clamp(1rem,10svh-2.5rem,7rem)] sm:text-[clamp(3.25rem,min(10vw,22svh-3.25rem),9rem)]">
         <span class="block max-w-[6.2em]" data-hero-line="start">{titleStart}</span>{' '}
         {(titleEnd || accent) && (
           <span class="block sm:self-end sm:text-right" data-hero-line="end">
@@ -147,18 +153,18 @@ const blurb = 'max-w-[22rem]';
         )}
       </Heading>
 
-      <div class="mt-auto grid gap-5 pt-10 lg:grid-cols-12 lg:gap-x-6" data-hero-bottom>
+      <div class="mt-auto grid gap-5 pt-10 sm:pt-[clamp(1rem,4svh,2.5rem)] lg:grid-cols-12 lg:gap-x-6" data-hero-bottom>
         {intro && (
           <Text size="blurb" tone="strong" class:list={[blurb, 'lg:col-span-3 lg:col-start-3']} data-hero-fade>
             {intro}
           </Text>
         )}
         {detail && (
-          <Text size="blurb" tone="strong" class:list={[blurb, 'hidden sm:block lg:col-span-3 lg:col-start-6 lg:mt-14']} data-hero-fade>
+          <Text size="blurb" tone="strong" class:list={[blurb, 'hidden sm:block lg:col-span-3 lg:col-start-6 lg:mt-[clamp(0rem,14svh-4.5rem,3.5rem)]']} data-hero-fade>
             {detail}
           </Text>
         )}
-        <div class="flex flex-col gap-4 lg:col-span-4 lg:col-start-9 lg:mt-28" data-hero-fade>
+        <div class="flex flex-col gap-4 lg:col-span-4 lg:col-start-9 lg:mt-[clamp(0rem,28svh-9rem,7rem)]" data-hero-fade>
           {note && <Text size="blurb" tone="strong">{note}</Text>}
           {(primaryCtaText || secondaryCtaText) && (
             <div class="flex flex-wrap gap-2">
@@ -255,15 +261,28 @@ const blurb = 'max-w-[22rem]';
       });
     }
 
-    // Pinned scroll-out: the halves part, the photos fly up past the camera.
-    hero.dataset.pinned = '';
+    // Scroll-out: the halves part, the photos fly up past the camera. Pinned when the hero
+    // fits the screen. When it is taller, it scrolls normally and the motion waits until
+    // its bottom edge is in view, so every line can be read first.
+    const stage = hero.querySelector<HTMLElement>('[data-hero-stage]');
+    const fits = () => !stage || stage.offsetHeight <= window.innerHeight + 1;
+    const updatePin = () => hero.toggleAttribute('data-pinned', fits());
+    updatePin();
+    ScrollTrigger.addEventListener('refreshInit', updatePin);
     const out = gsap.timeline({
-      scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom bottom', scrub: 0.8 },
+      scrollTrigger: {
+        trigger: hero,
+        start: () => (fits() ? 'top top' : 'bottom bottom'),
+        end: () => (fits() ? 'bottom bottom' : 'bottom top'),
+        scrub: 0.8,
+        invalidateOnRefresh: true,
+      },
       defaults: { ease: 'none' },
     });
     if (lineStart) out.to(lineStart, { xPercent: -18, autoAlpha: 0.15 }, 0);
     if (lineEnd) out.to(lineEnd, { xPercent: 18, autoAlpha: 0.15 }, 0);
-    if (bottom) out.to(bottom, { y: -80, autoAlpha: 0 }, 0);
+    // Held for the first part of the scroll, so the text stays readable.
+    if (bottom) out.to(bottom, { y: -80, autoAlpha: 0, duration: 0.35 }, 0.15);
     // The background comes forward as the headline parts: the wash thins, the photo drifts and grows.
     if (wash) out.to(wash, { opacity: 0.3 }, 0);
     if (backdrop) out.to(backdrop, { yPercent: 6, scale: 1.08 }, 0);
