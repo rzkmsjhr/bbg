@@ -39,7 +39,7 @@ const LIGHTBOX = 'showcase-photos';
 ---
 
 <section id="about" class="group/showcase relative" data-showcase>
-  <div class="group-data-[mode=3d]/showcase:h-[560svh]" data-showcase-track>
+  <div class="group-data-[mode=3d]/showcase:h-[260svh]" data-showcase-track>
     <div
       class="relative py-24 sm:py-32 group-data-[mode=3d]/showcase:sticky group-data-[mode=3d]/showcase:top-0 group-data-[mode=3d]/showcase:h-svh group-data-[mode=3d]/showcase:overflow-clip group-data-[mode=3d]/showcase:py-0"
     >
@@ -169,20 +169,21 @@ const LIGHTBOX = 'showcase-photos';
           });
 
           // 1. Cards leave the top of the pile one at a time and land in their tile.
-          const step = 0.3;
-          const fly = 1.1;
+          // Several are in the air at once: the whole wall is out after about one screen of scrolling.
+          const step = 0.1;
+          const fly = 0.9;
           order.forEach((i, k) => {
-            const at = 0.4 + k * step;
+            const at = 0.1 + k * step;
             tl.to(used[i], { x: tile[i].x, y: tile[i].y, rotation: 0, scale: 1, duration: fly, ease: 'power3.inOut' }, at);
             // Once landed it drops under the pile, so the next card always comes off the top.
             tl.set(used[i], { zIndex: k }, at + fly);
           });
-          const dealt = 0.4 + (n - 1) * step + fly;
+          const dealt = 0.1 + (n - 1) * step + fly;
 
           // 2. The finished wall tilts back and rises, and the copy comes in under it.
-          tl.to(ring, { rotationX: 38, rotationZ: -10, y: '-26svh', scale: fit * 0.95, duration: 2, ease: 'power2.inOut' }, dealt + 0.3);
-          tl.to(copy, { autoAlpha: 1, y: 0, duration: 1.2, ease: 'power2.out' }, dealt + 1.1);
-          tl.to({}, { duration: 0.6 });
+          tl.to(ring, { rotationX: 38, rotationZ: -10, y: '-26svh', scale: fit * 0.95, duration: 1.3, ease: 'power2.inOut' }, dealt + 0.1);
+          tl.to(copy, { autoAlpha: 1, y: 0, duration: 0.8, ease: 'power2.out' }, dealt + 0.6);
+          tl.to({}, { duration: 0.35 });
         }, section);
         ScrollTrigger.refresh();
       };

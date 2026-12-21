@@ -66,7 +66,8 @@ function pageCsp(o: SecurityOptions): string {
       ...(ga ? ['https://*.google-analytics.com', 'https://*.analytics.google.com', 'https://*.googletagmanager.com'] : []),
       ...(cy ? ['https://*.cookieyes.com', 'https://cdn-cookieyes.com'] : []),
     ],
-    'frame-src': ts ? ['https://challenges.cloudflare.com'] : ["'none'"],
+    // Google Maps on project pages. The map loads only after a click (molecules/MapEmbed.astro).
+    'frame-src': ['https://www.google.com', ...(ts ? ['https://challenges.cloudflare.com'] : [])],
     'frame-ancestors': ["'none'"],
     'base-uri': ["'self'"],
     'form-action': ["'self'"],

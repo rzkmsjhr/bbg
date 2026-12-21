@@ -1,0 +1,77 @@
+---
+/**
+ * Molecule: a Google map that loads only when the visitor asks for it. Until then it
+ * is a photo with a "Show map" button, so the page sends nothing to Google and stays
+ * light on phones. Without JavaScript the button opens Google Maps in a new tab.
+ */
+import Photo from './Photo.astro';
+import { buttonVariants } from '../atoms/Button.astro';
+import { cn } from '../../lib/cn';
+import { mapsEmbedUrl, mapsUrl } from '../../lib/maps';
+import type { PhotoSource } from '../../lib/media';
+
+interface Props {
+  /** Place name, address or "lat, lng". */
+  place: string;
+  /** Names the map for screen readers. */
+  title: string;
+  zoom?: number;
+  photo?: PhotoSource;
+  class?: string;
+}
+
+const { place, title, zoom, photo, class: className } = Astro.props;
+---
+
+<div
+  class={cn('relative aspect-[4/5] overflow-hidden rounded-[1.75rem] bg-neutral-200 sm:aspect-[16/9]', className)}
+  data-map
+>
+  <a
+    href={mapsUrl(place)}
+    target="_blank"
+    rel="noopener"
+    class="group/map absolute inset-0 grid place-items-center focus-visible:outline-none"
+    data-map-show
+  >
+    {photo && <Photo src={photo} alt="" sizes="(min-width: 1024px) 66vw, 100vw" class="absolute inset-0 size-full object-cover" />}
+    <span class="absolute inset-0 bg-neutral-950/30" aria-hidden="true"></span>
+    <span
+      class={cn(
+        buttonVariants({ variant: 'glass', size: 'lg' }),
+        'relative group-hover/map:bg-white group-focus-visible/map:ring-2 group-focus-visible/map:ring-accent-500 group-focus-visible/map:ring-offset-2',
+      )}
+    >
+      <svg aria-hidden="true" width="16" height="20" viewBox="0 0 16 20" fill="none">
+        <path d="M8 19s7-6.2 7-11.2A7 7 0 0 0 1 7.8C1 12.8 8 19 8 19Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"></path>
+        <circle cx="8" cy="7.8" r="2.3" stroke="currentColor" stroke-width="1.7"></circle>
+      </svg>
+      Show map
+    </span>
+  </a>
+  <iframe
+    title={title}
+    data-src={mapsEmbedUrl(place, zoom)}
+    class="absolute inset-0 size-full border-0"
+    referrerpolicy="strict-origin-when-cross-origin"
+    allowfullscreen
+    hidden
+    data-map-frame
+  ></iframe>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-map]').forEach((map) => {
+    const show = map.querySelector<HTMLAnchorElement>('[data-map-show]');
+    const frame = map.querySelector<HTMLIFrameElement>('[data-map-frame]');
+    show?.addEventListener('click', (event) => {
+      // Ctrl/Cmd-click still opens Google Maps in a new tab.
+      if (!frame?.dataset.src || event.metaKey || event.ctrlKey || event.shiftKey) return;
+      event.preventDefault();
+      frame.src = frame.dataset.src;
+      frame.hidden = false;
+      show.hidden = true;
+      frame.focus();
+    });
+  });
+</script>

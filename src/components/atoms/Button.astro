@@ -12,6 +12,8 @@
  *  - glass          frosted white, for use over photos
  *  - link           text link with an underline, no box
  *
+ * Size `icon` is a round button for a single glyph; give it an aria-label.
+ *
  * `arrow` appends a decorative → that nudges right on hover.
  */
 import type { HTMLAttributes } from 'astro/types';
@@ -40,7 +42,7 @@ export const buttonVariants = cva(
         glass: 'text-neutral-900 bg-white/75 hover:bg-white backdrop-blur-md border border-white/60',
         link: 'text-sm font-semibold text-neutral-900 underline underline-offset-4 hover:text-brand-700',
       },
-      size: { sm: '', md: '', lg: '' },
+      size: { sm: '', md: '', lg: '', icon: '' },
       block: {
         true: 'flex w-full text-center',
         false: 'inline-flex',
@@ -52,6 +54,7 @@ export const buttonVariants = cva(
       { variant: boxed, size: 'sm', class: 'h-9 px-4 text-sm' },
       { variant: boxed, size: 'md', class: 'h-11 px-5 text-[0.9375rem]' },
       { variant: boxed, size: 'lg', class: 'h-14 px-7 text-base' },
+      { variant: boxed, size: 'icon', class: 'size-12 shrink-0 text-lg' },
     ],
     defaultVariants: { variant: 'primary', size: 'md', block: false },
   }

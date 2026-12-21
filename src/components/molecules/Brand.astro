@@ -8,7 +8,7 @@ import { cn, cva } from '../../lib/cn';
 
 const nameVariants = cva('tracking-tight', {
   variants: {
-    size: { sm: 'font-semibold text-base', md: 'font-semibold text-lg' },
+    size: { sm: 'font-semibold text-base', md: 'font-semibold text-lg', lg: 'font-semibold text-xl' },
     tone: { default: 'text-neutral-900', inverse: 'text-white' },
   },
   defaultVariants: { size: 'md', tone: 'default' },
@@ -16,7 +16,7 @@ const nameVariants = cva('tracking-tight', {
 
 const logoVariants = cva('w-auto', {
   variants: {
-    size: { sm: 'h-8', md: 'h-9 sm:h-10' },
+    size: { sm: 'h-8', md: 'h-9 sm:h-10', lg: 'h-12 sm:h-14' },
   },
   defaultVariants: { size: 'md' },
 });
@@ -25,7 +25,7 @@ interface Props {
   name: string;
   logo?: string | null;
   href?: string;
-  size?: 'sm' | 'md';
+  size?: 'sm' | 'md' | 'lg';
   tone?: 'default' | 'inverse';
   class?: string;
 }
@@ -39,7 +39,7 @@ const Tag = href ? 'a' : 'div';
     <img src={logo} alt={href ? '' : name} class={logoVariants({ size })} width="122" height="40" decoding="async" />
   ) : (
     <>
-      <LogoMark letter={name.charAt(0).toUpperCase()} size={size} tone={tone} />
+      <LogoMark letter={name.charAt(0).toUpperCase()} size={size === 'lg' ? 'md' : size} tone={tone} />
       <span class={nameVariants({ size, tone })}>{name}</span>
     </>
   )}

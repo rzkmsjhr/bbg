@@ -1,10 +1,10 @@
 ---
 /**
  * Section: projects. A row of project cards: the projects marked "Show on the
- * homepage" in Keystatic → Projects. On large screens with motion allowed the
- * section pins and vertical scrolling moves the row sideways (data-mode="pin"),
- * with each photo drifting inside its frame. Otherwise the row is a native
- * horizontal scroller with snap points.
+ * homepage" in Keystatic → Projects. The row is a native horizontal scroller with
+ * snap points: swipe or trackpad, or the arrow buttons over the photos, one card per click.
+ * Vertical scrolling is left alone and moves on to the next section, however many
+ * projects there are. On large screens each photo drifts inside its frame.
  */
 import Heading from '../atoms/Heading.astro';
 import Text from '../atoms/Text.astro';
@@ -23,69 +23,112 @@ interface Props {
 
 const { heading, accent, intro, ctaText = 'All projects', ctaLink = PROJECTS_PATH } = Astro.props;
 const items = (await getProjects()).filter((p) => p.featured);
+
+// Vertically centred on the 16:10 photos, whose height follows the card width below.
+const arrow =
+  'absolute z-10 hidden -translate-y-1/2 shadow-lg transition-[opacity,background-color] duration-300 sm:inline-flex sm:top-[18vw] lg:top-[calc(min(40vw,68svh)*0.31)] lg:size-14 aria-disabled:pointer-events-none aria-disabled:opacity-0 aria-disabled:focus-visible:opacity-50';
 ---
 
-<section id="projects" class="group/projects relative" data-projects>
-  <div data-projects-track>
-    <div
-      class="flex flex-col justify-center py-24 sm:py-32 group-data-[mode=pin]/projects:sticky group-data-[mode=pin]/projects:top-0 group-data-[mode=pin]/projects:h-svh group-data-[mode=pin]/projects:overflow-clip group-data-[mode=pin]/projects:py-0 group-data-[mode=pin]/projects:pt-20"
+<section id="projects" class="relative py-24 sm:py-32" data-projects>
+  <div class="mx-auto grid w-full max-w-[1440px] gap-6 px-4 sm:px-8 lg:grid-cols-2 lg:items-end lg:gap-10">
+    <Heading size="display" data-split>
+      {heading} <Accent word={accent} />
+    </Heading>
+    <div class="flex flex-col items-start gap-5 sm:flex-row sm:items-end sm:justify-between sm:gap-8">
+      {intro && <Text size="blurb" tone="strong" class="max-w-sm">{intro}</Text>}
+      {ctaText && ctaLink && <Button href={ctaLink} variant="secondary" arrow class="shrink-0">{ctaText}</Button>}
+    </div>
+  </div>
+
+  <div class="relative mt-10 sm:mt-14">
+    {/* The scroll padding matches the side padding, so a snapped card keeps its margin. */}
+    <ul
+      class="flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-6 pt-1 [scrollbar-width:none] scroll-px-4 sm:gap-5 sm:px-8 sm:scroll-px-8 lg:px-[max(2rem,calc((100%-1440px)/2+2rem))] lg:scroll-px-[max(2rem,calc((100%-1440px)/2+2rem))]"
+      id="projects-rail"
+      data-projects-rail
+      aria-label="Projects"
     >
-      <div class="mx-auto grid w-full max-w-[1440px] gap-6 px-4 sm:px-8 lg:grid-cols-12 lg:items-end">
-        <Heading size="display" class="lg:col-span-7" data-split>
-          {heading} <Accent word={accent} />
-        </Heading>
-        <div class="flex flex-col items-start gap-5 lg:col-span-4 lg:col-start-9">
-          {intro && <Text size="blurb" tone="strong" class="max-w-sm">{intro}</Text>}
-          {ctaText && ctaLink && <Button href={ctaLink} variant="secondary" arrow>{ctaText}</Button>}
+      {items.map((project) => (
+        <li class="w-[84vw] shrink-0 snap-start sm:w-[58vw] lg:w-[min(40vw,68svh)]">
+          <ProjectCard project={project} drift sizes="(min-width: 1024px) 40vw, (min-width: 640px) 58vw, 84vw" />
+        </li>
+      ))}
+    </ul>
+
+    {/* Shown by the script, and only when there is something to scroll to. Each arrow sits
+        halfway up the photos and fades out at its end of the row. Phones swipe instead. */}
+    <div hidden data-projects-controls>
+      <Button variant="secondary" size="icon" aria-label="Previous project" aria-controls="projects-rail" class={`${arrow} left-3 lg:left-[max(0.75rem,calc((100%-1440px)/2+0.75rem))]`} data-projects-prev>
+        <span aria-hidden="true">&larr;</span>
+      </Button>
+      <Button variant="secondary" size="icon" aria-label="Next project" aria-controls="projects-rail" class={`${arrow} right-6 lg:right-[max(1.5rem,calc((100%-1440px)/2+1.5rem))]`} data-projects-next>
+        <span aria-hidden="true">&rarr;</span>
+      </Button>
+      <div class="mx-auto max-w-[1440px] px-4 sm:px-8">
+        <div aria-hidden="true" class="h-0.5 w-full max-w-xs overflow-hidden rounded-full bg-neutral-300">
+          <div class="h-full w-full origin-left rounded-full bg-neutral-900" data-projects-progress></div>
         </div>
       </div>
-
-      <ul
-        class="mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-6 [scrollbar-width:none] sm:mt-14 sm:gap-5 sm:px-8 group-data-[mode=pin]/projects:w-max group-data-[mode=pin]/projects:snap-none group-data-[mode=pin]/projects:overflow-visible lg:px-[max(2rem,calc((100vw-1440px)/2+2rem))]"
-        data-projects-rail
-        aria-label="Projects"
-      >
-        {items.map((project) => (
-          <li class="w-[84vw] shrink-0 snap-start sm:w-[58vw] lg:w-[min(40vw,68svh)]">
-            <ProjectCard project={project} drift sizes="(min-width: 1024px) 40vw, (min-width: 640px) 58vw, 84vw" />
-          </li>
-        ))}
-      </ul>
     </div>
   </div>
 </section>
 
 <script>
-  import { gsap, ScrollTrigger } from '../../lib/motion';
+  import { gsap, motionAllowed } from '../../lib/motion';
 
   const section = document.querySelector<HTMLElement>('[data-projects]');
-  const track = section?.querySelector<HTMLElement>('[data-projects-track]');
   const rail = section?.querySelector<HTMLElement>('[data-projects-rail]');
+  const controls = section?.querySelector<HTMLElement>('[data-projects-controls]');
+  const progress = section?.querySelector<HTMLElement>('[data-projects-progress]');
+  const prev = section?.querySelector<HTMLButtonElement>('[data-projects-prev]');
+  const next = section?.querySelector<HTMLButtonElement>('[data-projects-next]');
 
-  if (section && track && rail) {
-    const mm = gsap.matchMedia();
-    mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
-      section.dataset.mode = 'pin';
-      const distance = () => Math.max(0, rail.scrollWidth - window.innerWidth);
-      const sizeTrack = () => {
-        track.style.height = `${distance() + window.innerHeight}px`;
-      };
-      sizeTrack();
-      ScrollTrigger.addEventListener('refreshInit', sizeTrack);
-
-      const slide = gsap.to(rail, {
-        x: () => -distance(),
-        ease: 'none',
-        scrollTrigger: {
-          trigger: track,
-          start: 'top top',
-          end: 'bottom bottom',
-          scrub: 0.6,
-          invalidateOnRefresh: true,
-        },
+  if (rail && controls && progress && prev && next) {
+    const max = () => rail.scrollWidth - rail.clientWidth;
+    const update = () => {
+      controls.hidden = max() < 2;
+      // aria-disabled, not disabled: the button keeps keyboard focus at the end of the row.
+      prev.setAttribute('aria-disabled', String(rail.scrollLeft < 2));
+      next.setAttribute('aria-disabled', String(rail.scrollLeft > max() - 2));
+      progress.style.transform = `scaleX(${Math.min(1, (rail.scrollLeft + rail.clientWidth) / rail.scrollWidth)})`;
+    };
+    // The card the row is moving to. Quick clicks add up from here instead of from
+    // wherever the animation happens to be.
+    let target: number | null = null;
+    let tween: gsap.core.Tween | null = null;
+    const stop = () => {
+      tween?.kill();
+      tween = target = null;
+      rail.style.scrollSnapType = '';
+    };
+    const move = (direction: 1 | -1) => {
+      const [first, second] = rail.children as unknown as HTMLElement[];
+      const step = second ? second.offsetLeft - first.offsetLeft : rail.clientWidth;
+      const last = Math.ceil(max() / step - 0.01);
+      const current = target ?? (rail.scrollLeft > max() - 2 ? last : Math.round(rail.scrollLeft / step));
+      const index = Math.min(last, Math.max(0, current + direction));
+      stop();
+      target = index;
+      // Snapping would fight the animation, so it is off until the card has arrived.
+      rail.style.scrollSnapType = 'none';
+      tween = gsap.to(rail, {
+        scrollLeft: Math.min(index * step, max()),
+        duration: motionAllowed() ? 0.7 : 0,
+        ease: 'power3.out',
+        onComplete: stop,
       });
+    };
+    prev.addEventListener('click', () => move(-1));
+    next.addEventListener('click', () => move(1));
+    // A swipe or trackpad scroll takes over from the arrows.
+    rail.addEventListener('pointerdown', stop);
+    rail.addEventListener('wheel', stop, { passive: true });
+    rail.addEventListener('scroll', update, { passive: true });
+    new ResizeObserver(update).observe(rail);
+    update();
 
-      // Each photo drifts against the slide inside its frame.
+    // Each photo drifts against the row inside its frame.
+    gsap.matchMedia().add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
       gsap.utils.toArray<HTMLElement>('[data-projects-img]', rail).forEach((img) => {
         gsap.fromTo(
           img,
@@ -93,23 +136,10 @@ const items = (await getProjects()).filter((p) => p.featured);
           {
             xPercent: -6,
             ease: 'none',
-            scrollTrigger: {
-              trigger: img,
-              containerAnimation: slide,
-              start: 'left right',
-              end: 'right left',
-              scrub: true,
-            },
+            scrollTrigger: { trigger: img.parentElement, scroller: rail, horizontal: true, start: 'left right', end: 'right left', scrub: true },
           }
         );
       });
-
-      ScrollTrigger.refresh();
-      return () => {
-        ScrollTrigger.removeEventListener('refreshInit', sizeTrack);
-        track.style.height = '';
-        delete section.dataset.mode;
-      };
     });
   }
 </script>

@@ -60,6 +60,16 @@ export const projectsCollection = collection({
     }),
     status: fields.select({ label: 'Status', options: [...PROJECT_STATUSES], defaultValue: 'on-request' }),
     location: fields.text({ label: 'Location', description: 'Area, e.g. "Bingin, Uluwatu".' }),
+    mapPlace: fields.text({
+      label: 'Map: place',
+      description:
+        'What to look up on Google Maps: an area ("Bingin, Uluwatu, Bali"), an address, or coordinates. Leave empty to show no map.',
+    }),
+    mapExact: fields.checkbox({
+      label: 'Map: this is the exact location',
+      description: 'Leave off when the place is only the area. The page then says the map shows the area.',
+      defaultValue: false,
+    }),
     summary: fields.text({
       label: 'Summary',
       description: 'One or two sentences. Shown on project cards and used as the meta description.',

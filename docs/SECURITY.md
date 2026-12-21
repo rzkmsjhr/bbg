@@ -117,6 +117,8 @@ The **CMS** gets a minimal CSP (`frame-ancestors 'none'; base-uri 'self'; object
 
 **Adding a third-party script** (chat widget, map, pixel): add its hosts in `src/lib/security/headers.ts` behind an env flag, as GA and CookieYes are. Inline snippets are hashed automatically. Check the browser console for CSP violations after deploying.
 
+**Google Maps** on project pages is an `<iframe>`, not a script, so only `https://www.google.com` in `frame-src` is allowed and `script-src` is unchanged. It has no env flag: the frame gets its address only when a visitor clicks "Show map" (`src/components/molecules/MapEmbed.astro`), so nothing is sent to Google before that.
+
 **Other hosts:** on Netlify, Vercel, or Cloudflare, or behind Nginx, convert `dist/_headers.json` to that platform's header config, or set the same headers on the proxy.
 
 **Verify:** run [securityheaders.com](https://securityheaders.com) on the deployed URL (target: A). Then open DevTools → Console on home, an inner page, and with the cookie banner open: there should be no CSP violations.

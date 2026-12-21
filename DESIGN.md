@@ -119,7 +119,7 @@ src/components/
 
 | Atom | Purpose |
 |---|---|
-| `Button` | Pill CTA link. Variants: `primary`, `secondary`, `inverse`, `inverse-muted`, `brand`, `glass`, `link`. Sizes: `sm`, `md`, `lg`. `block` gives full width, `arrow` adds a →. |
+| `Button` | Pill CTA link. Variants: `primary`, `secondary`, `inverse`, `inverse-muted`, `brand`, `glass`, `link`. Sizes: `sm`, `md`, `lg`, `icon` (round, one glyph, needs an `aria-label`). `block` gives full width, `arrow` adds a →. |
 | `Accent` | The bracketed accent word that ends a big headline: `(brick)`. `tone` is `default` or `inverse`. |
 | `Heading` | `as` (any element, default `h2`) × `size` (see type scale) × `tone` (`default`, `inverse`, `inherit`). |
 | `Text` | Body copy. `as` (any element, default `p`) × `size` × `tone`. |
@@ -142,9 +142,10 @@ src/components/
 | `PostMeta` | Date · reading time · author line. |
 | `Photo` | Responsive photo. Keystatic image paths go through `photoSource()` (`src/lib/media.ts`) and render as a WebP `srcset` resized at build time; plain paths render as `<img>`. `sizes` is required. |
 | `PhotoGallery` | Thumbnail grid that opens the `Lightbox`. `limit` shows the first N and a "+N" tile. |
+| `MapEmbed` | Google map that loads only after a click on "Show map", so nothing goes to Google before that. Links to Google Maps without JS. Helpers in `src/lib/maps.ts`. |
 | `ProjectCard` | Project teaser: cover, status pill, name, location, summary, first three key facts. The whole card is one link. `as` sets the heading level. |
 
-Organisms: `Header` (floating pill, popover menu), `Footer`, `InquiryForm` (interest, budget and contact fields posting to `/api/inquiry`, with the WhatsApp fallback; see `docs/INQUIRIES.md`), `ScrollRuler` (tick ruler on the right edge), `ContactDock` (WhatsApp button), `AiAssistantBar`, `SeoHead`, `Analytics`, and `BlogIndex` (category filters, featured post, and post grid for `/blog/` and its category pages).
+Organisms: `Header` (floating pill; Services dropdown on desktop, popover menu below 1024px), `Footer`, `InquiryForm` (interest, budget and contact fields posting to `/api/inquiry`, with the WhatsApp fallback; see `docs/INQUIRIES.md`), `ScrollRuler` (tick ruler on the right edge), `ContactDock` (WhatsApp button), `AiAssistantBar`, `SeoHead`, `Analytics`, and `BlogIndex` (category filters, featured post, and post grid for `/blog/` and its category pages).
 
 Sections: `hero`, `showcase`, `services`, `projects`, `facts`, `contact`, `pageHero` (H1 and intro for inner pages), `story` (text beside a photo), `steps` (numbered process), `faq` (native `<details>`, also feeds the FAQ structured data), `projectIndex` (all projects with the status filter), `inquiry` (the inquiry form with contact details). `projectIndex` and `inquiry` render an `<h1>` when they are a page's first section.
 
@@ -242,7 +243,7 @@ Production builds rename Tailwind classes to short names (`md:grid-cols-3` → a
 
 The motion layer lives in `src/lib/motion.ts`: Lenis smooth scrolling driven by GSAP's ticker, with ScrollTrigger registered once. Sections import `gsap` and `ScrollTrigger` from there, never from the packages directly.
 
-- **Static first.** Every section renders a complete layout without JavaScript. Scripts switch a section into its animated mode with a data attribute (`data-mode="3d"`, `data-mode="pin"`, `data-pinned`), and the animated layout is written as `group-data-[mode=…]` classes. Hidden "from" states are set by the script, never in the markup.
+- **Static first.** Every section renders a complete layout without JavaScript. Scripts switch a section into its animated mode with a data attribute (`data-mode="3d"`, `data-pinned`), and the animated layout is written as `group-data-[mode=…]` classes. Hidden "from" states are set by the script, never in the markup.
 - **Reduced motion.** Check `motionAllowed()` (or a `gsap.matchMedia` query) before any movement. With reduced motion there is no smooth scroll, pinning, dealing, drift, orbit, flips, or intro.
 - **Helpers.** `data-reveal` (fade up on enter, `data-reveal-delay`), `data-split` (headline words rise from a mask), `data-count` (numbers count up), `data-smear` (the photo gets a navy and mint split that follows scroll speed), `data-drift` (CSS float).
 - **Literal classes.** Tailwind only generates classes it can read in the source, so never build a class name from a template string.
